@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { supportLinks, projectRepo } from '../lib/supportConfig';
+import FeedbackButton from '../components/FeedbackButton';
 import { usePageMeta } from '../lib/usePageMeta';
 import { tr } from '../lib/i18n';
 
@@ -86,15 +87,19 @@ export default function Support() {
       {/* Other ways to help */}
       <section className="float-in mt-8 rounded-xl border border-line bg-elevated p-5" style={{ animationDelay: '480ms' }}>
         <h2 className="font-display text-base font-semibold">{tr('No money? You can still help')}</h2>
-        <div className={projectRepo ? 'mt-3 grid gap-2 sm:grid-cols-3' : 'mt-3 grid gap-2'}>
+        <div className={projectRepo ? 'mt-3 grid gap-2 sm:grid-cols-3' : 'mt-3 grid gap-2 sm:grid-cols-2'}>
           <HelpButton onClick={() => void share()} icon="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13">
             {shared === 'copied' ? tr('Link copied') : tr('Share Rarvon with a friend')}
           </HelpButton>
+          <FeedbackButton
+            kind="bug"
+            className="flex min-h-11 items-center gap-2.5 rounded-lg border border-line bg-paper px-3 py-2 text-start text-sm font-medium transition-colors hover:border-ink"
+          >
+            <Icon d="M12 8v4M12 16h.01M12 3a9 9 0 100 18 9 9 0 000-18z" className="shrink-0 text-heart" />
+            <span>{tr('Report a bug or ask for a tool')}</span>
+          </FeedbackButton>
           {projectRepo && (
-            <>
-              <HelpButton href={`${projectRepo}/issues`} icon="M12 8v4M12 16h.01M12 3a9 9 0 100 18 9 9 0 000-18z">{tr('Report a bug or ask for a tool')}</HelpButton>
-              <HelpButton href={projectRepo} icon="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z">{tr('Star it on GitHub')}</HelpButton>
-            </>
+            <HelpButton href={projectRepo} icon="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z">{tr('Star it on GitHub')}</HelpButton>
           )}
         </div>
       </section>

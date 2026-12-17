@@ -57,7 +57,7 @@ export default function RemoveBackground() {
   const future = useRef<Snapshot[]>([]);
   const [hist, setHist] = useState({ undo: 0, redo: 0 });
   const [tool, setTool] = useState<Tool>('select');
-  // Layout A: the icon column picks which tool's options the panel shows.
+  // Selected tool determines which options panel is shown.
   const [panel, setPanel] = useState<Panel>('auto');
   const [selectAdd, setSelectAdd] = useState(true);
   const [brush, setBrush] = useState(30);

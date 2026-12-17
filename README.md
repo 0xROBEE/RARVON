@@ -59,7 +59,7 @@ straight into the next tool, with no re-uploading.
 - **No cookies, no analytics, no fingerprinting.** Rarvon doesn't know who you are and doesn't try to find out.
 - **No third-party requests.** Fonts, AI models and language data are served by Rarvon itself; nothing calls
   Google, ad networks or trackers.
-- **Open to inspection.** The code is public, so anyone can check these promises.
+- **Open source.** Licensed under the MIT License — anyone can inspect the code, verify these privacy promises, and contribute.
 
 Read the full [Privacy policy](PRIVACY.md).
 
@@ -92,11 +92,14 @@ Then open **http://localhost:5173**.
 Step-by-step instructions, tests, the desktop app and publishing settings are in **[RUNNING.md](RUNNING.md)**.
 Technical notes for development are in **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)**.
 
-## ✦ Found a bug? Want a tool?
+## ✦ Contributing
 
-Open an [issue](../../issues) and describe what happened or what you'd like to do.
-Rarvon is maintained by one person, so pull requests aren't accepted — but every report is read.
-For security problems, see [SECURITY.md](SECURITY.md).
+Rarvon is open source, and contributions from the community are welcome.
+
+- **Found a bug?** Open an [issue](../../issues) describing what happened, what you expected, and your browser/device.
+- **Want a new tool or improvement?** Open an [issue](../../issues) or submit a pull request.
+- **Want to contribute code?** Read [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) to get started.
+- **Security issues:** See [SECURITY.md](SECURITY.md).
 
 ## ✦ Support Rarvon
 
@@ -113,12 +116,11 @@ Every library, font and AI model is credited with its license in
 
 ## ✦ License and brand
 
-**Rarvon is free to use, but it is not open source.** Copyright © 2026 ROBEE. All rights reserved.
-The code is public so you can see how Rarvon works, check its privacy promises, and report bugs. It may not be
-copied, modified, republished or used in another product without written permission. See [LICENSE](LICENSE).
+**Rarvon is open-source software licensed under the [MIT License](LICENSE).** Copyright © 2026 ROBEE.
+Anyone is welcome to explore, fork, modify, and contribute to the source code under the terms of the MIT License.
 
-**The Rarvon™ name and the raven logo are the property of ROBEE.** They are not covered by any license, and no
-permission to use them is given. Please don't use the name or the logo (or anything confusingly similar) for
+**The Rarvon™ name and the raven logo are the property of ROBEE.** They are not covered by the MIT License, and no
+permission to use them is granted. Please don't use the name or the logo (or anything confusingly similar) for
 your own product, website, app or service, and don't present your work as connected to Rarvon. If you'd like
 to mention Rarvon — in an article, a review, or a list of tools — you're welcome to use its name and link to it.
 

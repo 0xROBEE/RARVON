@@ -182,14 +182,14 @@ export default function Credits() {
       {groups && q && shown === 0 && <p className="mt-8 text-sm text-ink-3">{tr('Nothing matches “{q}”.', { q: query })}</p>}
 
       <p className="mt-12 text-xs text-ink-3">
-        {tr('All of these are open source and allow use in Rarvon. Rarvon itself is not open source: see the License file.')}{' '}
+        {tr('All of these are open source, and Rarvon itself is open source under the MIT License.')}{' '}
         <a href="/licenses/third-party.txt" className="font-medium text-workshop hover:underline">{tr('All license texts in one file')}</a>
       </p>
     </div>
   );
 }
 
-/** Colour by kind: permissive (green), file-level copyleft like MPL/LGPL (amber), fonts (blue). */
+/** Badge tone by license category (permissive, weak copyleft, or font license). */
 function LicenseBadge({ license }: { license: string }) {
   const l = license.toUpperCase();
   // "MIT OR GPL" lets you pick MIT, so it counts as permissive.

@@ -26,7 +26,7 @@ export function hasAnySupportLink(): boolean {
 
 /**
  * The project's public code repository (VITE_PROJECT_REPO_URL), e.g.
- * https://github.com/you/bench. The Support page offers
+ * https://github.com/you/rarvon. The Support page offers
  * "Report a bug or ask for a tool" and "Star it on GitHub".
  */
 export const projectRepo: string = (import.meta.env.VITE_PROJECT_REPO_URL || 'https://github.com/0xROBEE/RARVON').replace(/\/+$/, '');
@@ -39,7 +39,7 @@ export const maker = {
 
 /**
  * Where people can email bug reports and tool requests (VITE_FEEDBACK_EMAIL),
- * e.g. bench.feedback@example.com. It is shown publicly, so use an address
- * made for Rarvon. When empty, the feedback pop-up offers GitHub only.
+ * e.g. support@example.com. Defaults to the maintainer address; if overridden
+ * to an empty string, the feedback pop-up offers GitHub only.
  */
 export const feedbackEmail: string = (import.meta.env.VITE_FEEDBACK_EMAIL || '0xrobee@gmail.com').trim();

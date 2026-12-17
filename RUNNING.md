@@ -1,7 +1,6 @@
-# Running Rarvon on your computer
+# Running Rarvon locally
 
-Rarvon is ROBEE's closed-source project (see `LICENSE`). This guide takes you from the zip to a running
-Rarvon in about five minutes.
+Rarvon is an open-source project licensed under the [MIT License](LICENSE). This guide walks through setting up and running Rarvon on your computer.
 
 ## 1. Install Node.js (once)
 
@@ -15,13 +14,14 @@ Rarvon in about five minutes.
 
    You should see something like `v22.15.0`.
 
-## 2. Unzip the project
+## 2. Get the source code
 
-1. Right-click `Rarvon-project-0.1.0.zip` → **Extract All…** → choose a folder, for example
-   `C:\Projects\`.
-2. You now have a folder called `Rarvon`.
-3. Open PowerShell **in that folder**: open the `Rarvon` folder in File Explorer, click the address bar,
-   type `powershell`, and press Enter.
+Clone the repository with Git (or download and extract the source archive from GitHub):
+
+```bash
+git clone https://github.com/0xROBEE/RARVON.git
+cd RARVON
+```
 
 ## 3. Install the libraries (once, about 20 seconds)
 
@@ -76,8 +76,7 @@ npx playwright test
 
 ## 6. The desktop app (Windows and Linux)
 
-To **use** the app, run the installer `Rarvon-setup-0.1.0.exe` (it isn't inside this zip, because of its
-size; it's in `desktop\out\` on the computer it was built on).
+To **use** the app, download an installer from the GitHub Releases page (or build it into `desktop\out\`).
 
 To **build** the app yourself, you also need:
 - [Rust](https://rustup.rs);

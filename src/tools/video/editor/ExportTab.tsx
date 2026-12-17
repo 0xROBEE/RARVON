@@ -20,7 +20,7 @@ interface Props {
   onSaveSettings: (s: ExportSettings) => void;
 }
 
-/** The Export tab (layout C): settings, a large preview, and an export queue. */
+/** The Export tab: settings, a large preview, and an export queue. */
 export default function ExportTab({ project, urls, queue, onSaveSettings }: Props) {
   const [settings, setSettingsState] = useState<ExportSettings>(() => project.export ?? defaultSettings(project));
   const [name, setName] = useState(project.name);

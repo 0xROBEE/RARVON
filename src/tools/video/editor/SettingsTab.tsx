@@ -33,7 +33,7 @@ const NAV: [string, string][] = [['Delete', 'Del'], ['Home', 'Home'], ['End', 'E
 
 const actionInfo = new Map(ACTIONS.map((a) => [a.id, a]));
 
-/** Settings tab (layout B): keyboard map, shortcut list and editing defaults. */
+/** Settings tab: keyboard map, shortcut list and editing defaults. */
 export default function SettingsTab() {
   const settings = useEditorSettings();
   const bindings = bindingsOf(settings);

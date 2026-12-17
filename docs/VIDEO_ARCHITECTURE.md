@@ -102,10 +102,9 @@ Checked against what the app actually does today:
   which is COEP-safe by construction.
 - **Images** — all images are either same-origin (canvas-rendered) or user-provided blob URLs, both
   fine under COEP.
-- **PWA / service worker** — not yet implemented (Priority 6). COEP and a service worker can
-  coexist, but the service worker's own responses must also carry the right headers if it's
-  intercepting navigation requests — something to build correctly from day one when we get to
-  Priority 6, not retrofit.
+- **PWA / service worker** — implemented via `src/sw-template.js` and `vite.config.ts`. COEP and a service worker can
+  coexist, though the service worker's own responses must also carry the right headers if it
+  intercepts navigation requests.
 - **Donation/support links** — these are plain `<a target="_blank">` navigations to external sites
   (Ko-fi, GitHub Sponsors, etc.), not embedded iframes or fetched resources, so COEP does not
   affect them at all.
@@ -256,23 +255,22 @@ concrete reason.
   it has **zero transitive runtime dependencies** — its only two listed `dependencies` are
   `@types/dom-webcodecs` and `@types/dom-mediacapture-transform`, both MIT, both ambient TypeScript
   type declarations that contribute no runtime code to the bundle. MPL-2.0 is a *file-level weak
-  copyleft* license: free to use in closed-source/commercial products; the copyleft only triggers if
+  copyleft* license: compatible with MIT/permissive projects; the copyleft only triggers if
   you modify Mediabunny's own source files and distribute that modified version, in which case those
   specific modified files (not your surrounding app) must stay MPL-2.0. Using it unmodified as an
-  npm dependency, as this project does, has no impact on how the rest of the codebase can be
-  licensed. This is compatible with a future commercial version.
+  npm dependency, as this project does, is compatible with Rarvon's MIT License.
 - **FFmpeg-WASM (`@ffmpeg/ffmpeg` wrapper)** — MIT. But the actual **compiled FFmpeg core
   (`@ffmpeg/core` / `@ffmpeg/core-mt`) follows FFmpeg's own upstream licensing, which is LGPL by
   default and GPL if certain non-default codecs are compiled in.** This needs the same
   "unmodified, separately-loadable dependency" treatment described for MP3 in §14 if it's ever
   added — not a blocker, but not a "just add it" MIT dependency either. Worth re-checking exactly
-  which FFmpeg build config a chosen `@ffmpeg/core` package used before shipping it commercially.
+  which FFmpeg build config a chosen `@ffmpeg/core` package uses before shipping it.
 - **WebCodecs itself** — a browser API, not a library; no license to consider.
 
 ## 13. Recommended approach
 
 1. **Do not add FFmpeg-WASM.** Use **WebCodecs via Mediabunny** for the video tools in the MVP set.
-   No COOP/COEP header change, no 30 MB download, hardware-accelerated, MPL-2.0 (commercial-safe).
+   No COOP/COEP header change, no 30 MB download, hardware-accelerated, MPL-2.0.
 2. **Self-host the three Google Fonts files** before shipping any video tool, regardless of the
    above — it's a prerequisite for staying COEP-compatible if we ever do add
    `SharedArrayBuffer`-dependent code later, and it's a minor reliability improvement either way.
@@ -302,7 +300,7 @@ concrete reason.
   file in memory" constraint; a genuine "handle huge 4K files" feature would need a server, which
   is explicitly out of scope for this product.
 
-## Minimum viable video tool set (first pass, pending your go-ahead)
+## Minimum viable video tool set (first pass)
 
 In rough order of how directly they map to what Mediabunny's conversion API already does:
 
@@ -322,7 +320,7 @@ worth a second pass once the above four are proven out.
 
 ## 14. Revisiting the MP3 decision from the Audio batch
 
-The earlier claim ("MP3 encoders are LGPL, therefore can't be used commercially") was an
+The earlier assumption ("MP3 encoders are LGPL, therefore incompatible") was an
 overstatement. Here's the specific landscape:
 
 **Encoders considered:**
@@ -338,12 +336,12 @@ Every realistic client-side MP3 *encoder* traces back to the LAME codebase, and 
 isn't a permissively-licensed MP3 encoder to route around this — the LGPL exposure is inherent to
 "encode MP3 in the browser," not a specific package's choice.
 
-**What LGPL actually requires (it is not "no commercial use"):** LGPL permits use in closed-source,
-commercial products. The obligations are about how the LGPL-licensed component itself is
+**What LGPL actually requires:** LGPL permits use alongside MIT-licensed applications (and commercial
+products). The obligations are about how the LGPL-licensed component itself is
 distributed, not about the rest of the application:
 
 - The LGPL component must remain separately identifiable and swappable — i.e. don't bundle/minify
-  it into the same file as proprietary code such that it can't be told apart or replaced. Loading
+  it into the same file as the rest of the app such that it can't be told apart or replaced. Loading
   it as its own lazy-loaded chunk (which is exactly how this project already lazy-loads every
   per-tool dependency) satisfies this naturally.
 - Its source (or a pointer to where to get it) must be made available.
@@ -352,14 +350,11 @@ distributed, not about the rest of the application:
   assumptions that prevent swapping it).
 - Attribution/notice requirements from the license text.
 
-This is the same model commercial products have used for decades with dynamically-linked LGPL
+This is the same model widely used for dynamically-linked LGPL
 libraries (e.g. shipping FFmpeg itself, which is LGPL by default). The JS-module equivalent of
 "dynamic linking" is importing it as an unmodified npm dependency in its own chunk — which is how
 this project already structures every tool.
 
-**Decision: still not adding MP3 for now, per your instruction** — but not because of an absolute
-licensing bar. If it's added later, the concrete path is: `@mediabunny/mp3-encoder` (or equivalent),
-kept as an unmodified dependency in its own lazy-loaded chunk (already the app's pattern), with a
-license/attribution note added to the eventual `THIRD_PARTY_LICENSES` list this project doesn't
-have yet but should before shipping any LGPL component. That's a small, well-understood task
-whenever it's prioritized — not a redesign.
+**Initial decision & later update:** MP3 encoding was initially deferred, and later added via
+`@mediabunny/mp3-encoder` kept as an unmodified dependency in its own lazy-loaded chunk, with full
+attribution and source pointers recorded in `THIRD_PARTY_LICENSES.md` and `/licenses/LAME-LGPL-2.0.txt`.

@@ -109,9 +109,7 @@ they pass contrast in both themes.
   possible, it's Coming Soon, not faked.
 - **No dark patterns.** No donation nags, no fake urgency, no gating basic tools.
 - **Keep the homepage light.** Don't import a tool's processing library outside its own folder.
-- **Check licenses.** Rarvon is closed source, so a new dependency must allow use in a closed product
-  (MIT, Apache-2.0, BSD, ISC, MPL-2.0 unmodified, or LGPL loaded as a separate replaceable file) and
-  must be added to the credits.
+- **Check licenses.** New dependencies must be compatible with Rarvon's MIT License (e.g. MIT, Apache-2.0, BSD, ISC, MPL-2.0 unmodified, or LGPL loaded as a separate replaceable file) and must be credited in the third-party license report.
 - **Keep the Privacy page true.** If a change affects what Rarvon stores or loads, update `/privacy`
   and its date in the same change.
 
@@ -171,9 +169,8 @@ npm run preview
 
 ## License
 
-Rarvon is free to use, but it is **not open source**. Copyright (c) 2026 ROBEE — all rights reserved; see
-[LICENSE](../LICENSE). The code is public so people can see how it works and report bugs or ask for tools in the
-issues; it may not be copied, modified or republished without permission, and pull requests are not accepted.
+Rarvon is open-source software licensed under the **MIT License**. Copyright (c) 2026 ROBEE — see [LICENSE](../LICENSE).
+Community contributions, bug reports, and pull requests are welcome (see [CONTRIBUTING.md](../CONTRIBUTING.md)).
 
 Rarvon is built on open-source libraries, which keep their own licenses: see
 [THIRD_PARTY_LICENSES.md](../THIRD_PARTY_LICENSES.md) (also shipped at `/licenses/third-party.txt`).

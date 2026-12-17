@@ -337,7 +337,7 @@ body {
 .fav-chip:hover .fav-chip-star { animation: fav-twinkle 700ms ease-in-out; }
 @keyframes fav-twinkle { 40% { transform: rotate(72deg) scale(1.25); } }
 
-/* Update notice (Rarvon app): violet = update, coral = later, green = more. */
+/* Update notice (Rarvon app): bar and floating card styles. */
 /* Above the sticky header (z-20) so the ⋯ menu can open over it; clipped only while folding away. */
 .upd-bar-slot { position: relative; z-index: 30; padding: 8px 16px 2px; max-height: 120px; transition: max-height 450ms cubic-bezier(0.22, 1, 0.36, 1), opacity 350ms, padding 450ms; }
 .upd-bar-slot.is-leaving { max-height: 0; overflow: hidden; opacity: 0; padding-top: 0; padding-bottom: 0; }

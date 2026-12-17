@@ -34,7 +34,7 @@ function cssVar(name: string) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888';
 }
 
-/** The Audio tab: find and cut pauses in one clip's sound (layout D). */
+/** The Audio tab: find and cut pauses in one clip's sound. */
 export default function AudioTab({ project, files, onTimeline, initialClipId }: Props) {
   const media = useMemo(() => new Map(project.media.map((m) => [m.id, m])), [project.media]);
 
@@ -515,7 +515,7 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
         {done && <span className="rounded-full bg-signal-dim px-2.5 py-0.5 text-xs font-medium text-signal" role="status">{done}</span>}
       </div>
 
-      {/* Overview + big waveform (layout D: full width on top) */}
+      {/* Overview + big waveform (full width on top) */}
       <div dir="ltr" className="grid gap-2">
         <canvas
           ref={overRef}

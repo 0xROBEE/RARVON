@@ -4,7 +4,7 @@ import { isBenchApp } from '../engine/info';
  * The Rarvon app (beta) download links. Set them at build time, like the
  * support links (see .env.example):
  *   VITE_APP_VERSION=0.1.0
- *   VITE_APP_WINDOWS_URL=https://github.com/you/bench/releases/download/v0.1.0/Rarvon-setup.exe
+ *   VITE_APP_WINDOWS_URL=https://github.com/you/rarvon/releases/download/v0.1.0/Rarvon-setup.exe
  *   VITE_APP_LINUX_DEB_URL=…/rarvon_0.1.0_amd64.deb
  *   VITE_APP_LINUX_RPM_URL=…/rarvon-0.1.0-1.x86_64.rpm
  *   VITE_APP_LINUX_TAR_URL=…/rarvon-0.1.0-linux-x86_64.tar.gz

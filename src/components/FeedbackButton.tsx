@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import clsx from 'clsx';
 import { feedbackEmail, maker, projectRepo } from '../lib/supportConfig';
@@ -6,14 +6,25 @@ import { tr } from '../lib/i18n';
 
 export type FeedbackKind = 'bug' | 'tool';
 
-/** The email and GitHub links for a report or request, with a ready-to-fill template. */
-function feedbackLinks(kind: FeedbackKind, toolName?: string) {
-  const where = typeof window !== 'undefined' ? window.location.href : '';
-  const browser = typeof navigator !== 'undefined' ? navigator.userAgent : '';
-  const title = kind === 'bug'
+export interface FeedbackLinks {
+  email: string | null;
+  github: string;
+}
+
+/** Builds pre-filled email (`mailto:`) and GitHub issue links for a bug report or tool request. */
+export function feedbackLinks(
+  kind: FeedbackKind,
+  toolName?: string,
+  where = typeof window !== 'undefined' ? window.location.href : '',
+  browser = typeof navigator !== 'undefined' ? navigator.userAgent : '',
+): FeedbackLinks {
+  const emailSubject = kind === 'bug'
+    ? (toolName ? tr('Bug Report - Rarvon ({tool})', { tool: toolName }) : tr('Bug Report - Rarvon'))
+    : tr('Tool Request - Rarvon');
+  const githubTitle = kind === 'bug'
     ? (toolName ? tr('Bug in {tool}', { tool: toolName }) : tr('Bug report'))
     : tr('Tool request');
-  const body = kind === 'bug'
+  const bodyLines = kind === 'bug'
     ? [
         tr('What happened?'), '', '',
         tr('What did you expect to happen?'), '', '',
@@ -21,26 +32,43 @@ function feedbackLinks(kind: FeedbackKind, toolName?: string) {
         '---',
         `${tr('Page')}: ${where}`,
         `${tr('Browser')}: ${browser}`,
-      ].join('\n')
+      ]
     : [
         tr('What would you like to do?'), '', '',
         tr('What kind of files are involved (for example PDF, photo, video)?'), '', '',
-      ].join('\n');
+      ];
   const q = (s: string) => encodeURIComponent(s);
   return {
-    email: feedbackEmail ? `mailto:${feedbackEmail}?subject=${q(`Rarvon: ${title}`)}&body=${q(body)}` : null,
-    github: projectRepo ? `${projectRepo}/issues/new?title=${q(title)}&body=${q(body)}` : maker.url,
+    email: feedbackEmail ? `mailto:${feedbackEmail}?subject=${q(emailSubject)}&body=${q(bodyLines.join('\r\n'))}` : null,
+    github: projectRepo ? `${projectRepo}/issues/new?title=${q(githubTitle)}&body=${q(bodyLines.join('\n'))}` : maker.url,
   };
 }
 
 /**
- * A button that opens a small pop-up with the two ways to reach me: email and
- * GitHub. Tool requests put email first (anyone can write one); bug reports
- * put GitHub first (public, so the same bug isn't reported twice).
+ * Opens a modal with both ways to send feedback: GitHub issues and email.
+ * Tool requests list email first; bug reports list GitHub first to help avoid duplicate issues.
  */
 export default function FeedbackButton({ kind, toolName, className, children }: { kind: FeedbackKind; toolName?: string; className?: string; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const links = feedbackLinks(kind, toolName);
+  const [links, setLinks] = useState<FeedbackLinks>(() => feedbackLinks(kind, toolName));
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  function openModal() {
+    setLinks(feedbackLinks(kind, toolName));
+    setCopiedEmail(false);
+    dialog.current?.showModal();
+  }
+
+  async function copyAddress() {
+    if (!feedbackEmail) return;
+    try {
+      await navigator.clipboard.writeText(feedbackEmail);
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 2000);
+    } catch {
+      // Clipboard access denied or unavailable.
+    }
+  }
 
   const email = links.email && (
     <Choice
@@ -68,7 +96,7 @@ export default function FeedbackButton({ kind, toolName, className, children }: 
 
   return (
     <>
-      <button type="button" onClick={() => dialog.current?.showModal()} className={className}>{children}</button>
+      <button type="button" onClick={openModal} className={className}>{children}</button>
       <dialog
         ref={dialog}
         onClick={(e) => { if (e.target === e.currentTarget) dialog.current?.close(); }}
@@ -91,7 +119,22 @@ export default function FeedbackButton({ kind, toolName, className, children }: 
           <div className="mt-4 grid gap-2">
             {kind === 'tool' ? [email, github] : [github, email]}
           </div>
-          <p className="mt-4 text-xs leading-relaxed text-ink-3">
+          {feedbackEmail && (
+            <div className="mt-3 flex items-center justify-between gap-2 rounded-lg border border-line bg-paper px-3 py-2 text-xs text-ink-2">
+              <span className="truncate">
+                {tr('Email directly:')} <span className="font-mono text-ink" data-testid="feedback-email-address">{feedbackEmail}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => void copyAddress()}
+                className="shrink-0 rounded-md border border-line px-2 py-1 font-medium text-ink hover:border-ink"
+                data-testid="feedback-copy-email"
+              >
+                {copiedEmail ? tr('Copied') : tr('Copy')}
+              </button>
+            </div>
+          )}
+          <p className="mt-3 text-xs leading-relaxed text-ink-3">
             {tr('Nothing is sent until you press send in your email app or on GitHub, and you can edit everything first.')}
           </p>
         </div>

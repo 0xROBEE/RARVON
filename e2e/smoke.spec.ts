@@ -60,13 +60,21 @@ test.describe('every page renders without errors', () => {
     await expect(dialog).toContainText('Image Converter');
     // Both ways are offered: a new GitHub issue and an email, each already filled in.
     await expect(dialog.getByTestId('feedback-github')).toHaveAttribute('href', /^https:\/\/github\.com\/0xROBEE\/RARVON\/issues\/new\?title=/);
-    await expect(dialog.getByTestId('feedback-email')).toHaveAttribute('href', /^mailto:0xrobee@gmail\.com\?subject=/);
+    await expect(dialog.getByTestId('feedback-email')).toHaveAttribute('href', /^mailto:0xrobee@gmail\.com\?subject=Bug%20Report%20-%20Rarvon/);
+    await expect(dialog.getByTestId('feedback-email-address')).toHaveText('0xrobee@gmail.com');
     await page.keyboard.press('Escape');
     await expect(page.locator('dialog[open]')).toHaveCount(0);
 
     await page.goto('/about');
     await page.getByRole('button', { name: 'Ask for a tool' }).click();
     await expect(page.locator('dialog[open]').getByRole('heading', { name: 'Ask for a tool' })).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    await page.goto('/support');
+    await page.getByRole('button', { name: 'Report a bug or ask for a tool' }).click();
+    const supportDialog = page.locator('dialog[open]');
+    await expect(supportDialog.getByTestId('feedback-github')).toHaveAttribute('href', /^https:\/\/github\.com\/0xROBEE\/RARVON\/issues\/new\?title=/);
+    await expect(supportDialog.getByTestId('feedback-email')).toHaveAttribute('href', /^mailto:0xrobee@gmail\.com\?subject=Bug%20Report%20-%20Rarvon/);
   });
 
   test('until an app download is set, nothing points to the app and /app says it is coming', async ({ page }) => {

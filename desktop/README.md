@@ -29,8 +29,7 @@ FFmpeg isn't stored in this repository. Rarvon uses the **LGPL v3** Windows buil
 [FFmpeg-Builds](https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases) (`ffmpeg-n9.0-latest-win64-lgpl-9.0.zip`).
 Only `bin/ffmpeg.exe` and `LICENSE.txt` go in `rarvon-engine/ffmpeg/`. That build has no GPL parts (no x264
 or x265). It makes H.264 with the graphics card (NVIDIA, AMD or Intel), Windows' own encoder, or OpenH264.
-Rarvon keeps FFmpeg as a separate program, which the LGPL allows for closed-source software. The installer
-must include FFmpeg's license and say where its source code is available.
+Rarvon keeps FFmpeg as a separate program rather than linking it statically, keeping LGPL v3 compliance straightforward without requiring the rest of the codebase to be licensed under LGPL/GPL. The installer includes FFmpeg's license and links to where its source code is available.
 
 ## The Windows installer
 
@@ -46,7 +45,7 @@ inside Rarvon. The version comes from `rarvon-engine/Cargo.toml`. The installer:
 - installs for the current user only (`%LOCALAPPDATA%\Programs\Rarvon`), so no administrator prompt;
 - adds a Start menu shortcut, an optional desktop shortcut, and "Rarvon (beta)" in Settings → Apps;
 - offers its wizard in English or Arabic;
-- shows `installer/license.txt` (free to use, all rights reserved, FFmpeg's LGPL notice);
+- shows `installer/license.txt` (MIT License, brand notice, and FFmpeg's LGPL notice);
 - closes a running Rarvon before an update or uninstall. Uninstalling leaves nothing behind.
 
 Opening Rarvon while it's already running opens another window of the same Rarvon.

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { usePageMeta } from '../lib/usePageMeta';
 import { tools, categories } from '../lib/toolRegistry';
-import { maker } from '../lib/supportConfig';
+import { maker, projectRepo } from '../lib/supportConfig';
 import FeedbackButton from '../components/FeedbackButton';
 import { tr } from '../lib/i18n';
 
@@ -137,7 +137,9 @@ export default function About() {
 
       {/* Help */}
       <Section title={tr('Help improve it')} delay={340}>
-        <p className="text-sm leading-relaxed text-ink-2">{tr("Found a bug, or want a tool that isn't here yet? I'd like to hear about it.")}</p>
+        <p className="text-sm leading-relaxed text-ink-2">
+          {tr('Rarvon is open source under the MIT License. Explore the code on GitHub, report a bug, suggest a tool, or contribute improvements.')}
+        </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <FeedbackButton kind="bug" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line bg-paper px-4 text-sm font-semibold hover:border-ink">
             <Icon d="M12 8v4M12 16h.01M12 3a9 9 0 100 18 9 9 0 000-18z" size={16} className="text-workshop" />{tr('Report a bug')}
@@ -145,6 +147,11 @@ export default function About() {
           <FeedbackButton kind="tool" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line bg-paper px-4 text-sm font-semibold hover:border-ink">
             <Icon d="M12 5v14M5 12h14" size={16} className="text-workshop" />{tr('Ask for a tool')}
           </FeedbackButton>
+          {projectRepo && (
+            <a href={projectRepo} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-2 rounded-full border border-line bg-paper px-4 text-sm font-semibold hover:border-ink">
+              <Icon d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.4 5.5-6a4.6 4.6 0 00-1.3-3.2 4.2 4.2 0 00-.1-3.2s-1.1-.3-3.5 1.3a12.3 12.3 0 00-6.2 0C6.5 2.8 5.4 3.1 5.4 3.1a4.2 4.2 0 00-.1 3.2A4.6 4.6 0 004 9.5c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" size={16} className="text-workshop" />{tr('View source on GitHub')}
+            </a>
+          )}
           <Link to="/support" className="heart-beat inline-flex min-h-10 items-center gap-2 rounded-full border border-heart/50 bg-heart-dim px-4 text-sm font-semibold text-heart hover:border-heart">
             <svg className="heart" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C1 8.3 3.1 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 2.9 1.5-1.8 3-2.9 5.1-2.9 3.8 0 5.9 3.8 4.5 7.2C19.5 16.4 12 21 12 21z" /></svg>
             {tr('Support Rarvon')}

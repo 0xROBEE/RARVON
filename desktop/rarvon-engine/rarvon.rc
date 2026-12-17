@@ -15,7 +15,7 @@ BEGIN
       VALUE "FileVersion", "RARVON_VERSION"
       VALUE "ProductName", "Rarvon for desktop (beta)"
       VALUE "ProductVersion", "RARVON_VERSION"
-      VALUE "LegalCopyright", "Copyright ROBEE. All rights reserved."
+      VALUE "LegalCopyright", "Copyright (c) 2026 ROBEE (MIT License)"
       VALUE "OriginalFilename", "Rarvon.exe"
     END
   END

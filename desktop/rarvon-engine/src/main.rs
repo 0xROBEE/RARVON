@@ -1,4 +1,4 @@
-//! Rarvon for desktop (beta), milestone 1.
+//! Rarvon for desktop (beta).
 //!
 //! Serves Rarvon's own pages from this computer and opens them in a browser
 //! "app mode" window (Edge or Chrome: a clean window with no tabs or address
