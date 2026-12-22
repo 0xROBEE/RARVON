@@ -3,4 +3,244 @@
   <url>
     <loc>https://rarvon.com/</loc>
   </url>
+  
+    <url>
+    <loc>https://rarvon.com/tools</loc>
+  </url>
+
+    <!-- PDF Tools -->
+    <url>
+    <loc>https://rarvon.com/tools/pdf/editor</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/pdf/merge</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/pdf/compress</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/pdf/split</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/pdf/to-text</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/pdf/sign</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/pdf/rotate</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/pdf/extract</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/pdf/delete-pages</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/pdf/reorder</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/pdf/to-images</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/pdf/from-images</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/pdf/metadata</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/pdf/page-numbers</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/pdf/watermark</loc>
+  </url>
+
+      <!-- Image Tools -->
+        
+      <url>
+    <loc>https://rarvon.com/tools/image/remove-background</loc>
+  </url>
+  
+    
+      <url>
+    <loc>https://rarvon.com/tools/image/compress</loc>
+  </url>
+  
+    
+      <url>
+    <loc>https://rarvon.com/tools/image/convert</loc>
+  </url>
+  
+    
+      <url>
+    <loc>https://rarvon.com/tools/image/resize</loc>
+  </url>
+  
+    
+      <url>
+    <loc>https://rarvon.com/tools/image/to-text</loc>
+  </url>
+  
+    
+      <url>
+    <loc>https://rarvon.com/tools/image/crop</loc>
+  </url>
+  
+    
+      <url>
+    <loc>https://rarvon.com/tools/image/rotate</loc>
+  </url>
+  
+    
+      <url>
+    <loc>https://rarvon.com/tools/image/metadata</loc>
+  </url>
+  
+    
+      <url>
+    <loc>https://rarvon.com/tools/image/remove-metadata</loc>
+  </url>
+  
+      <!-- Video Tools -->
+      <url>
+    <loc>https://rarvon.com/tools/video/editor</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/video/convert</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/video/compress</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/video/trim</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/video/resolution</loc>
+  </url>
+  
+        <!-- Audio Tools -->
+      <url>
+    <loc>https://rarvon.com/tools/audio/trim</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/audio/convert</loc>
+  </url>
+  
+      <url>
+    <loc>https://rarvon.com/tools/audio/compress</loc>
+  </url>
+  
+        <url>
+    <loc>https://rarvon.com/tools/audio/extract</loc>
+  </url>
+          <!-- Developer Tools -->
+        <url>
+    <loc>https://rarvon.com/tools/developer/json-formatter</loc>
+        </url>
+  
+          <url>
+    <loc>https://rarvon.com/tools/developer/base64</loc>
+        </url>
+
+            <url>
+    <loc>https://rarvon.com/tools/developer/regex-tester</loc>
+        </url>
+        
+                <url>
+    <loc>https://rarvon.com/tools/developer/uuid</loc>
+        </url>
+
+                <url>
+    <loc>https://rarvon.com/tools/developer/hash</loc>
+        </url>
+
+                <url>
+    <loc>https://rarvon.com/tools/developer/jwt-decoder</loc>
+        </url>
+
+                <url>
+    <loc>https://rarvon.com/tools/developer/json-minifier</loc>
+        </url>
+
+                <url>
+    <loc>https://rarvon.com/tools/developer/url-encode</loc>
+        </url>
+
+                <url>
+    <loc>https://rarvon.com/tools/developer/timestamp</loc>
+        </url>
+
+                <url>
+    <loc>https://rarvon.com/tools/developer/color</loc>
+        </url>
+
+          <!-- Text Tools -->
+        <url>
+    <loc>https://rarvon.com/tools/text/word-counter</loc>
+        </url>
+  
+          <url>
+    <loc>https://rarvon.com/tools/text/case-converter</loc>
+        </url>
+  
+    
+          <url>
+    <loc>https://rarvon.com/tools/text/text-cleaner</loc>
+        </url>
+  
+    
+          <url>
+    <loc>https://rarvon.com/tools/text/dedupe</loc>
+        </url>
+  
+    
+          <url>
+    <loc>https://rarvon.com/tools/text/sort-lines</loc>
+        </url>
+
+          <!-- Utilities Tools -->
+      
+          <url>
+    <loc>https://rarvon.com/tools/utilities/qr</loc>
+        </url>
+  
+      
+          <url>
+    <loc>https://rarvon.com/tools/utilities/password</loc>
+        </url>
+  
+      
+          <url>
+    <loc>https://rarvon.com/tools/utilities/archive</loc>
+        </url>
+  
+      
+          <url>
+    <loc>https://rarvon.com/tools/utilities/random-number</loc>
+        </url>
+  
+      
+          <url>
+    <loc>https://rarvon.com/tools/utilities/unzip</loc>
+        </url>
+
 </urlset>
