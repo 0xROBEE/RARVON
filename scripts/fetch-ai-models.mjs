@@ -1,13 +1,3 @@
-// Downloads the Background Remover's AI models into ./ai-models (not committed
-// to git). The build then serves them from Rarvon itself, split into pieces
-// small enough for any static host (see aiAssets() in vite.config.ts).
-//
-// Each model is pinned to an exact Hugging Face commit, recorded in
-// ai-models.lock.json (committed), so every build ships the same files.
-// Files already present with the right size are skipped.
-//
-//   node scripts/fetch-ai-models.mjs           download missing files
-//   node scripts/fetch-ai-models.mjs --update  move to the newest commit of each model
 
 import { createWriteStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync, renameSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -32,8 +22,25 @@ export const MODELS = [
 const lock = existsSync(LOCK) ? JSON.parse(readFileSync(LOCK, 'utf8')) : {};
 const update = process.argv.includes('--update');
 
+async function fetchWithRetry(url, attempts = 5) {
+  for (let i = 1; i <= attempts; i++) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(180_000) });
+      if (!r.ok || !r.body) throw new Error(`HTTP ${r.status}`);
+      return r;
+    } catch (err) {
+      if (i === attempts) throw new Error(`${url}: ${err.message} (after ${attempts} attempts)`);
+      const wait = Math.min(2 ** i * 1000, 30_000);
+      console.warn(`  retry ${i}/${attempts - 1} in ${wait / 1000}s — ${err.message}`);
+      await new Promise((res) => setTimeout(res, wait));
+    }
+  }
+}
+
+
 async function json(url) {
-  const r = await fetch(url);
+  const r = await fetchWithRetry(url);
+
   if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
   return r.json();
 }
@@ -57,7 +64,7 @@ for (const model of MODELS) {
     mkdirSync(dirname(dest), { recursive: true });
     const url = `https://huggingface.co/${model.id}/resolve/${entry.revision}/${f}`;
     process.stdout.write(`Downloading ${model.id}/${f} (${size ? (size / 1048576).toFixed(1) + ' MB' : '?'})… `);
-    const r = await fetch(url);
+        const r = await fetchWithRetry(url);
     if (!r.ok || !r.body) throw new Error(`${url}: HTTP ${r.status}`);
     await pipeline(Readable.fromWeb(r.body), createWriteStream(dest + '.tmp'));
     if (size != null && statSync(dest + '.tmp').size !== size) throw new Error(`${f}: size mismatch`);
