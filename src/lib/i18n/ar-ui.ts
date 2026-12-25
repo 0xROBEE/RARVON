@@ -1583,4 +1583,11 @@ export const arUi: Record<string, string> = {
   "Bug Report - Rarvon": "بلاغ عن خطأ - Rarvon",
   "Tool Request - Rarvon": "طلب أداة - Rarvon",
   "Email directly:": "أرسل مباشرة إلى:",
+  "Large files cannot be compressed in the browser — files run in browser memory.": "لا يمكن ضغط الملفات الكبيرة داخل المتصفح — فالملفات تُعالج في ذاكرة المتصفح.",
+  "Large files and folders": "الملفات والمجلدات الكبيرة",
+  "Uses browser memory": "يستخدم ذاكرة المتصفح",
+  "Runs directly on your computer": "يعمل مباشرة على حاسوبك",
+  "No browser memory limits": "بلا قيود ذاكرة المتصفح",
+  "Could not build the archive in your browser. Large files can exceed browser memory limits because everything runs locally on your device.": "تعذّر إنشاء الأرشيف في المتصفح. قد تتجاوز الملفات الكبيرة حدود ذاكرة المتصفح لأن كل شيء يعمل محليًا على جهازك.",
+  "This file is too large ({size}) to compress in the browser because everything runs locally in your browser’s memory (up to 250 MB).": "هذا الملف كبير جدًا ({size}) لضغطه في المتصفح لأن كل شيء يعمل محليًا في ذاكرة المتصفح (الحد الأقصى 250 MB).",
 };

@@ -685,7 +685,7 @@ export default function RemoveBackground() {
   const brushCursor = (tool === 'brush-add' || tool === 'brush-erase') && cursor && !showBefore ? brush : null;
 
   return (
-    <div ref={toolRef} className="scroll-mt-20 space-y-4" data-testid="bg-remover">
+    <div ref={toolRef} data-workspace className="scroll-mt-20 space-y-4" data-testid="bg-remover">
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-line bg-paper-dim px-3 py-2 text-sm">
         <span className="truncate">{file.name} · {img.width}×{img.height} · {formatBytes(file.size)}</span>
         <button onClick={reset} className="text-xs font-medium text-workshop hover:underline">{tr("Remove")}</button>

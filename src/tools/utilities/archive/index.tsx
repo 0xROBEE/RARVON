@@ -1,12 +1,19 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import JSZip from 'jszip';
 import FileDropzone from '../../../components/FileDropzone';
 import Button from '../../../components/Button';
 import ErrorMessage from '../../../components/ErrorMessage';
+import BrowserLimitsCard from '../../../components/BrowserLimitsCard';
 import { formatBytes } from '../../../lib/imageUtils';
 import { ActionBar, SizeDelta } from '../../../components/tool';
 import { CompressFlow, DocTile, LevelSlider, MoreOptions } from '../../../components/tool/CompressFlow';
+import { getTool } from '../../../lib/toolRegistry';
+import { isBenchApp } from '../../../engine/info';
 import { tr } from '../../../lib/i18n';
+
+const MAX_BROWSER_ARCHIVE_BYTES = 250 * 1024 * 1024;
+const archiveTool = getTool('utilities', 'archive');
 
 interface Entry {
   id: string;
@@ -70,9 +77,10 @@ export default function ArchiveTool() {
   }
 
   const totalInputSize = entries.reduce((sum, e) => sum + e.file.size, 0);
+  const overBrowserLimit = !isBenchApp() && totalInputSize > MAX_BROWSER_ARCHIVE_BYTES;
 
   async function createZip() {
-    if (!entries.length) return;
+    if (!entries.length || overBrowserLimit) return;
     setBusy(true);
     setError(null);
     setResult(null);
@@ -96,7 +104,7 @@ export default function ArchiveTool() {
       const name = archiveName.trim() || 'archive.zip';
       setResult({ url: URL.createObjectURL(blob), name: name.endsWith('.zip') ? name : `${name}.zip`, size: blob.size });
     } catch {
-      setError(tr("Could not build the archive. One of the files may be unreadable."));
+      setError(tr("Could not build the archive in your browser. Large files can exceed browser memory limits because everything runs locally on your device."));
     } finally {
       setBusy(false);
     }
@@ -108,6 +116,7 @@ export default function ArchiveTool() {
 
   return (
     <div className="space-y-4">
+      {!isBenchApp() && archiveTool && <BrowserLimitsCard tool={archiveTool} />}
       {entries.length === 0 && <FileDropzone multiple onFiles={addFiles} label={tr("Drop files here, or click to browse")} hint={tr("Any file type, any number of files")} />}
 
       {entries.length > 0 && (
@@ -172,11 +181,17 @@ export default function ArchiveTool() {
             </MoreOptions>
           </div>
 
-          <ActionBar><Button onClick={createZip} disabled={busy} className="sm:ms-auto">{busy ? tr("Building archive…") : tr("Create ZIP")}</Button></ActionBar>
+          <ActionBar><Button onClick={createZip} disabled={busy || overBrowserLimit} className="sm:ms-auto">{busy ? tr("Building archive…") : tr("Create ZIP")}</Button></ActionBar>
         </div>
       )}
 
-      {error && <ErrorMessage>{error}</ErrorMessage>}
+      {overBrowserLimit && (
+        <ErrorMessage>
+          {tr('This file is too large ({size}) to compress in the browser because everything runs locally in your browser’s memory (up to 250 MB).', { size: formatBytes(totalInputSize) })}{' '}
+          <Link to="/app" className="font-semibold underline">{tr('Get the Rarvon app')}</Link>
+        </ErrorMessage>
+      )}
+      {error && !overBrowserLimit && <ErrorMessage>{error}</ErrorMessage>}
     </div>
   );
 }

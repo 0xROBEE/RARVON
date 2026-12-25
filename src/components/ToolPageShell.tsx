@@ -102,7 +102,7 @@ export default function ToolPageShell({ tool, children }: { tool: ToolMeta; chil
         <p className={`mt-2 max-w-xl text-sm text-ink-2 ${wide ? 'group-has-[[data-workspace]]/shell:hidden' : ''}`}>{tr(toolText(tool).description)}</p>
       </div>
 
-      <div className={wide ? 'mt-8 group-has-[[data-workspace]]/shell:mt-3' : 'mt-8'}>{children}</div>
+      <div className={wide ? 'mx-auto mt-8 max-w-3xl group-has-[[data-workspace]]/shell:mt-3 group-has-[[data-workspace]]/shell:max-w-none' : 'mt-8'}>{children}</div>
 
       {tool.status !== 'coming-soon' && <NextSteps tool={tool} wide={wide} />}
 

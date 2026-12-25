@@ -11,6 +11,13 @@ function differences(tool: ToolMeta): [string, string][] {
       ['Speed depends on the browser', 'Your processor and graphics card'],
     ];
   }
+  if (tool.category === 'utilities') {
+    return [
+      ['Up to 250 MB', 'Large files and folders'],
+      ['Uses browser memory', 'Runs directly on your computer'],
+      ['Speed depends on the browser', 'No browser memory limits'],
+    ];
+  }
   return [
     ['Standard AI model', 'Sharper model for hair and edges'],
     ['Speed depends on the browser', 'Your graphics card'],
@@ -24,15 +31,18 @@ function differences(tool: ToolMeta): [string, string][] {
  */
 export default function BrowserLimitsCard({ tool }: { tool: ToolMeta }) {
   const rows = differences(tool);
+  const banner = tool.category === 'utilities'
+    ? 'Large files cannot be compressed in the browser — files run in browser memory.'
+    : 'This tool works, but it runs inside your browser, so speed and file size depend on it.';
   return (
     <section className="mb-5 overflow-hidden rounded-xl border border-warn/30 bg-elevated" aria-label={tr('This tool runs in your browser')} data-testid="browser-limits">
       <p className="flex items-start gap-2 bg-warn-dim px-4 py-2.5 text-sm text-warn">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0" aria-hidden="true">
           <path d="M12 9v4M12 17h.01M10.3 3.86l-8.2 14.2A2 2 0 004.13 21h15.74a2 2 0 001.83-2.94l-8.2-14.2a2 2 0 00-3.5 0z" />
         </svg>
-        <span>{tr('This tool works, but it runs inside your browser, so speed and file size depend on it.')}</span>
+        <span>{tr(banner)}</span>
       </p>
-      <div className="grid gap-3 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
+      <div className="grid gap-3 p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)_auto] sm:items-center">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-ink-3">{tr('In the browser')}</p>
           <ul className="mt-1.5 space-y-1 text-sm text-ink-2">
