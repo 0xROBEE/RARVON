@@ -3,6 +3,7 @@ import { tr } from '../../../lib/i18n';
 
 const TOOLS: { value: EditorTool; label: string; icon: string }[] = [
   { value: 'select', label: 'Select', icon: 'M4 4l7 16 2-7 7-2z' },
+  { value: 'edit-text', label: 'Edit text', icon: 'M4 7V5h10v2M9 5v14M6 19h6M18 4v16M16 4h4M16 20h4' },
   { value: 'text', label: 'Text', icon: 'M5 5h14M12 5v14' },
   { value: 'draw', label: 'Draw', icon: 'M17 3a2.83 2.83 0 114 4L7.5 20.5 2 22l1.5-5.5z' },
   { value: 'highlight', label: 'Highlight', icon: 'M4 20h16M6 16l8-8 4 4-8 8H6v-4z' },

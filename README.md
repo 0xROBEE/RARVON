@@ -41,7 +41,7 @@ halfway with a sign-up wall. Rarvon is the opposite:
 
 | | Tools |
 |---|---|
-| **PDF** | Edit (text in any language, drawing, highlights, shapes, images, comments, signature, redaction) · Merge · Split · Compress · PDF to Text (with OCR for scans) · Rotate · Extract, delete and reorder pages · PDF to Images · Images to PDF · Page numbers · Watermark · Sign · Metadata |
+| **PDF** | Edit (in-place text editing, text in any language, rotation, drawing, highlights, shapes, images, comments, signature, redaction) · Merge · Split · Compress · PDF to Text (with OCR for scans) · Rotate · Extract, delete and reorder pages · PDF to Images · Images to PDF · Page numbers · Watermark · Sign · Metadata |
 | **Image** | Background Remover (AI) · Image to Text (OCR, Arabic + English) · Convert (JPG, PNG, WebP, AVIF, GIF, TIFF, BMP, ICO, PSD and more) · Compress · Resize · Crop · Rotate · View and remove metadata |
 | **Video** | Video Editor (timeline, text, music, export) · Convert (MP4, MOV, WebM, MKV, GIF) · Compress · Trim · Change resolution |
 | **Audio** | Convert (MP3, AAC, Opus, WAV) · Compress · Trim · Extract audio from video |

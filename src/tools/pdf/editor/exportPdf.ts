@@ -3,8 +3,9 @@ import { PDFDocument, PDFHexString, PDFName, PDFString, degrees, rgb } from 'pdf
 import type { PDFImage, PDFPage } from 'pdf-lib';
 import { createTextDrawer } from './pdfText';
 import type { TextDrawer } from './pdfText';
+import { removeTextFromPageStream } from './pdfTextEdit';
 import { NOTE_ICON_PT, TEXT_BASELINE, UNDERLINE_THICKNESS } from './types';
-import type { Annotation, PageInstance, ShapeAnnotation, TextAnnotation } from './types';
+import type { Annotation, PageInstance, ShapeAnnotation, TextAlign, TextAnnotation, TextEditAnnotation } from './types';
 import { tr } from '../../../lib/i18n';
 
 /** Font stack used for text in the editor overlay and in rasterized output. */
@@ -114,19 +115,31 @@ async function ensureFonts(list: Annotation[], px: number) {
   if (!('fonts' in document)) return;
   await Promise.all(
     list
-      .filter((a): a is TextAnnotation => a.type === 'text')
+      .filter((a): a is TextAnnotation | TextEditAnnotation => a.type === 'text' || a.type === 'text-edit')
       .map((a) => document.fonts.load(`${Math.max(1, px * a.size)}px ${EDITOR_FONT_STACK}`, a.text).catch(() => undefined)),
   );
 }
 
-function fillCanvasText(ctx: CanvasRenderingContext2D, text: string, x: number, baselineY: number, sizePx: number, color: string) {
+function fillCanvasText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  baselineY: number,
+  sizePx: number,
+  color: string,
+  align: TextAlign = 'left',
+  boxWidthPx = 0,
+) {
   ctx.save();
   ctx.font = `${sizePx}px ${EDITOR_FONT_STACK}`;
   ctx.fillStyle = color;
   ctx.textBaseline = 'alphabetic';
   ctx.direction = isRtlStart(text) ? 'rtl' : 'ltr';
-  ctx.textAlign = 'left';
-  ctx.fillText(text, x, baselineY);
+  const textWidth = align === 'left' ? 0 : ctx.measureText(text).width;
+  const box = Math.max(boxWidthPx, textWidth);
+  const anchor = align === 'center' ? x + box / 2 : align === 'right' ? x + box : x;
+  ctx.textAlign = align === 'center' ? 'center' : align === 'right' ? 'right' : 'left';
+  ctx.fillText(text, anchor, baselineY);
   ctx.restore();
 }
 
@@ -137,9 +150,36 @@ export async function drawAnnotationsToCanvas(ctx: CanvasRenderingContext2D, lis
   for (const a of ordered) {
     ctx.save();
     switch (a.type) {
-      case 'text':
-        fillCanvasText(ctx, a.text, a.x * w, (a.y + a.size * TEXT_BASELINE) * h, a.size * h, a.color);
+      case 'text': {
+        const rot = ((a.rotation ?? 0) * Math.PI) / 180;
+        if (rot) {
+          ctx.translate(a.x * w, a.y * h);
+          ctx.rotate(rot);
+          fillCanvasText(ctx, a.text, 0, a.size * TEXT_BASELINE * h, a.size * h, a.color, a.align, (a.w ?? 0) * w);
+        } else {
+          fillCanvasText(ctx, a.text, a.x * w, (a.y + a.size * TEXT_BASELINE) * h, a.size * h, a.color, a.align, (a.w ?? 0) * w);
+        }
         break;
+      }
+      case 'text-edit': {
+        const rot = ((a.rotation ?? 0) * Math.PI) / 180;
+        if (rot) {
+          ctx.translate(a.x * w, a.y * h);
+          ctx.rotate(rot);
+          ctx.fillStyle = a.bgColor || '#ffffff';
+          ctx.fillRect(0, 0, a.w * w, a.h * h);
+          if (a.text.trim()) {
+            fillCanvasText(ctx, a.text, 0, a.size * TEXT_BASELINE * h, a.size * h, a.color, a.align, a.w * w);
+          }
+        } else {
+          ctx.fillStyle = a.bgColor || '#ffffff';
+          ctx.fillRect(a.x * w, a.y * h, a.w * w, a.h * h);
+          if (a.text.trim()) {
+            fillCanvasText(ctx, a.text, a.x * w, (a.y + a.size * TEXT_BASELINE) * h, a.size * h, a.color, a.align, a.w * w);
+          }
+        }
+        break;
+      }
       case 'highlight':
         ctx.globalAlpha = 0.35;
         ctx.fillStyle = a.color;
@@ -256,11 +296,27 @@ function rectArgs(g: Geom, x: number, y: number, w: number, h: number) {
   return { x: p.x, y: p.y, width: w * g.W, height: h * g.H, rotate: degrees(g.r) };
 }
 
-async function drawTextVector(page: PDFPage, g: Geom, a: TextAnnotation, ctx: ExportContext) {
+async function drawTextVector(page: PDFPage, g: Geom, a: TextAnnotation, ctx: ExportContext, boxW = 0) {
   const size = a.size * g.H;
+  const align: TextAlign = a.align ?? 'left';
+  const rotDeg = a.rotation ?? 0;
+  const rad = (rotDeg * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const rotateOffset = (dxPt: number, dyPt: number) => ({
+    u: a.x + (dxPt * cos - dyPt * sin) / g.W,
+    v: a.y + (dxPt * sin + dyPt * cos) / g.H,
+  });
+  const alignOffset = async (textWidth: number) => {
+    if (align === 'left') return 0;
+    const box = Math.max(boxW * g.W, textWidth);
+    return align === 'center' ? (box - textWidth) / 2 : box - textWidth;
+  };
   if (ctx.text?.canDraw(a.text)) {
-    const p = toPdf(g, a.x, a.y + a.size * TEXT_BASELINE);
-    await ctx.text.draw(page, a.text, { x: p.x, y: p.y, size, color: hexToRgb(a.color), rotate: g.r });
+    const offsetPt = align === 'left' ? 0 : await alignOffset(await ctx.text.widthOf(a.text, size));
+    const pt = rotateOffset(offsetPt, a.size * g.H * TEXT_BASELINE);
+    const p = toPdf(g, pt.u, pt.v);
+    await ctx.text.draw(page, a.text, { x: p.x, y: p.y, size, color: hexToRgb(a.color), rotate: g.r - rotDeg });
     return;
   }
   // Script without a bundled font (CJK, Devanagari, emoji…): render with the
@@ -276,14 +332,27 @@ async function drawTextVector(page: PDFPage, g: Geom, a: TextAnnotation, ctx: Ex
   c.height = Math.max(1, Math.ceil(size * k * 1.25));
   fillCanvasText(c.getContext('2d')!, a.text, 0, size * k * TEXT_BASELINE, size * k, a.color);
   const png = await ctx.doc.embedPng(await canvasToBytes(c, 'image/png'));
-  page.drawImage(png, rectArgs(g, a.x, a.y, c.width / k / g.W, c.height / k / g.H));
+  const offsetPt = align === 'left' ? 0 : await alignOffset(widthPx / k);
+  const imgW = c.width / k;
+  const imgH = c.height / k;
+  const bl = rotateOffset(offsetPt, imgH);
+  const p = toPdf(g, bl.u, bl.v);
+  page.drawImage(png, { x: p.x, y: p.y, width: imgW, height: imgH, rotate: degrees(g.r - rotDeg) });
 }
 
-async function drawVector(page: PDFPage, g: Geom, list: Annotation[], ctx: ExportContext) {
+async function drawVector(page: PDFPage, g: Geom, list: Annotation[], ctx: ExportContext, fallbackIds = new Set<string>()) {
   for (const a of list) {
     switch (a.type) {
       case 'text':
-        await drawTextVector(page, g, a, ctx);
+        await drawTextVector(page, g, a, ctx, a.w ?? 0);
+        break;
+      case 'text-edit':
+        if (fallbackIds.has(a.id)) {
+          page.drawRectangle({ ...rectArgs(g, a.x, a.y, a.w, a.h), color: hexToRgb(a.bgColor || '#ffffff') });
+        }
+        if (a.text.trim()) {
+          await drawTextVector(page, g, { ...a, type: 'text' }, ctx, a.w);
+        }
         break;
       case 'highlight':
         page.drawRectangle({ ...rectArgs(g, a.x, a.y, a.w, a.h), color: hexToRgb(a.color), opacity: 0.35 });
@@ -373,7 +442,7 @@ export async function exportEditedPdf(
 ): Promise<Uint8Array> {
   const srcDoc = await PDFDocument.load(srcBytes.slice(0));
   const outDoc = await PDFDocument.create();
-  const needsText = annotations.some((a) => a.type === 'text');
+  const needsText = annotations.some((a) => a.type === 'text' || (a.type === 'text-edit' && a.text.trim().length > 0));
   const ctx: ExportContext = { doc: outDoc, text: needsText ? await createTextDrawer(outDoc) : null, images: new Map() };
 
   for (let i = 0; i < pages.length; i++) {
@@ -392,7 +461,9 @@ export async function exportEditedPdf(
         page = outDoc.addPage(copied);
       }
       const g = geomOf(page);
-      await drawVector(page, g, list, ctx);
+      const textEdits = list.filter((a): a is TextEditAnnotation => a.type === 'text-edit');
+      const { fallbackIds } = textEdits.length && !inst.blank ? removeTextFromPageStream(outDoc, page, textEdits) : { fallbackIds: new Set<string>() };
+      await drawVector(page, g, list, ctx, fallbackIds);
       addNotes(outDoc, page, list, (u, v) => toPdf(g, u, v), g.W, g.H);
       page.setRotation(degrees(g.r + inst.extraRotation));
     } else {

@@ -1,6 +1,7 @@
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { tr } from './i18n';
+import type { PdfTextSpan } from '../engine/types';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -106,6 +107,47 @@ export async function renderAllThumbnails(data: ArrayBuffer, scale = 0.3): Promi
 export interface PdfPageText {
   page: number;
   text: string;
+}
+
+/** Extracts positioned text spans for a single page (1-based) in displayed page fractions. */
+export async function extractPdfPageSpans(data: ArrayBuffer, pageNumber: number): Promise<{ widthPt: number; heightPt: number; spans: PdfTextSpan[] }> {
+  const task = open(data);
+  try {
+    const doc = await task.promise;
+    const page = await doc.getPage(pageNumber);
+    const viewport = page.getViewport({ scale: 1 });
+    const content = await page.getTextContent();
+    const spans: PdfTextSpan[] = [];
+
+    for (const item of content.items) {
+      if (!('str' in item) || !item.str) continue;
+      const [a, b, c, d, pdfX, pdfY] = item.transform;
+      const rotated = Math.abs(b) > 0.05 || Math.abs(c) > 0.05;
+      const fontSizePt = Math.max(4, Math.hypot(c, d) || item.height || 10);
+      const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+      const vx = tx[4];
+      const vy = tx[5];
+      const vh = Math.max(4, Math.hypot(tx[2], tx[3]) || item.height || fontSizePt);
+      const vw = Math.max(2, item.width || fontSizePt * 0.5 * item.str.length);
+      // Baseline is near the bottom of the glyph box (~85% down from top).
+      const top = vy - vh * 0.85;
+      spans.push({
+        str: item.str,
+        x: Math.max(0, Math.min(1, vx / viewport.width)),
+        y: Math.max(0, Math.min(1, top / viewport.height)),
+        w: Math.max(0.005, Math.min(1, vw / viewport.width)),
+        h: Math.max(0.008, Math.min(1, vh / viewport.height)),
+        pdfX,
+        pdfY,
+        fontSizePt: Math.hypot(a, b) > 0 ? fontSizePt : fontSizePt,
+        rotated,
+      });
+    }
+    page.cleanup();
+    return { widthPt: viewport.width, heightPt: viewport.height, spans };
+  } finally {
+    void task.destroy();
+  }
 }
 
 /**

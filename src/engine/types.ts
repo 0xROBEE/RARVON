@@ -73,6 +73,22 @@ export interface PdfDocument {
   destroy(): Promise<void>;
 }
 
+export interface PdfTextSpan {
+  str: string;
+  /** Displayed bounding box in page fractions (0..1, top-left origin). */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** Baseline position in PDF user space. */
+  pdfX: number;
+  pdfY: number;
+  /** Font height in PDF user space. */
+  fontSizePt: number;
+  /** True when the text has rotation or skew. */
+  rotated: boolean;
+}
+
 export interface PdfEngine {
   pageCount(data: ArrayBuffer): Promise<number>;
   /** Draws one page (1-based) at a scale (1 = 72 dpi). */
@@ -82,6 +98,8 @@ export interface PdfEngine {
   thumbnails(data: ArrayBuffer, scale?: number): Promise<string[]>;
   /** The text of every page, with its layout. */
   extractText(data: ArrayBuffer, onProgress?: (done: number, total: number) => void): Promise<PdfPageText[]>;
+  /** Positioned text spans for one page (1-based) in displayed page fractions. */
+  extractSpans(data: ArrayBuffer, pageNumber: number): Promise<{ widthPt: number; heightPt: number; spans: PdfTextSpan[] }>;
 }
 
 export interface OcrEngine {

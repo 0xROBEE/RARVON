@@ -66,6 +66,7 @@ export const browserEngine: Engine = {
     open: async (data) => (await pdf()).openPdfForRendering(data),
     thumbnails: async (data, scale) => (await pdf()).renderAllThumbnails(data, scale),
     extractText: async (data, onProgress) => (await pdf()).extractPdfText(data, onProgress),
+    extractSpans: async (data, pageNumber) => (await pdf()).extractPdfPageSpans(data, pageNumber),
   },
   ocr: {
     languages: OCR_LANGUAGES,

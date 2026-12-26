@@ -96,7 +96,7 @@ export default function AppDownload() {
 
       {/* Browser vs app */}
       <Section title={tr('Website or app?')} delay={120}>
-        <p className="text-sm leading-relaxed text-ink-2">{tr('Both have every tool and the same look. The website runs inside your browser, which has limits; the app runs on your computer directly.')}</p>
+        <p className="text-sm leading-relaxed text-ink-2">{tr('Both have every tool and the same look. The website runs inside your browser, which has limits but the app runs on your computer directly.')}</p>
         <div className="mt-4 overflow-hidden rounded-xl border border-line">
           <table className="w-full text-start text-sm">
             <thead className="bg-elevated text-xs text-ink-3">
@@ -128,7 +128,7 @@ export default function AppDownload() {
       <Section title={tr('Private by design')} delay={180}>
         <div className="grid gap-3 sm:grid-cols-3">
           <Point icon="M4 5h16v11H4zM2 20h20" title={tr('Files stay on your computer')}>{tr('Nothing you open is uploaded, ever.')}</Point>
-          <Point icon="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM9 12l2 2 4-4" title={tr('Website connection: off')}>{tr('The installer asks; it stays off unless you choose it.')}</Point>
+          <Point icon="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6zM9 12l2 2 4-4" title={tr('Website connection: off')}>{tr('Website connection is optional.')}</Point>
           <Point icon="M4 4v6h6M20 20v-6h-6M5 15a7 7 0 0012 3M19 9A7 7 0 007 6" title={tr('Signed updates')}>{tr('Only genuine Rarvon updates install. You can switch update checks off.')}</Point>
         </div>
       </Section>

@@ -1,7 +1,8 @@
 
-export type EditorTool = 'select' | 'text' | 'draw' | 'highlight' | 'underline' | 'shape' | 'image' | 'note' | 'signature' | 'redact';
+export type EditorTool = 'select' | 'edit-text' | 'text' | 'draw' | 'highlight' | 'underline' | 'shape' | 'image' | 'note' | 'signature' | 'redact';
 
 export type ShapeKind = 'rect' | 'ellipse' | 'line' | 'arrow';
+export type TextAlign = 'left' | 'center' | 'right';
 
 export interface PageInstance {
   /** Stable id for this page slot in the editor (survives reorder/duplicate). */
@@ -30,6 +31,11 @@ export interface TextAnnotation extends AnnotationBase {
   text: string;
   size: number; // fraction of page height, so it scales sensibly across page sizes
   color: string;
+  align?: TextAlign;
+  /** Optional fixed box width as a fraction of page width; when set, text wraps inside it. */
+  w?: number;
+  /** Clockwise rotation in degrees (-180..180). */
+  rotation?: number;
 }
 
 export interface DrawAnnotation extends AnnotationBase {
@@ -93,8 +99,37 @@ export interface RedactAnnotation extends AnnotationBase {
   h: number;
 }
 
+export interface TextEditAnnotation extends AnnotationBase {
+  type: 'text-edit';
+  w: number;
+  h: number;
+  originalText: string;
+  text: string;
+  size: number;
+  color: string;
+  bgColor: string;
+  pdfMinX: number;
+  pdfMaxX: number;
+  pdfMinY: number;
+  pdfMaxY: number;
+  rotated?: boolean;
+  align?: TextAlign;
+  /** Clockwise rotation in degrees (-180..180). */
+  rotation?: number;
+}
+
+export interface TextStylePatch {
+  size?: number;
+  align?: TextAlign;
+  w?: number;
+  h?: number;
+  rotation?: number;
+  color?: string;
+}
+
 export type Annotation =
   | TextAnnotation
+  | TextEditAnnotation
   | DrawAnnotation
   | HighlightAnnotation
   | UnderlineAnnotation

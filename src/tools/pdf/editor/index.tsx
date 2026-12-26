@@ -14,7 +14,7 @@ import type { ImageAsset } from './PageCanvas';
 import '@fontsource/noto-sans/400.css';
 import '@fontsource/noto-sans-arabic/400.css';
 import { newId } from './types';
-import type { Annotation, EditorSnapshot, EditorTool, PageInstance, ShapeKind } from './types';
+import type { Annotation, EditorSnapshot, EditorTool, PageInstance, ShapeKind, TextAlign, TextStylePatch } from './types';
 import { tr } from '../../../lib/i18n';
 
 export default function PdfEditor() {
@@ -37,7 +37,12 @@ function PdfEditorInner() {
   const [currentPageId, setCurrentPageId] = useState('');
 
   const [tool, setTool] = useState<EditorTool>('select');
+  const [editRequest, setEditRequest] = useState<{ id: string; nonce: number } | null>(null);
   const [color, setColor] = useState('#14171c');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [textSize, setTextSize] = useState(0.025);
+  const [textAlign, setTextAlign] = useState<TextAlign>('left');
+  const [textBoxWidth, setTextBoxWidth] = useState<number | null>(null);
   const [signatureDataUrl, setSignatureDataUrl] = useState<string | null>(null);
   const [shapeKind, setShapeKind] = useState<ShapeKind>('rect');
   const [strokeWidth, setStrokeWidth] = useState(0.004);
@@ -102,6 +107,7 @@ function PdfEditorInner() {
       setPageSizes(sizes);
       setPages(initialPages);
       setAnnotations([]);
+      setSelectedId(null);
       setCurrentPageId(initialPages[0].id);
       setZoomMode('fit');
       undoStack.current = [];
@@ -123,15 +129,26 @@ function PdfEditorInner() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pages, annotations]);
 
-  const updateText = useCallback((id: string, text: string) => {
+  const updateText = useCallback((id: string, text: string, style?: TextStylePatch) => {
     pushHistory();
-    setAnnotations((prev) => prev.map((a) => (a.id === id && (a.type === 'text' || a.type === 'note') ? { ...a, text } : a)));
+    setAnnotations((prev) => prev.map((a) => {
+      if (a.id !== id || (a.type !== 'text' && a.type !== 'note' && a.type !== 'text-edit')) return a;
+      return a.type === 'note' ? { ...a, text } : { ...a, text, ...style };
+    }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pages, annotations]);
+
+  const updateTextStyle = useCallback((id: string, style: TextStylePatch) => {
+    pushHistory();
+    setAnnotations((prev) => prev.map((a) =>
+      a.id === id && (a.type === 'text' || a.type === 'text-edit') ? { ...a, ...style } : a));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pages, annotations]);
 
   const deleteAnnotation = useCallback((id: string) => {
     pushHistory();
     setAnnotations((prev) => prev.filter((a) => a.id !== id));
+    setSelectedId((cur) => (cur === id ? null : cur));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pages, annotations]);
 
@@ -280,6 +297,16 @@ function PdfEditorInner() {
                 onZoomResolved={setResolvedZoom}
                 activeTool={tool}
                 color={color}
+                selectedId={selectedId}
+                editRequest={editRequest}
+                onSelectAnnotation={setSelectedId}
+                textSize={textSize}
+                textAlign={textAlign}
+                textBoxWidth={textBoxWidth}
+                onTextSizeChange={setTextSize}
+                onTextAlignChange={setTextAlign}
+                onTextBoxWidthChange={setTextBoxWidth}
+                onUpdateTextStyle={updateTextStyle}
                 shapeKind={shapeKind}
                 strokeWidth={strokeWidth}
                 signatureDataUrl={signatureDataUrl}
@@ -297,6 +324,17 @@ function PdfEditorInner() {
               tool={tool}
               color={color}
               onColorChange={setColor}
+              textSize={textSize}
+              textAlign={textAlign}
+              textBoxWidth={textBoxWidth}
+              onTextSizeChange={setTextSize}
+              onTextAlignChange={setTextAlign}
+              onTextBoxWidthChange={setTextBoxWidth}
+              selectedAnnotation={selectedId ? annotations.find((a) => a.id === selectedId) ?? null : null}
+              onUpdateTextStyle={updateTextStyle}
+              onMoveAnnotation={moveAnnotation}
+              onDeleteAnnotation={deleteAnnotation}
+              onEditSelectedText={(id) => setEditRequest((prev) => ({ id, nonce: (prev?.nonce ?? 0) + 1 }))}
               signatureDataUrl={signatureDataUrl}
               onSignatureReady={setSignatureDataUrl}
               shapeKind={shapeKind}
@@ -354,6 +392,17 @@ function PdfEditorInner() {
               tool={tool}
               color={color}
               onColorChange={setColor}
+              textSize={textSize}
+              textAlign={textAlign}
+              textBoxWidth={textBoxWidth}
+              onTextSizeChange={setTextSize}
+              onTextAlignChange={setTextAlign}
+              onTextBoxWidthChange={setTextBoxWidth}
+              selectedAnnotation={selectedId ? annotations.find((a) => a.id === selectedId) ?? null : null}
+              onUpdateTextStyle={updateTextStyle}
+              onMoveAnnotation={moveAnnotation}
+              onDeleteAnnotation={deleteAnnotation}
+              onEditSelectedText={(id) => setEditRequest((prev) => ({ id, nonce: (prev?.nonce ?? 0) + 1 }))}
               signatureDataUrl={signatureDataUrl}
               onSignatureReady={setSignatureDataUrl}
               shapeKind={shapeKind}
