@@ -84,11 +84,11 @@ function DropStart() {
         onDragLeave={() => setOver(false)}
         onDrop={onDrop}
         className={clsx(
-          'grid cursor-pointer gap-4 rounded-2xl border-2 border-dashed bg-elevated p-5 shadow-[4px_4px_0_0_var(--color-ink)] transition-colors sm:grid-cols-[auto_1fr_auto] sm:items-center',
-          over ? 'border-workshop bg-workshop-dim' : 'border-ink',
+          'group relative grid cursor-pointer gap-4 rounded-2xl border-2 border-dashed bg-elevated/95 p-5 shadow-[4px_4px_0_0_var(--color-ink)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-workshop hover:shadow-[4px_4px_0_0_var(--color-workshop),0_0_28px_-6px_rgba(91,86,232,0.5)] sm:grid-cols-[auto_1fr_auto] sm:items-center',
+          over ? 'border-workshop bg-workshop-dim shadow-[4px_4px_0_0_var(--color-workshop),0_0_32px_-4px_rgba(91,86,232,0.65)]' : 'border-ink',
         )}
       >
-        <span className="hidden h-12 w-12 place-items-center rounded-xl bg-workshop-dim text-workshop sm:grid" aria-hidden="true">
+        <span className="hidden h-12 w-12 place-items-center rounded-xl bg-workshop-dim text-workshop transition-transform duration-200 group-hover:scale-105 sm:grid" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M12 16V4m0 0L7 9m5-5l5 5" />
             <path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
