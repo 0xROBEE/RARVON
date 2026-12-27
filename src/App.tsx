@@ -13,27 +13,15 @@ import { WorkspaceProvider } from './lib/workspaceContext';
 import { useI18n } from './lib/i18n';
 import { tr } from './lib/i18n';
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 5ee53d1f42b1653c5dd6737d732ef75cfa85db6a
 const Privacy = lazy(() => import('./pages/Privacy'));
 const About = lazy(() => import('./pages/About'));
 const Support = lazy(() => import('./pages/Support'));
 const Credits = lazy(() => import('./pages/Credits'));
 const AppDownload = lazy(() => import('./pages/AppDownload'));
 
-<<<<<<< HEAD
 const VideoEditorWorkspace = lazy(() => import('./tools/video/editor/Workspace'));
 
 export default function App() {
-=======
-
-const VideoEditorWorkspace = lazy(() => import('./tools/video/editor/Workspace'));
-
-export default function App() {
-
->>>>>>> 5ee53d1f42b1653c5dd6737d732ef75cfa85db6a
   useI18n();
   return (
     <BrowserRouter>
