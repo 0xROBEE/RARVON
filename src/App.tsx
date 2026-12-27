@@ -13,19 +13,18 @@ import { WorkspaceProvider } from './lib/workspaceContext';
 import { useI18n } from './lib/i18n';
 import { tr } from './lib/i18n';
 
-// Pages most visits never open load only when someone goes to them, so they
-// don't count toward the first download.
+
 const Privacy = lazy(() => import('./pages/Privacy'));
 const About = lazy(() => import('./pages/About'));
 const Support = lazy(() => import('./pages/Support'));
 const Credits = lazy(() => import('./pages/Credits'));
 const AppDownload = lazy(() => import('./pages/AppDownload'));
 
-// The Video Editor workspace is a full-screen page without the site header and footer.
+
 const VideoEditorWorkspace = lazy(() => import('./tools/video/editor/Workspace'));
 
 export default function App() {
-  // Re-render the whole tree when the language changes (state inside tools is kept).
+
   useI18n();
   return (
     <BrowserRouter>
