@@ -1,16 +1,11 @@
-/* Rarvon service worker — generated at build time by the `bench-pwa` plugin in vite.config.ts.
- * The version, precache list and OCR cache version below are filled in at build time. */
+/
 const VERSION = '__VERSION__';
 const PRECACHE = __PRECACHE__;
 const SHELL_CACHE = `bench-shell-${VERSION}`;
-// Hashed build assets are immutable, so one cache is shared across versions.
-// Keeping older files lets a tab that was open during a deploy still load the
-// tool chunks it references.
+
 const ASSET_CACHE = 'bench-assets';
-// OCR engine + language models (up to ~40 MB): cached on first use only.
 const OCR_CACHE = `bench-ocr-__OCR_VERSION__`;
 const MAX_ASSETS = 600;
-// Servers often send `Vary: Accept-Encoding`; hashed files are identical either way.
 const MATCH = { ignoreVary: true };
 
 self.addEventListener('install', (event) => {
@@ -21,7 +16,6 @@ self.addEventListener('install', (event) => {
       const assets = await caches.open(ASSET_CACHE);
       const missing = [];
       for (const url of PRECACHE) if (!(await assets.match(url, MATCH))) missing.push(url);
-      // Small batches: one failing file shouldn't abort the whole install.
       for (let i = 0; i < missing.length; i += 12) {
         await Promise.all(missing.slice(i, i + 12).map((u) => assets.add(u).catch(() => undefined)));
       }
@@ -38,7 +32,6 @@ self.addEventListener('activate', (event) => {
           await caches.delete(key);
         }
       }
-      // Trim old hashed assets that are no longer part of the build once the cache grows large.
       const assets = await caches.open(ASSET_CACHE);
       const keys = await assets.keys();
       if (keys.length > MAX_ASSETS) {
@@ -78,7 +71,6 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  // AI models (/ai/) are large; the page caches them itself (src/lib/aiAssets.ts).
   if (url.pathname.startsWith('/ai/')) return;
 
   if (request.mode === 'navigate') {
@@ -88,7 +80,6 @@ self.addEventListener('fetch', (event) => {
   } else if (url.pathname.startsWith('/assets/')) {
     event.respondWith(cacheFirst(request, ASSET_CACHE));
   } else if (url.pathname !== '/sw.js') {
-    // Icons, manifest, license texts…: serve from cache when offline.
     event.respondWith(
       fetch(request)
         .then((response) => {
