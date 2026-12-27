@@ -5,6 +5,10 @@ import { CopyButton } from './index';
 import { tr } from '../../lib/i18n';
 
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 5ee53d1f42b1653c5dd6737d732ef75cfa85db6a
 export function DevWorkspace({ children, status, single }: { children: ReactNode; status?: ReactNode; single?: boolean }) {
   return (
     <div className="space-y-2">

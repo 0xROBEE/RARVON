@@ -1,6 +1,14 @@
+<<<<<<< HEAD
 const VERSION = '__VERSION__';
 const PRECACHE = __PRECACHE__;
 const SHELL_CACHE = `bench-shell-${VERSION}`;
+=======
+/
+const VERSION = '__VERSION__';
+const PRECACHE = __PRECACHE__;
+const SHELL_CACHE = `bench-shell-${VERSION}`;
+
+>>>>>>> 5ee53d1f42b1653c5dd6737d732ef75cfa85db6a
 const ASSET_CACHE = 'bench-assets';
 const OCR_CACHE = `bench-ocr-__OCR_VERSION__`;
 const MAX_ASSETS = 600;
