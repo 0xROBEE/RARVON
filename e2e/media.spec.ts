@@ -3,7 +3,6 @@ import exifr from 'exifr';
 import { test, expect, upload, download, openTool, makeImage, makeWebm, makeMp4, makeWav, makePdf, imageSize, mediaInfo } from './helpers';
 import type { UploadFile } from './helpers';
 
-/** Inserts a minimal EXIF APP1 segment (Make + Model) right after the JPEG SOI marker. */
 function withExif(jpeg: UploadFile, make = 'BenchCam', model = 'Model T'): UploadFile {
   const entries: [number, string][] = [[0x010f, make], [0x0110, model]];
   const ifdSize = 2 + entries.length * 12 + 4;
@@ -17,7 +16,7 @@ function withExif(jpeg: UploadFile, make = 'BenchCam', model = 'Model T'): Uploa
   entries.forEach(([tag], i) => {
     const at = 10 + i * 12;
     tiff.writeUInt16LE(tag, at);
-    tiff.writeUInt16LE(2, at + 2); // ASCII
+    tiff.writeUInt16LE(2, at + 2);
     tiff.writeUInt32LE(strings[i].length, at + 4);
     tiff.writeUInt32LE(dataOffset, at + 8);
     strings[i].copy(tiff, dataOffset);
@@ -32,12 +31,11 @@ function withExif(jpeg: UploadFile, make = 'BenchCam', model = 'Model T'): Uploa
 test.describe('image tools with real files', () => {
   test('image converter opens TGA and TIFF, and saves to every format Rarvon writes itself', async ({ page }) => {
     await openTool(page, '/tools/image/convert');
-    // A 4×3 TGA (24-bit, bottom-up), made by hand: red top row, blue below.
     const w = 4, h = 3;
     const tgaHead = Buffer.alloc(18);
     tgaHead[2] = 2; tgaHead[12] = w; tgaHead[14] = h; tgaHead[16] = 24;
     const px: number[] = [];
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px.push(...(y === h - 1 ? [0, 0, 255] : [255, 0, 0])); // BGR, bottom row first
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px.push(...(y === h - 1 ? [0, 0, 255] : [255, 0, 0]));
     await upload(page, { name: 'tiny.tga', mimeType: 'image/x-tga', buffer: Buffer.concat([tgaHead, Buffer.from(px)]) });
     await expect(page.getByTestId('convert-flow')).toContainText('TGA');
     await page.getByRole('radio', { name: 'PNG', exact: true }).click();
@@ -45,7 +43,6 @@ test.describe('image tools with real files', () => {
     const png = await download(page);
     expect(await imageSize(page, png.buffer, 'image/png')).toEqual({ width: 4, height: 3 });
 
-    // Save as each format and check the file's signature.
     const checks: [string, string, (b: Buffer) => boolean][] = [
       ['TIFF', 'tif', (b) => b.subarray(0, 4).toString('hex') === '49492a00'],
       ['BMP', 'bmp', (b) => b.subarray(0, 2).toString('latin1') === 'BM'],
@@ -65,7 +62,6 @@ test.describe('image tools with real files', () => {
       expect(ok(out.buffer), label).toBe(true);
     }
 
-    // The TIFF Rarvon wrote opens again in Rarvon.
     const tif = (await (async () => {
       await page.getByRole('radio', { name: 'TIFF', exact: true }).click();
       await page.getByRole('button', { name: 'Convert', exact: true }).click();
@@ -94,7 +90,6 @@ test.describe('image tools with real files', () => {
     await openTool(page, '/tools/image/compress');
     const src = await makeImage(page, { width: 1600, height: 1200 });
     await upload(page, src);
-    // The ring shows an estimate before compressing.
     await expect(page.getByTestId('savings-ring')).toHaveAttribute('aria-label', /~\d+% smaller/);
     await page.getByRole('radio', { name: /^Strong —/ }).click();
     await page.getByRole('button', { name: 'Compress', exact: true }).click();
@@ -171,7 +166,7 @@ test.describe('ZIP', () => {
     const names = Object.keys(zip.files).sort();
     expect(names).toEqual(['notes (1).txt', 'notes.txt', 'page.pdf']);
     expect(await zip.file('notes.txt')!.async('string')).toBe('hello '.repeat(2000));
-    expect(out.buffer.length).toBeLessThan(12000 + 1000); // text compressed well
+    expect(out.buffer.length).toBeLessThan(12000 + 1000);
   });
 });
 
@@ -212,7 +207,7 @@ test.describe('video tools (WebCodecs via Mediabunny)', () => {
       const out = await download(page);
       expect(out.name.endsWith(`.${ext}`)).toBe(true);
       if (ext === 'mov') expect(out.buffer.subarray(4, 12).toString('latin1')).toBe('ftypqt  ');
-      else expect(out.buffer.subarray(0, 4).toString('hex')).toBe('1a45dfa3'); // Matroska
+      else expect(out.buffer.subarray(0, 4).toString('hex')).toBe('1a45dfa3');
     }
     await page.getByRole('radio', { name: 'GIF', exact: true }).click();
     await expect(page.getByText('no sound').first()).toBeVisible();
@@ -220,10 +215,8 @@ test.describe('video tools (WebCodecs via Mediabunny)', () => {
     const gif = await download(page);
     expect(gif.name).toMatch(/\.gif$/);
     expect(gif.buffer.subarray(0, 6).toString('latin1')).toBe('GIF89a');
-    // Several frames: each starts with a graphic control extension (21 F9 04).
     const frames = gif.buffer.toString('hex').split('21f904').length - 1;
     expect(frames).toBeGreaterThan(10);
-    // The width picker starts at the largest size that fits the 640 px clip.
     const size = await imageSize(page, gif.buffer, 'image/gif');
     expect(size.width).toBe(640);
   });
@@ -235,7 +228,7 @@ test.describe('video tools (WebCodecs via Mediabunny)', () => {
     const out = await download(page);
     expect(out.name).toMatch(/\.mp4$/);
     expect(out.buffer.subarray(4, 8).toString('latin1')).toBe('ftyp');
-    expect(out.buffer.includes(Buffer.from('mp4a'))).toBe(true); // AAC audio, plays in Safari/QuickTime
+    expect(out.buffer.includes(Buffer.from('mp4a'))).toBe(true);
     expect(out.buffer.includes(Buffer.from('Opus'))).toBe(false);
     const info = await mediaInfo(page, out.buffer, 'video/mp4');
     expect(info.duration).toBeGreaterThan(1.5);
@@ -301,7 +294,7 @@ test.describe('audio tools', () => {
       const started = Date.now();
       await page.getByRole('button', { name: 'Convert', exact: true }).click();
       const out = await download(page);
-      expect(Date.now() - started, label).toBeLessThan(8000); // 20 s of audio; the old encoder took 20 s
+      expect(Date.now() - started, label).toBeLessThan(8000);
       expect(out.name).toBe(`tone.${ext}`);
       expect((await mediaInfo(page, out.buffer, mime)).duration, label).toBeCloseTo(20, 0);
       if (ext !== 'wav') expect(out.buffer.length).toBeLessThan(src.buffer.length / 4);
@@ -316,7 +309,6 @@ test.describe('audio tools', () => {
     await page.getByRole('radio', { name: /^Strong —/ }).click();
     await page.getByRole('button', { name: 'Compress', exact: true }).click();
     const out = await download(page);
-    // 64 kb/s × 10 s ≈ 80 KB (+ container overhead)
     expect(out.buffer.length).toBeLessThan(110_000);
     expect((await mediaInfo(page, out.buffer, 'audio/ogg')).duration).toBeCloseTo(10, 0);
   });
@@ -342,9 +334,7 @@ test.describe('tool chaining', () => {
     await upload(page, [await makePdf({ pages: 2, label: 'A' }), await makePdf({ pages: 1, label: 'B' })]);
     await page.getByRole('button', { name: 'Merge PDFs' }).click();
     await expect(page.getByRole('button', { name: /Download/ })).toBeVisible();
-    // A tool never offers its own result back to itself.
     await expect(page.getByRole('button', { name: 'Use this file' })).toHaveCount(0);
-    // "Continue with" opens the next tool with the result already loaded.
     await expect(page.getByRole('heading', { name: 'Continue with merged.pdf' })).toBeVisible();
     await page.getByRole('link', { name: 'Split PDF' }).first().click();
     await expect(page).toHaveURL(/\/tools\/pdf\/split/);

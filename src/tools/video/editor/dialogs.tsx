@@ -6,7 +6,6 @@ import { ASPECTS } from '../../../lib/videoEditor/types';
 import { browserStorageSupported, folderSaveSupported } from '../../../lib/videoEditor/storage';
 import { tr } from '../../../lib/i18n';
 
-/** A centred dialog. `locked` dialogs can't be closed with Esc or a click outside; a choice must be made. */
 export function Modal({ title, children, onClose, locked, labelledBy = 'modal-title', wide }: {
   title: string; children: ReactNode; onClose?: () => void; locked?: boolean; labelledBy?: string; wide?: boolean;
 }) {

@@ -1,10 +1,3 @@
-// Builds the Figma pack from the screens `npm run design:capture` took:
-//   design/out/figma/<NN-flow>/<NN-screen>.png   every screen, full length
-//   design/out/figma/flow-sheets/<NN-flow>.svg   one sheet per flow: screens in
-//     order, arrows labelled with the button that leads on. Dragged into Figma,
-//     an SVG becomes editable layers (pictures, arrows, text).
-//   design/out/figma/README.md                   how to bring it into Figma
-//   design/out/Rarvon-figma-pack.zip              all of the above
 import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import JSZip from 'jszip';
@@ -21,7 +14,6 @@ const shots = Object.fromEntries(
   }),
 );
 
-// The same boards, in the same order, as the canvas.
 const FLOWS = [
   ['01-finding-tools', 'Finding tools', ['home', 'search', 'menu', 'category-pdf', 'action-convert', 'all-tools']],
   ['02-from-to-converters', 'From → To converters', ['convert-image-empty', 'convert-image-loaded', 'convert-image-done', 'convert-video-loaded', 'convert-audio-loaded']],
@@ -41,7 +33,6 @@ const FLOWS = [
   ['16-arabic', 'Arabic (right to left)', ['ar-home', 'ar-menu', 'ar-convert-image-loaded', 'ar-merge-loaded', 'ar-word-counter', 'ar-about']],
 ];
 
-// Every flow also in the dark theme: the same screens, taken dark ("<id>-dark").
 const ALL_FLOWS = FLOWS.flatMap(([folder, title, ids]) => [
   [folder, title, ids, false],
   [`${folder}-dark`, `${title} · dark`, ids.map((id) => `${id}-dark`), true],
@@ -65,7 +56,7 @@ function flowSheet(title, ids, dark) {
   const phone = ids.every((id) => shots[id].width < 600);
   const CARD = phone ? 300 : 520;
   const GAP = 160;
-  const MAX_SRC = phone ? 2000 : 1800; // crop very long pages
+  const MAX_SRC = phone ? 2000 : 1800;
   const PAD = 72;
   const TOP = 150;
   let x = PAD;

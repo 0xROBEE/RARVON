@@ -2,15 +2,6 @@ import { useRef } from 'react';
 import type { CSSProperties, PointerEvent, ReactNode } from 'react';
 import clsx from 'clsx';
 
-/**
- * A home page card that comes alive on hover, in its group's colour: it tilts
- * toward the mouse, colour sweeps across from the icon side, a bar draws along
- * the top and the icon spins once. Tool names inside (`.hover-card-item`) pop
- * out as a coloured pill. These effects only move while your own mouse moves
- * over the card, so they stay on with "reduce motion" (which turns off motion
- * that plays by itself). The tilt needs a real mouse; the colours also work on
- * touch and keyboard focus.
- */
 export default function HoverCard({ color, className, children, testId }: { color: string; className?: string; children: ReactNode; testId?: string }) {
   const card = useRef<HTMLDivElement>(null);
 

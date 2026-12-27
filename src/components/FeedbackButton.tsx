@@ -11,7 +11,6 @@ export interface FeedbackLinks {
   github: string;
 }
 
-/** Builds pre-filled email (`mailto:`) and GitHub issue links for a bug report or tool request. */
 export function feedbackLinks(
   kind: FeedbackKind,
   toolName?: string,
@@ -44,10 +43,6 @@ export function feedbackLinks(
   };
 }
 
-/**
- * Opens a modal with both ways to send feedback: GitHub issues and email.
- * Tool requests list email first; bug reports list GitHub first to help avoid duplicate issues.
- */
 export default function FeedbackButton({ kind, toolName, className, children }: { kind: FeedbackKind; toolName?: string; className?: string; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [links, setLinks] = useState<FeedbackLinks>(() => feedbackLinks(kind, toolName));
@@ -66,7 +61,6 @@ export default function FeedbackButton({ kind, toolName, className, children }: 
       setCopiedEmail(true);
       window.setTimeout(() => setCopiedEmail(false), 2000);
     } catch {
-      // Clipboard access denied or unavailable.
     }
   }
 

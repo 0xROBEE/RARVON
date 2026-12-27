@@ -25,34 +25,29 @@ test.describe('Video Editor', () => {
     await page.getByRole('button', { name: 'Add tone.wav to the timeline' }).click();
     await expect(page.locator('[data-clip=video]')).toHaveCount(2);
     await expect(page.locator('[data-clip=audio]')).toHaveCount(1);
-    // 4 s video + 3 s picture.
     await expect(page.getByTestId('time-display')).toHaveText(/\/ 0:0(6\.[5-9]|7)/);
 
-    // Split the video at about 2 s, then remove the sound of the second part.
     await page.locator('[data-clip=video]').first().click({ position: { x: 5, y: 30 } });
     const ruler = page.getByLabel('Timeline ruler');
     const box = (await ruler.boundingBox())!;
-    await page.mouse.click(box.x + 2 * 40, box.y + box.height / 2); // 40 px per second
+    await page.mouse.click(box.x + 2 * 40, box.y + box.height / 2);
     await page.locator('[data-clip=video]').first().click({ position: { x: 5, y: 30 } });
     await page.keyboard.press('s');
     await expect(page.locator('[data-clip=video]')).toHaveCount(3);
     await page.getByRole('button', { name: 'Remove audio' }).click();
     await expect(page.locator('[data-clip=video]').nth(1)).toContainText('Muted');
 
-    // Undo and redo the mute.
     await page.keyboard.press('Control+z');
     await expect(page.locator('[data-clip=video]').nth(1)).not.toContainText('Muted');
     await page.keyboard.press('Control+Shift+z');
     await expect(page.locator('[data-clip=video]').nth(1)).toContainText('Muted');
 
-    // Text, including Arabic.
     await page.getByRole('button', { name: 'Add text' }).click();
     await page.getByLabel('Text', { exact: true }).fill('Hello مرحبا');
     await expect(page.locator('[data-clip=text]')).toContainText('Hello');
 
     await expect(page.getByTestId('save-status')).toHaveText('Saved to this browser');
 
-    // Export.
     await page.locator('header').getByRole('button', { name: 'Export', exact: true }).click();
     await page.getByRole('button', { name: /^720p \(HD\)/ }).click();
     await page.getByRole('button', { name: 'Export now' }).click();
@@ -69,7 +64,6 @@ test.describe('Video Editor', () => {
     expect(out.buffer.includes(Buffer.from('soun')), 'MP4 has an audio track').toBe(true);
     await page.getByTestId('tab-button-edit').click();
 
-    // Leaving asks what to do; keeping it lists the project.
     await page.getByRole('button', { name: 'Exit' }).click();
     const exit = page.getByRole('dialog', { name: 'Before you leave' });
     await expect(exit).toBeVisible();
@@ -80,7 +74,6 @@ test.describe('Video Editor', () => {
     await expect(page.getByTestId('project-row')).toHaveCount(1);
     await expect(page.getByTestId('project-row')).toContainText('Test edit');
 
-    // Reopening restores the timeline.
     await page.getByRole('button', { name: 'Open', exact: true }).click();
     await expect(page.locator('[data-clip=video]')).toHaveCount(3);
     await expect(page.locator('[data-clip=text]')).toHaveCount(1);
@@ -99,7 +92,6 @@ test.describe('Video Editor', () => {
     await expect(page.getByTestId('save-status')).toHaveText('Saved to this browser');
     const id = page.url().split('/').pop()!;
 
-    // Make it a folder-only project (its browser copy is just a recovery copy), as a folder picker can't run here.
     await page.evaluate(async (pid) => {
       const root = await (await navigator.storage.getDirectory()).getDirectoryHandle('video-projects');
       const fh = await (await root.getDirectoryHandle(pid)).getFileHandle('project.json');
@@ -163,7 +155,6 @@ test.describe('Video Editor', () => {
     await expect(page).toHaveURL(/\/tools\/video\/trim$/);
   });
   test('Audio tab finds pauses and removes them, with or without the picture', async ({ page }) => {
-    // A 7.5 s clip: tone 1.5 s, pause 1.2 s, tone 1 s, breath 0.3 s, tone 1 s, pause 1.5 s, tone 1 s.
     const b64 = await page.evaluate(async () => {
       const c = document.createElement('canvas');
       c.width = 320;
@@ -208,13 +199,11 @@ test.describe('Video Editor', () => {
     await expect(page.getByTestId('audio-tab')).toBeVisible();
     await expect(page.getByTestId('audio-summary')).toContainText('2 pauses found', { timeout: 30_000 });
 
-    // Cut together with the picture: three pieces remain and the video gets shorter.
     await page.getByRole('button', { name: 'Remove all silences' }).click();
     await page.getByTestId('tab-button-edit').click();
     await expect(page.locator('[data-clip=video]')).toHaveCount(3);
     await expect(page.getByTestId('time-display')).toHaveText(/\/ 0:0[5-6]\./);
 
-    // Undo, then cut only the sound: the picture keeps its length, cut parts are muted.
     await page.keyboard.press('Control+z');
     await expect(page.locator('[data-clip=video]')).toHaveCount(1);
     await page.getByTestId('tab-button-audio').click();
@@ -232,13 +221,11 @@ test.describe('Video Editor', () => {
     await page.getByTestId('editor-import').setInputFiles([clip]);
     await page.getByRole('button', { name: 'Add clip.mp4 to the timeline' }).click();
 
-    // The top bar's Export button opens the Export tab.
     await page.locator('header').getByRole('button', { name: 'Export', exact: true }).click();
     await expect(page.getByTestId('export-tab')).toBeVisible();
     await expect(page.getByTestId('export-name')).toHaveValue('Exports');
     await expect(page.getByTestId('export-estimate')).not.toHaveText('');
 
-    // A custom name and 720p, exported right away.
     await page.getByTestId('export-name').fill('My first export');
     await page.getByRole('button', { name: /^720p \(HD\)/ }).click();
     await page.getByRole('button', { name: 'Export now' }).click();
@@ -252,7 +239,6 @@ test.describe('Video Editor', () => {
     expect(info.width).toBe(1280);
     expect(info.height).toBe(720);
 
-    // Queue an audio-only version and run the queue.
     await page.getByRole('button', { name: /^Audio only/ }).click();
     await page.getByTestId('export-name').fill('Just the sound');
     await page.getByRole('button', { name: '+ Add to queue' }).click();
@@ -262,7 +248,6 @@ test.describe('Video Editor', () => {
     await expect(second.getByRole('link', { name: 'Download' })).toBeVisible({ timeout: 60_000 });
     await expect(second).toContainText('Just the sound.mp3');
 
-    // Switching tabs keeps the queue.
     await page.getByTestId('tab-button-edit').click();
     await page.getByTestId('tab-button-export').click();
     await expect(page.getByTestId('queue-item')).toHaveCount(2);
@@ -276,15 +261,13 @@ test.describe('Video Editor', () => {
     await expect(page.getByTestId('settings-tab')).toBeVisible();
     await expect(page.getByTestId('action-split')).toContainText('S');
 
-    // DaVinci Resolve style: split is Ctrl+B.
     await page.getByTestId('preset-resolve').click();
     await expect(page.getByTestId('preset-resolve')).toHaveAttribute('aria-checked', 'true');
     await expect(page.getByTestId('action-split')).toContainText('Ctrl');
     await expect(page.getByTestId('action-split')).toContainText('B');
-    await page.waitForTimeout(1000); // let the preset slide and key wave finish
+    await page.waitForTimeout(1000);
     await page.screenshot({ path: 'test-results/settings-tab.png', fullPage: true });
 
-    // The keys work in the Edit tab: S no longer splits, Ctrl+B does.
     await page.getByTestId('tab-button-edit').click();
     await page.locator('[data-clip=video]').first().click({ position: { x: 5, y: 30 } });
     const ruler = page.getByLabel('Timeline ruler');
@@ -296,7 +279,6 @@ test.describe('Video Editor', () => {
     await page.keyboard.press('Control+b');
     await expect(page.locator('[data-clip=video]')).toHaveCount(2);
 
-    // Record a new key for Split: Ctrl+K. The preset becomes Custom.
     await page.getByTestId('tab-button-settings').click();
     await page.getByTestId('action-split').click();
     await expect(page.getByTestId('action-split')).toContainText('Press keys');
@@ -304,7 +286,6 @@ test.describe('Video Editor', () => {
     await expect(page.getByTestId('action-split')).toContainText('K');
     await expect(page.getByTestId('preset-custom')).toHaveAttribute('aria-checked', 'true');
 
-    // Taking Undo's key asks first; swapping gives Undo the old Ctrl+K.
     await page.getByTestId('action-split').click();
     await page.keyboard.press('Control+z');
     const alert = page.getByRole('alert');
@@ -313,7 +294,6 @@ test.describe('Video Editor', () => {
     await expect(page.getByTestId('action-split')).toContainText('Z');
     await expect(page.getByTestId('action-undo')).toContainText('K');
 
-    // Saved on this device.
     await page.reload();
     await page.getByTestId('tab-button-settings').click();
     await expect(page.getByTestId('preset-custom')).toHaveAttribute('aria-checked', 'true');

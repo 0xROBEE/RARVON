@@ -10,7 +10,6 @@ export interface QueueItem {
   id: string;
   name: string;
   settings: ExportSettings;
-  /** The project as it was when the item was added; later edits don't change it. */
   project: Project;
   status: 'waiting' | 'running' | 'done' | 'error' | 'cancelled';
   progress: number;
@@ -20,11 +19,6 @@ export interface QueueItem {
   error?: string;
 }
 
-/**
- * The Export tab's queue. Items run one after another (the device's video
- * encoder is shared, so running two at once wouldn't be faster). It lives in
- * the editor workspace, so exports keep going while you switch tabs.
- */
 export function useExportQueue(files: Map<string, File>) {
   const [items, setItems] = useState<QueueItem[]>([]);
   const itemsRef = useRef(items);
@@ -55,12 +49,10 @@ export function useExportQueue(files: Map<string, File>) {
       else patch(next.id, { status: 'error', error: e instanceof Error ? e.message : tr('The export failed.') });
     } finally {
       running.current = null;
-      // Let React apply the status change before picking the next item.
       setTimeout(() => void runNext(), 0);
     }
   }, []);
 
-  /** Adds an export; with `start`, it begins right away (after anything already running). */
   const add = useCallback((name: string, settings: ExportSettings, project: Project, start: boolean) => {
     const item: QueueItem = { id: Math.random().toString(36).slice(2), name, settings, project, status: 'waiting', progress: 0, stage: '' };
     setItems((list) => [...list, item]);

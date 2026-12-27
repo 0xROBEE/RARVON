@@ -1,7 +1,6 @@
 import clsx from 'clsx';
 import { useI18n } from '../lib/i18n';
 
-/** Switches the interface between English and Arabic. Shows the language you'd switch to, in that language. */
 export default function LanguageToggle({ compact = false }: { compact?: boolean }) {
   const { lang, setLang } = useI18n();
   const toArabic = lang === 'en';

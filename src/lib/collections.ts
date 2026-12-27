@@ -1,13 +1,8 @@
 import { getTool } from './toolRegistry';
 import type { ToolMeta } from './toolRegistry';
 
-/**
- * Cross-category shortcuts: every Convert tool and every Compress tool in one
- * place. Tools stay in their own categories too — these only link to them.
- * `formats` is the short "from → to" line shown under each tool.
- */
 export interface CollectionEntry {
-  key: string; // "category/slug"
+  key: string;
   formats: string;
 }
 export interface CollectionGroup {
@@ -99,7 +94,6 @@ export interface ResolvedEntry {
   formats: string;
 }
 
-/** The collection's tools (available ones only), grouped. */
 export function resolveCollection(c: Collection): { title: string; entries: ResolvedEntry[] }[] {
   return c.groups
     .map((g) => ({

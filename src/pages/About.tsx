@@ -25,7 +25,6 @@ function Icon({ d, size = 18, className }: { d: string; size?: number; className
   );
 }
 
-/** Counts up from 0 the first time it scrolls into view. */
 function CountUp({ to }: { to: number }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [n, setN] = useState(to);
@@ -65,7 +64,6 @@ export default function About() {
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
-      {/* Story */}
       <section className="float-in relative overflow-hidden rounded-2xl border border-line bg-elevated p-6 sm:p-10">
         <div aria-hidden="true" className="pointer-events-none absolute -end-20 -top-20 h-56 w-56 rounded-full bg-workshop/10 blur-3xl" />
         <p className="relative text-xs font-semibold uppercase tracking-wider text-workshop">{tr('About Rarvon')}</p>
@@ -85,14 +83,12 @@ export default function About() {
         </a>
       </section>
 
-      {/* How it works */}
       <Section title={tr('How it works')} delay={120}>
         <div className="grid items-center gap-3 sm:grid-cols-[1fr_auto_1.3fr_auto_1fr]">
           <Step icon="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9zM14 3v6h6" title={tr('Your file')} text={tr('Picked from your device')} />
           <FlowArrow />
           <div className="relative">
             <Step strong icon="M3 5h18v14H3zM3 9h18M7 7h.01M10 7h.01" title={tr('Your browser does the work')} text={tr('Converting, compressing and editing happen right here')} />
-            {/* The server that isn't there */}
             <div className="mt-2 flex items-center justify-center gap-2 text-xs text-ink-3">
               <span className="relative grid h-7 w-7 place-items-center">
                 <Icon d="M7 18a4.5 4.5 0 01-.6-9A6 6 0 0117.7 8 4 4 0 0117 18z" size={20} />
@@ -106,7 +102,6 @@ export default function About() {
         </div>
       </Section>
 
-      {/* Numbers */}
       <Section title={tr('Rarvon in numbers')} delay={200}>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {([
@@ -123,7 +118,6 @@ export default function About() {
         </div>
       </Section>
 
-      {/* Principles */}
       <Section title={tr('Principles')} delay={280}>
         <ul className="flex flex-wrap gap-2">
           {PRINCIPLES.map((p, i) => (
@@ -135,7 +129,6 @@ export default function About() {
         </ul>
       </Section>
 
-      {/* Help */}
       <Section title={tr('Help improve it')} delay={340}>
         <p className="text-sm leading-relaxed text-ink-2">
           {tr('Rarvon is open source under the MIT License. Explore the code on GitHub, report a bug, suggest a tool, or contribute improvements.')}

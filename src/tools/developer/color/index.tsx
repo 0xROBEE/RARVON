@@ -32,7 +32,6 @@ function rgbToHsl(r: number, g: number, b: number) {
   return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
 }
 
-/** Contrast ratio against white and black, to tell which text colour reads on it. */
 function luminance({ r, g, b }: { r: number; g: number; b: number }) {
   const ch = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
   return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b);

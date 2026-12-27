@@ -18,7 +18,6 @@ interface Item {
 
 const isSupported = (f: File) => f.type === 'image/jpeg' || f.type === 'image/png';
 
-/** Up to three pictures fanned out like a small stack. */
 function Stack({ urls }: { urls: string[] }) {
   return (
     <div className="relative h-full w-full bg-paper-dim">
@@ -45,7 +44,6 @@ export default function FromImages() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ url: string; name: string; size: number } | null>(null);
 
-  // Release thumbnail URLs when pictures are removed or the page is left.
   const urls = useRef(new Set<string>());
   useEffect(() => () => urls.current.forEach((u) => URL.revokeObjectURL(u)), []);
 

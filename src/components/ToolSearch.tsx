@@ -7,13 +7,6 @@ import { tr } from '../lib/i18n';
 
 const actionLabels = new Map(actionMeta.map((a) => [a.value, a.label]));
 
-/**
- * Scores a tool against one search token. Action matches score highest and
- * uniformly across categories, on purpose — that's what makes searching a
- * broad intent like "compress" surface Compress PDF, Image Compressor,
- * Audio Compressor etc. together at the top, rather than favoring whichever
- * tool happens to have the closest literal name match.
- */
 function scoreTokenAgainstTool(tool: ToolMeta, token: string): number {
   const name = `${tool.name} ${tr(tool.name)}`.toLowerCase();
   if (name === token) return 100;
@@ -30,7 +23,7 @@ function scoreTool(tool: ToolMeta, query: string): number {
   const tokens = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   if (!tokens.length) return 1;
   const tokenScores = tokens.map((t) => scoreTokenAgainstTool(tool, t));
-  if (tokenScores.some((s) => s === 0)) return 0; // every word in a multi-word query must match something
+  if (tokenScores.some((s) => s === 0)) return 0;
   return tokenScores.reduce((sum, s) => sum + s, 0) / tokenScores.length;
 }
 

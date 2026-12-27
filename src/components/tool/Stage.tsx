@@ -1,13 +1,7 @@
 import type { ReactNode } from 'react';
 import clsx from 'clsx';
 
-/**
- * The utility tools' look: the result is the star, big in the middle of a
- * stage card, with its main actions under it and the settings below as
- * pills. Changing a setting updates the result straight away.
- */
 
-/** The big card that shows the result. */
 export function ResultStage({ label, children, actions, footer }: { label: string; children: ReactNode; actions?: ReactNode; footer?: ReactNode }) {
   return (
     <section
@@ -24,7 +18,6 @@ export function ResultStage({ label, children, actions, footer }: { label: strin
   );
 }
 
-/** A round stage button; `primary` is the main action, in the utilities colour. */
 export function StageButton({ children, onClick, primary, disabled, label }: { children: ReactNode; onClick: () => void; primary?: boolean; disabled?: boolean; label?: string }) {
   return (
     <button
@@ -42,7 +35,6 @@ export function StageButton({ children, onClick, primary, disabled, label }: { c
   );
 }
 
-/** The settings under the stage: rows of labels and pills. */
 export function StageSettings({ children }: { children: ReactNode }) {
   return <div className="mt-3 grid gap-3 rounded-2xl border border-line bg-paper p-4">{children}</div>;
 }
@@ -56,7 +48,6 @@ export function SettingRow({ label, children, htmlFor }: { label: ReactNode; chi
   );
 }
 
-/** A compact number box for settings. */
 export function NumberPill({ label, value, onChange, min, max, step }: { label: string; value: number; onChange: (n: number) => void; min?: number; max?: number; step?: number }) {
   return (
     <label className="inline-flex items-center gap-2 rounded-full border border-line bg-elevated py-1 pe-1 ps-3 text-xs text-ink-2 focus-within:border-[color:var(--color-cat-utilities)]">

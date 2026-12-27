@@ -58,7 +58,6 @@ export default function SignPdfTool() {
     });
   }, [file, pageNumber]);
 
-  // --- signature pad drawing ---
   function padPos(e: ReactPointerEvent<HTMLCanvasElement>) {
     const rect = padRef.current!.getBoundingClientRect();
     return { x: e.clientX - rect.left, y: e.clientY - rect.top };
@@ -67,7 +66,6 @@ export default function SignPdfTool() {
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      // Ignore — fall back to uncaptured pointer tracking.
     }
     e.preventDefault();
     drawing.current = true;
@@ -102,13 +100,11 @@ export default function SignPdfTool() {
     reader.readAsDataURL(files[0]);
   }
 
-  // --- placement drag ---
   function onBoxPointerDown(e: ReactPointerEvent) {
     e.stopPropagation();
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      // Ignore — fall back to uncaptured pointer tracking.
     }
     e.preventDefault();
     const rect = previewContainerRef.current!.getBoundingClientRect();
@@ -144,7 +140,6 @@ export default function SignPdfTool() {
       const drawW = box.w * scaleX;
       const drawH = box.h * scaleY;
       const drawX = box.x * scaleX;
-      // Flip y: canvas/screen y grows downward, PDF y grows upward.
       const drawY = pdfHeight - box.y * scaleY - drawH;
 
       page.drawImage(pngImage, { x: drawX, y: drawY, width: drawW, height: drawH });

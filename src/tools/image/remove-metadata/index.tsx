@@ -40,9 +40,6 @@ export default function RemoveMetadataTool() {
       canvas.height = img.naturalHeight;
       const ctx = canvas.getContext('2d');
       if (!ctx) throw new Error(tr("Canvas is not supported in this browser."));
-      // Re-drawing onto a fresh canvas and re-encoding produces pixel data
-      // only — canvas export never carries EXIF/XMP/IPTC metadata, so this
-      // strips it by construction rather than trying to edit it in place.
       if (file.type !== 'image/png') {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, canvas.width, canvas.height);

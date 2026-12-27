@@ -7,13 +7,6 @@ import { tr } from '../lib/i18n';
 import { browserEngine } from './browser';
 import { NATIVE_INFO } from './info';
 
-/**
- * Rarvon for desktop: video and audio run in FFmpeg on this computer (its
- * graphics card when it has a video encoder), through the Rarvon Engine. Files
- * go only to the engine on this same computer, never over the internet.
- * Everything else (pictures, PDFs, text recognition, AI) still runs the
- * browser way, as does the Video Editor's export.
- */
 
 const key = () => window.__BENCH_APP__?.key ?? '';
 
@@ -28,7 +21,6 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
   return data as T;
 }
 
-/** Each chosen file is handed to the engine once, however many times a tool uses it. */
 const uploads = new WeakMap<File, Promise<string>>();
 function upload(file: File): Promise<string> {
   let id = uploads.get(file);
@@ -71,7 +63,6 @@ const codecName = (c: string) => CODEC_NAMES[c] ?? c;
 
 interface JobStatus { state: 'running' | 'done' | 'failed' | 'cancelled'; progress: number; error: string; mime: string; extension: string; copied: boolean }
 
-/** Runs one job: start, report progress, stop on Cancel, then fetch the result. */
 async function runJob(file: File, spec: Record<string, unknown>, onProgress?: (f: number) => void, signal?: AbortSignal, cancelled: () => Error = () => new VideoCancelledError()) {
   if (signal?.aborted) throw cancelled();
   const { id } = await call<{ id: string }>('/__bench/job', { file: await upload(file), ...spec });
@@ -114,7 +105,6 @@ export const nativeEngine: Engine = {
         ? (ext === 'webm' ? 'webm' : 'mkv')
         : isMp4Family
           ? (ext === 'mov' ? 'mov' : 'mp4')
-          // Other containers (AVI, WMV, FLV, MPEG…): named by the file's extension.
           : (/^[a-z0-9]{2,5}$/.test(ext) ? ext : p.format.split(',')[0]);
       const webmCodec = codec === 'vp8' || codec === 'vp9' || codec === 'av1';
       const container: OutputContainer = isMatroska && webmCodec ? 'webm' : 'mp4';
@@ -165,7 +155,6 @@ export const nativeEngine: Engine = {
       return { blob, extension: status.extension, mime: status.mime, copied: status.copied };
     },
     encodableTargets: async () => new Set<AudioTarget>(['opus', 'aac', 'mp3', 'wav']),
-    // FFmpeg reads the sound of any video directly; no need to play it.
     captureFromVideo: null,
   },
 };

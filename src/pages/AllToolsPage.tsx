@@ -11,13 +11,10 @@ import { usePageMeta } from '../lib/usePageMeta';
 import { ActionIcon } from '../lib/actionIcons';
 import { tr } from '../lib/i18n';
 import { categoryDescription } from '../lib/appText';
-// The ship is decoration: it loads after the page, so it never slows the first visit.
 const ShipVoyage = lazy(() => import('../components/ShipVoyage'));
 
-/** A folded group shows one row of its most-used tools. A group only one tool bigger never folds. */
 const FOLDED = 3;
 
-/** The most-used tools of each group, shown first (and alone while the group is folded). */
 const TOP: Record<string, string[]> = {
   pdf: ['editor', 'merge', 'compress', 'split', 'to-text', 'sign'],
   image: ['remove-background', 'compress', 'convert', 'resize', 'to-text', 'crop'],
@@ -34,7 +31,6 @@ function ordered(category: string): ToolMeta[] {
   return [...list].sort((a, b) => rank(a) - rank(b));
 }
 
-/** Adds `is-in` once the element scrolls into view (straight away without IntersectionObserver). */
 function useInView<T extends Element>() {
   const ref = useRef<T>(null);
   const [inView, setInView] = useState(typeof IntersectionObserver === 'undefined');
@@ -53,14 +49,12 @@ function useInView<T extends Element>() {
   return [ref, inView] as const;
 }
 
-/** One wave period, repeated past both ends so the wave can drift sideways. */
 const WAVE = (() => {
   let d = 'M -80 10 Q -60 2 -40 10';
   for (let x = -40; x < 1300; x += 40) d += ` T ${x + 40} 10`;
   return d;
 })();
 
-/** The soft wave above each group, in the group's colour: it draws itself in, then drifts gently. */
 function WaveDivider({ category }: { category: string }) {
   const [ref, inView] = useInView<SVGSVGElement>();
   return (

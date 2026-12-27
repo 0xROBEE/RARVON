@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 
 const SITE_NAME = 'Rarvon';
-/** Public origin of the deployed site (e.g. https://rarvon.example). Optional; enables absolute canonical/OG URLs. */
 const SITE_URL = (import.meta.env.VITE_SITE_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 
 function setMeta(attr: 'name' | 'property', key: string, content: string) {
@@ -40,16 +39,9 @@ function setJsonLd(data: object | null) {
 }
 
 export interface PageMetaExtras {
-  /** Structured data (schema.org JSON-LD) for this page. */
   jsonLd?: object | null;
 }
 
-/**
- * Sets the document title, description, canonical URL, Open Graph/Twitter
- * tags and optional JSON-LD for the current page. A client-only SPA: search
- * engines that run JavaScript (Google, Bing) pick these up; a small effect is
- * enough, without a head-management dependency.
- */
 export function usePageMeta(title: string, description: string, extras: PageMetaExtras = {}) {
   const jsonLd = extras.jsonLd ? JSON.stringify(extras.jsonLd) : '';
   useEffect(() => {
@@ -69,7 +61,6 @@ export function usePageMeta(title: string, description: string, extras: PageMeta
   }, [title, description, jsonLd]);
 }
 
-/** schema.org data for a tool page: a free WebApplication, plus its FAQ when it has one. */
 export function toolJsonLd(tool: { name: string; description: string; faq?: { q: string; a: string }[] }, categoryName: string) {
   const origin = SITE_URL || window.location.origin;
   const app = {

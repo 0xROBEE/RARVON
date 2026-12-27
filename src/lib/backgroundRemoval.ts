@@ -1,7 +1,6 @@
 import type { WorkerRequest, WorkerResponse } from './backgroundRemoval.worker';
 import { aiDownloadStatus } from './aiAssets';
 
-/** Files each AI mode needs, for the "downloads X MB once" notes. */
 export const ENGINE_FILES = ['/ai/ort/ort-wasm-simd-threaded.asyncify.wasm', '/ai/ort/ort-wasm-simd-threaded.asyncify.mjs'];
 export const SAM_FILES = [
   '/ai/models/Xenova/slimsam-77-uniform/onnx/vision_encoder_quantized.onnx',
@@ -13,7 +12,6 @@ export function downloadStatus(mode: 'standard' | 'hq') {
   return aiDownloadStatus(mode === 'hq' ? [...ENGINE_FILES, ...HQ_FILES] : [...ENGINE_FILES, ...SAM_FILES]);
 }
 
-/** Longest side the AI works at; masks are scaled up to the full picture afterwards. */
 export { WORK_SIZE } from './aiConstants';
 
 export interface MaskResult {

@@ -1,10 +1,3 @@
-// Builds Rarvon for desktop for Linux, on Windows or Linux:
-//   1. the website (dist) and the Rarvon Engine for Linux (static musl program),
-//   2. desktop/stage-linux/root: the files as they are installed (/opt/rarvon, menu entry, icons),
-//   3. desktop/out: rarvon_<v>_amd64.deb (Debian, Ubuntu, Mint…),
-//      rarvon-<v>-1.x86_64.rpm (Fedora, openSUSE…) and rarvon-<v>-linux-x86_64.tar.gz (any Linux).
-// Needs: rustup target x86_64-unknown-linux-musl, cargo install cargo-generate-rpm,
-// and FFmpeg for Linux in desktop/rarvon-engine/ffmpeg-linux (see desktop/README.md).
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { closeSync, cpSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, writeSync } from 'node:fs';
@@ -25,10 +18,8 @@ if (!existsSync(ffmpeg)) throw new Error(`FFmpeg for Linux is missing: ${ffmpeg}
 const mtime = Number(process.env.SOURCE_DATE_EPOCH ?? Math.floor(Date.now() / 1000));
 
 if (!process.argv.includes('--skip-site')) run('npm', ['run', 'build']);
-// From the engine folder, so its .cargo/config.toml (the Linux linker) applies.
 run('cargo', ['build', '--release', '--target', target], { cwd: engine });
 
-// ---- 2. The installed files ----
 rmSync(stage, { recursive: true, force: true });
 const files = join(stage, 'root');
 const opt = join(files, 'opt', 'rarvon');
@@ -37,7 +28,6 @@ mkdirSync(join(opt, 'licenses'), { recursive: true });
 cpSync(join(engine, 'target', target, 'release', 'rarvon-engine'), join(opt, 'rarvon'));
 cpSync(join(root, 'dist'), join(opt, 'web'), {
   recursive: true,
-  // The app serves the pages itself: no offline cache or web-host settings needed.
   filter: (src) => !/[\\/](sw\.js|_headers|_redirects)$/.test(src),
 });
 cpSync(ffmpeg, join(opt, 'ffmpeg', 'ffmpeg'));
@@ -59,7 +49,6 @@ const scalable = join(files, 'usr', 'share', 'icons', 'hicolor', 'scalable', 'ap
 mkdirSync(scalable, { recursive: true });
 cpSync(join(root, 'public', 'icons', 'rarvon-app-icon.svg'), join(scalable, 'rarvon.svg'));
 
-/** Every file and folder under `dir`, as forward-slash paths, folders first. */
 function walk(dir, base = dir) {
   const list = [];
   for (const name of readdirSync(dir).sort()) {
@@ -70,16 +59,13 @@ function walk(dir, base = dir) {
   }
   return list;
 }
-// Programs need the "run" permission (Windows doesn't keep it, so it is set here).
 const runnable = (rel) => /(^|\/)(rarvon|ffmpeg|install\.sh)$/.test(rel);
 const modeOf = (e) => (e.dir ? 0o755 : runnable(e.rel) ? 0o755 : 0o644);
 
-// ---- A small tar writer (ustar), so permissions and owners are right on any build computer ----
 function tarHeader(name, { size = 0, mode = 0o644, type = '0' }) {
   const h = Buffer.alloc(512);
   let prefix = '';
   if (Buffer.byteLength(name) > 100) {
-    // ustar keeps long paths as "prefix/name": find a slash that splits them to fit.
     const at = [...name.matchAll(/\//g)].map((m) => m.index).find((i) => i > 0 && i <= 155 && Buffer.byteLength(name.slice(i + 1)) <= 100 && name.slice(i + 1) !== '');
     if (at === undefined) throw new Error(`Path too long for tar: ${name}`);
     prefix = name.slice(0, at);
@@ -89,7 +75,7 @@ function tarHeader(name, { size = 0, mode = 0o644, type = '0' }) {
   const oct = (n, at, len) => put(n.toString(8).padStart(len - 1, '0') + '\0', at, len);
   put(name, 0, 100);
   oct(mode, 100, 8);
-  oct(0, 108, 8); // root
+  oct(0, 108, 8);
   oct(0, 116, 8);
   oct(size, 124, 12);
   oct(mtime, 136, 12);
@@ -105,7 +91,6 @@ function tarHeader(name, { size = 0, mode = 0o644, type = '0' }) {
   put(sum.toString(8).padStart(6, '0') + '\0 ', 148, 8);
   return h;
 }
-/** A .tar.gz of `entries` ({ name, full?, dir, mode }); returns its bytes. */
 function tarGz(entries) {
   const parts = [];
   for (const e of entries) {
@@ -124,7 +109,6 @@ function tarGz(entries) {
 const all = walk(files);
 mkdirSync(out, { recursive: true });
 
-// ---- 3a. .deb ----
 const debFiles = all.map((e) => ({ name: `./${e.rel}`, full: e.full, dir: e.dir, mode: modeOf(e) }));
 const sumsLines = [];
 let installedBytes = 0;
@@ -161,7 +145,6 @@ const controlTar = tarGz([
 const dataTar = tarGz(debFiles);
 const debPath = join(out, `rarvon_${version}_amd64.deb`);
 {
-  // A .deb is an "ar" archive of three members.
   const fd = openSync(debPath, 'w');
   writeSync(fd, '!<arch>\n');
   for (const [name, data] of [['debian-binary', Buffer.from('2.0\n')], ['control.tar.gz', controlTar], ['data.tar.gz', dataTar]]) {
@@ -173,8 +156,7 @@ const debPath = join(out, `rarvon_${version}_amd64.deb`);
   closeSync(fd);
 }
 
-// ---- 3b. .rpm (with cargo-generate-rpm) ----
-const toml = (s) => JSON.stringify(s); // TOML basic strings use the same escapes as JSON here
+const toml = (s) => JSON.stringify(s);
 const rpmMeta = [
   'name = "rarvon"',
   `version = ${toml(version)}`,
@@ -184,7 +166,6 @@ const rpmMeta = [
   'url = "https://github.com/0xROBEE/RARVON"',
   'auto-req = "no"',
   `post_install_script = ${toml(refresh)}`,
-  // The .rpm lists files, not folders: on a full removal ($1 = 0), take the empty folders too.
   `post_uninstall_script = ${toml(refresh + 'if [ "$1" = 0 ]; then rm -rf /opt/rarvon; fi\n')}`,
   'assets = [',
   ...all.filter((e) => !e.dir).map((e) => `  { source = ${toml(e.full.split('\\').join('/'))}, dest = ${toml('/' + e.rel)}, mode = "${modeOf(e).toString(8)}" },`),
@@ -197,7 +178,6 @@ writeFileSync(rpmToml, rpmMeta + '\n');
 const rpmPath = join(out, `rarvon-${version}-1.x86_64.rpm`);
 run('cargo', ['generate-rpm', '--arch', 'x86_64', '--metadata-overwrite', rpmToml, '-o', rpmPath, '--source-date', String(mtime)], { cwd: engine, shell: false });
 
-// ---- 3c. .tar.gz (any Linux: unpack and run) ----
 const folder = `rarvon-${version}-linux-x86_64`;
 const optEntries = walk(opt).map((e) => ({ name: `${folder}/${e.rel}`, full: e.full, dir: e.dir, mode: modeOf(e) }));
 const tarPath = join(out, `${folder}.tar.gz`);

@@ -8,7 +8,6 @@ export default function SortLinesTool() {
   const [text, setText] = useState('');
   const [mode, setMode] = useState<Mode>('alpha');
   const [removeEmpty, setRemoveEmpty] = useState(true);
-  // Bumping this reshuffles.
   const [shuffle, setShuffle] = useState(0);
 
   const output = useMemo(() => {
@@ -37,7 +36,6 @@ export default function SortLinesTool() {
         break;
     }
     return lines.join('\n');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, mode, removeEmpty, shuffle]);
 
   return (

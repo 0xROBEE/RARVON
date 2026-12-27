@@ -2,24 +2,13 @@ import { Input, BlobSource, ALL_FORMATS, AudioBufferSink } from 'mediabunny';
 import type { AudioClip, Timeline, VisualClip } from './types';
 import { uid } from './types';
 
-/**
- * Sound analysis for the Audio tab.
- *
- * A media file's sound is decoded once into:
- * - a loudness curve: one dB value per STEP seconds (10 ms), enough to find
- *   pauses and to draw the waveform at any zoom level instantly;
- * - a small mono copy for previewing cuts (16 kHz, or 8 kHz for long files).
- * Results are cached per media file, so switching clips or tabs is instant.
- */
 
 export const STEP = 0.01;
 const FLOOR_DB = -90;
 
 export interface SoundAnalysis {
   duration: number;
-  /** Loudness in dB per STEP seconds, from the start of the media file. */
   db: Float32Array;
-  /** Mono copy for previews. */
   preview: Float32Array;
   previewRate: number;
 }
@@ -81,7 +70,6 @@ async function decode(file: File, duration: number, onProgress?: (f: number) => 
 }
 
 export interface SilenceSettings {
-  /** null = automatic. */
   thresholdDb: number | null;
   minPause: number;
   padding: number;
@@ -94,10 +82,6 @@ export interface Range {
   end: number;
 }
 
-/**
- * The quiet level between the room's background noise and the voice: a third
- * of the way up from the quiet end of the clip's loudness range.
- */
 export function autoThreshold(db: Float32Array, from: number, to: number) {
   const a = Math.max(0, Math.floor(from / STEP));
   const b = Math.min(db.length, Math.ceil(to / STEP));
@@ -106,11 +90,10 @@ export function autoThreshold(db: Float32Array, from: number, to: number) {
   const q = (p: number) => vals[Math.min(vals.length - 1, Math.floor(p * vals.length))];
   const quiet = q(0.1);
   const loud = q(0.9);
-  if (loud - quiet < 6) return quiet + 3; // no clear speech: only near-silence counts
+  if (loud - quiet < 6) return quiet + 3;
   return Math.round(quiet + (loud - quiet) * 0.35);
 }
 
-/** Pauses in [from, to] (source seconds), already shrunk by the breathing room. */
 export function findSilences(an: SoundAnalysis, from: number, to: number, s: SilenceSettings): { threshold: number; silences: Range[] } {
   const threshold = s.thresholdDb ?? autoThreshold(an.db, from, to);
   const out: Range[] = [];
@@ -122,7 +105,6 @@ export function findSilences(an: SoundAnalysis, from: number, to: number, s: Sil
     const st = Math.max(from, runStart * STEP);
     const en = Math.min(to, endIdx * STEP);
     if (en - st >= s.minPause) {
-      // Keep a little sound on both sides, except at the very start and end of the clip.
       const ps = st <= from + STEP ? st : st + s.padding;
       const pe = en >= to - STEP ? en : en - s.padding;
       if (pe - ps >= 0.05) out.push({ start: ps, end: pe });
@@ -138,7 +120,6 @@ export function findSilences(an: SoundAnalysis, from: number, to: number, s: Sil
   return { threshold, silences: out };
 }
 
-/** Sorted, merged union of ranges. */
 export function mergeRanges(ranges: Range[]): Range[] {
   const sorted = ranges.filter((r) => r.end - r.start > 0.001).sort((x, y) => x.start - y.start);
   const out: Range[] = [];
@@ -150,7 +131,6 @@ export function mergeRanges(ranges: Range[]): Range[] {
   return out;
 }
 
-/** The parts of [from, to] not covered by cuts. */
 export function keptRanges(from: number, to: number, cuts: Range[]): Range[] {
   const out: Range[] = [];
   let t = from;
@@ -163,13 +143,6 @@ export function keptRanges(from: number, to: number, cuts: Range[]): Range[] {
   return out.filter((r) => r.end - r.start >= 0.04);
 }
 
-/**
- * Applies cuts (source seconds) to one clip.
- * - Music clips and video clips with `cutVideo`: the cut parts are removed and
- *   the rest closes up.
- * - Video clips without `cutVideo`: the picture keeps playing; the cut parts
- *   become muted pieces of the same clip.
- */
 export function applyCuts(tl: Timeline, kind: 'video' | 'audio', clipId: string, cuts: Range[], cutVideo: boolean): Timeline {
   if (kind === 'audio') {
     const i = tl.audio.findIndex((c) => c.id === clipId);
@@ -192,7 +165,6 @@ export function applyCuts(tl: Timeline, kind: 'video' | 'audio', clipId: string,
   if (cutVideo) {
     pieces = kept.map((r, k) => ({ ...c, id: k === 0 ? c.id : uid(), in: r.start, out: r.end, fadeIn: k === 0 ? c.fadeIn : 0, fadeOut: k === kept.length - 1 ? c.fadeOut : 0 }));
   } else {
-    // Alternate kept (as they were) and cut (muted) pieces across the whole clip.
     const bounds: { r: Range; mute: boolean }[] = [];
     let t = c.in;
     for (const r of kept) {

@@ -1,5 +1,3 @@
-// Arabic for interface text (buttons, labels, messages). Keys are the English
-// source text used with tr()/t(); {name} placeholders must be kept.
 export const arUi: Record<string, string> = {
   " Files already in your folder stay there.": " تبقى الملفات الموجودة في مجلدك كما هي.",
   " · edited": " · مُعدَّل",

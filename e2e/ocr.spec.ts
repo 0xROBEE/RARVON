@@ -1,16 +1,8 @@
 import type { Page } from '@playwright/test';
 
-/** How long a recognition may take in a busy test run (alone, it takes seconds). */
 const OCR_WAIT = 60_000;
 import { test, expect, openTool, upload } from './helpers';
 
-/**
- * Image → Text runs real OCR (Tesseract WASM) in the production build. Test
- * images are rendered in the browser with system fonts, optionally degraded
- * (tilt, noise, JPEG) to stand in for screenshots, scans and photos.
- * Thresholds are character error rates measured during development with
- * headroom, so a regression in preprocessing or engine settings fails here.
- */
 
 const ARABIC = [
   'يُعدّ التعليم من أهم ركائز التنمية في المجتمعات الحديثة،',
@@ -133,7 +125,7 @@ test.describe('Image to Text (OCR)', () => {
     const text = await extracted(page);
     expect(cer(MIXED.join(' '), text)).toBeLessThan(4);
     for (const w of ['Rarvon', 'Chrome', 'Firefox', 'PDF', 'JPEG', 'تطبيق', 'الماضي']) expect(text).toContain(w);
-    expect(text).not.toMatch(/[‎‏]/); // no invisible bidi marks in copied text
+    expect(text).not.toMatch(/[‎‏]/);
     expect(await textarea(page).evaluate((el) => getComputedStyle(el).unicodeBidi)).toBe('plaintext');
     expect(await textarea(page).getAttribute('dir')).toBe('auto');
   });

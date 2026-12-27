@@ -11,10 +11,8 @@ const SETS = {
   symbols: '!@#$%^&*()_+-=[]{}|;:,.<>?',
 };
 type SetName = keyof typeof SETS;
-/** Characters people confuse when reading or typing a password. */
 const LOOK_ALIKES = /[Il1O0o|]/g;
 
-/** Unbiased random integer in [0, n) from the CSPRNG (rejection sampling). */
 function randomIndex(n: number): number {
   const limit = Math.floor(0x100000000 / n) * n;
   const buf = new Uint32Array(1);
@@ -31,7 +29,6 @@ function generate(length: number, sets: SetName[], plain: boolean): string {
   const pool = sets.map((s) => charset(s, plain)).join('');
   if (!pool) return '';
   const chars = Array.from({ length }, () => pool[randomIndex(pool.length)]);
-  // Guarantee at least one character from every selected set, at random positions.
   const positions = Array.from({ length }, (_, i) => i);
   sets.forEach((s, k) => {
     if (k >= length) return;
@@ -52,7 +49,6 @@ function strength(length: number, sets: SetName[], plain: boolean) {
   return { bits, label: 'Very strong', level: 4, color: 'var(--color-signal)' };
 }
 
-/** The password with digits and symbols in their own colours, so it's easy to read out. */
 function Colored({ value }: { value: string }) {
   return (
     <>
@@ -74,7 +70,6 @@ export default function PasswordTool() {
     setPassword(generate(length, sets.length ? sets : ['lower'], plain));
     setRound((r) => r + 1);
   }, [length, sets, plain]);
-  // A new password whenever a setting changes.
   useEffect(regenerate, [regenerate]);
 
   const s = strength(length, sets.length ? sets : ['lower'], plain);

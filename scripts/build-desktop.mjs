@@ -1,8 +1,3 @@
-// Builds Rarvon for desktop's Windows installer:
-//   1. the website (dist) and the Rarvon Engine (release),
-//   2. desktop/stage: Rarvon.exe + web/ + ffmpeg/ + notices,
-//   3. desktop/out/Rarvon-setup-<version>.exe with Inno Setup.
-// FFmpeg must already be in desktop/rarvon-engine/ffmpeg (see desktop/README.md).
 import { execFileSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -26,13 +21,11 @@ mkdirSync(join(stage, 'ffmpeg'), { recursive: true });
 cpSync(join(engine, 'target', 'release', 'rarvon-engine.exe'), join(stage, 'Rarvon.exe'));
 cpSync(join(root, 'dist'), join(stage, 'web'), {
   recursive: true,
-  // The app serves the pages itself: no offline cache or web-host settings needed.
   filter: (src) => !/[\\/](sw\.js|_headers|_redirects)$/.test(src),
 });
 cpSync(ffmpeg, join(stage, 'ffmpeg', 'ffmpeg.exe'));
 cpSync(join(engine, 'ffmpeg', 'LICENSE.txt'), join(stage, 'ffmpeg', 'LICENSE.txt'));
 cpSync(join(root, 'desktop', 'installer', 'license.txt'), join(stage, 'LICENSE.txt'));
-// Copyright notices of the Rust libraries compiled into Rarvon.exe.
 mkdirSync(join(stage, 'licenses'), { recursive: true });
 run('node', [join(root, 'scripts', 'rust-licenses.mjs'), join(stage, 'licenses', 'rust-crates.txt')], { shell: false });
 

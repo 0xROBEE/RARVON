@@ -7,7 +7,6 @@ function getAudioContext(): AudioContext {
 export async function decodeAudioFile(file: File): Promise<AudioBuffer> {
   const arrayBuffer = await file.arrayBuffer();
   const ctx = getAudioContext();
-  // decodeAudioData detaches the buffer in some browsers, so this can only be called once per ArrayBuffer.
   return ctx.decodeAudioData(arrayBuffer.slice(0));
 }
 
@@ -18,7 +17,6 @@ export function formatDuration(seconds: number): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-/** Encode an AudioBuffer as a 16-bit PCM WAV file. No external library needed. */
 export function audioBufferToWavBlob(buffer: AudioBuffer): Blob {
   const numChannels = buffer.numberOfChannels;
   const sampleRate = buffer.sampleRate;
@@ -38,8 +36,8 @@ export function audioBufferToWavBlob(buffer: AudioBuffer): Blob {
   view.setUint32(4, 36 + dataSize, true);
   writeString(8, 'WAVE');
   writeString(12, 'fmt ');
-  view.setUint32(16, 16, true); // PCM chunk size
-  view.setUint16(20, 1, true); // PCM format
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
   view.setUint16(22, numChannels, true);
   view.setUint32(24, sampleRate, true);
   view.setUint32(28, sampleRate * blockAlign, true);
@@ -63,7 +61,6 @@ export function audioBufferToWavBlob(buffer: AudioBuffer): Blob {
   return new Blob([arrayBuffer], { type: 'audio/wav' });
 }
 
-/** Return a new AudioBuffer containing only the [startSec, endSec) window of the input. */
 export function trimAudioBuffer(buffer: AudioBuffer, startSec: number, endSec: number): AudioBuffer {
   const ctx = getAudioContext();
   const start = Math.max(0, Math.floor(startSec * buffer.sampleRate));

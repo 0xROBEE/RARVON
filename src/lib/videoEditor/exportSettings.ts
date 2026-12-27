@@ -2,7 +2,6 @@ import { canEncodeVideo } from 'mediabunny';
 import type { Aspect, Project, Timeline } from './types';
 import { ASPECTS, audioDuration, totalDuration, videoStarts, visualDuration } from './types';
 
-/** Export settings for the Video Editor's Export tab (saved with the project). */
 
 export type ExportFormat = 'mp4' | 'webm' | 'mp3' | 'm4a' | 'wav';
 export type ExportQuality = 'small' | 'balanced' | 'high';
@@ -10,13 +9,11 @@ export type ShortSide = 480 | 720 | 1080 | 1440 | 2160;
 
 export interface ExportSettings {
   preset: string;
-  /** Frame shape of the output; usually the project's. */
   aspect: Aspect;
   short: ShortSide;
   fps: 24 | 25 | 30 | 50 | 60;
   quality: ExportQuality;
   format: ExportFormat;
-  /** Seconds on the project timeline; null = whole video. */
   range: { from: number; to: number } | null;
 }
 
@@ -61,7 +58,6 @@ export function applyPreset(s: ExportSettings, preset: Preset, project: Project)
   return { ...s, aspect: project.aspect, ...preset.settings, preset: preset.id };
 }
 
-/** Output pixel size for a frame shape and short side (even numbers, as encoders need). */
 export function sizeFor(aspect: Aspect, short: number) {
   const { w, h } = ASPECTS[aspect];
   if (w === h) return { width: short, height: short };
@@ -73,7 +69,6 @@ const BITS_PER_PIXEL: Record<ExportQuality, number> = { small: 0.045, balanced: 
 const AUDIO_BITRATE: Record<ExportQuality, number> = { small: 96_000, balanced: 160_000, high: 256_000 };
 
 export function videoBitrate(width: number, height: number, fps: number, q: ExportQuality) {
-  // Higher frame rates need less than proportionally more bits.
   return Math.round(width * height * Math.pow(fps, 0.75) * Math.pow(30, 0.25) * BITS_PER_PIXEL[q]);
 }
 export function audioBitrate(q: ExportQuality, format: ExportFormat) {
@@ -90,7 +85,6 @@ export function exportDuration(project: Project, s: ExportSettings) {
   return s.range ? Math.max(0, Math.min(total, s.range.to) - Math.max(0, s.range.from)) : total;
 }
 
-/** Estimated file size in bytes. */
 export function estimateSize(project: Project, s: ExportSettings) {
   const d = exportDuration(project, s);
   const { width, height } = sizeFor(s.aspect, s.short);
@@ -103,7 +97,6 @@ export function extensionFor(format: ExportFormat) {
 }
 
 const supportCache = new Map<string, Promise<boolean>>();
-/** Whether this device can encode video at this size (checked once per size and codec). */
 export function canEncodeSize(format: ExportFormat, width: number, height: number, fps: number) {
   if (isAudioOnly(format)) return Promise.resolve(true);
   const codec = format === 'webm' ? 'vp9' : 'avc';
@@ -116,7 +109,6 @@ export function canEncodeSize(format: ExportFormat, width: number, height: numbe
   return p;
 }
 
-/** A copy of the timeline holding only [from, to), shifted to start at 0. */
 export function cropTimeline(tl: Timeline, from: number, to: number): Timeline {
   const starts = videoStarts(tl.video);
   const video = tl.video.flatMap((c, i) => {

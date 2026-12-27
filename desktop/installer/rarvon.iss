@@ -1,6 +1,3 @@
-; Rarvon for desktop (beta): the Windows installer.
-; Built by `npm run build:desktop`, which fills ..\stage first and passes the version.
-; Installs for the current user only: no administrator rights needed.
 
 #ifndef AppVersion
   #define AppVersion "0.0.0"
@@ -42,7 +39,6 @@ Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [InstallDelete]
-; An update replaces the site completely, so no old page files are left behind.
 Type: filesandordirs; Name: "{app}\web"
 
 [Files]
@@ -56,5 +52,4 @@ Name: "{autodesktop}\Rarvon"; Filename: "{app}\Rarvon.exe"; Tasks: desktopicon
 Filename: "{app}\Rarvon.exe"; Description: "{cm:LaunchProgram,Rarvon}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
-; Close Rarvon (and any FFmpeg job it started) before removing its files.
 Filename: "{sys}\taskkill.exe"; Parameters: "/F /T /IM Rarvon.exe"; Flags: runhidden; RunOnceId: "CloseBench"

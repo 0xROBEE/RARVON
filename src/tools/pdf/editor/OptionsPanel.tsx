@@ -73,7 +73,6 @@ const ALIGNMENTS: { value: TextAlign; label: string }[] = [
 ];
 const MAX_IMAGE_SIDE = 2400;
 
-/** Reads an image file into a PNG/JPEG data URL (other formats are converted to PNG; very large images are scaled down). */
 async function readImageAsset(file: File): Promise<ImageAsset> {
   const url = URL.createObjectURL(file);
   try {
@@ -150,7 +149,6 @@ export default function OptionsPanel({
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      // Ignore — fall back to uncaptured pointer tracking.
     }
     e.preventDefault();
     drawing.current = true;

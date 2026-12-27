@@ -24,7 +24,6 @@ export default function HashTool() {
   const [error, setError] = useState<string | null>(null);
   const [expected, setExpected] = useState('');
 
-  // Text hashes update as you type.
   useEffect(() => {
     if (mode !== 'text') return;
     let live = true;

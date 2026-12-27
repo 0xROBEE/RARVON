@@ -10,11 +10,11 @@ const LOCK = join(ROOT, 'ai-models.lock.json');
 
 export const MODELS = [
   {
-    id: 'Xenova/slimsam-77-uniform', // Apache-2.0
+    id: 'Xenova/slimsam-77-uniform',
     files: ['config.json', 'preprocessor_config.json', 'onnx/vision_encoder_quantized.onnx', 'onnx/prompt_encoder_mask_decoder_quantized.onnx'],
   },
   {
-    id: 'onnx-community/BiRefNet_lite-ONNX', // MIT
+    id: 'onnx-community/BiRefNet_lite-ONNX',
     files: ['config.json', 'preprocessor_config.json', 'onnx/model_fp16.onnx'],
   },
 ];

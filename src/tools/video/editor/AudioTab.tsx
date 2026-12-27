@@ -11,7 +11,6 @@ interface Props {
   project: Project;
   files: Map<string, File>;
   onTimeline: (tl: Timeline) => void;
-  /** Clip to open first (the one selected on the Edit tab, if it has sound). */
   initialClipId?: string | null;
 }
 
@@ -28,23 +27,20 @@ interface Sound {
 
 type Play = 'off' | 'original' | 'preview';
 
-const MIN_VIEW = 0.4; // seconds visible at the deepest zoom
+const MIN_VIEW = 0.4;
 
 function cssVar(name: string) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#888';
 }
 
-/** The Audio tab: find and cut pauses in one clip's sound. */
 export default function AudioTab({ project, files, onTimeline, initialClipId }: Props) {
   const media = useMemo(() => new Map(project.media.map((m) => [m.id, m])), [project.media]);
 
-  // Every clip that has sound.
   const sounds = useMemo<Sound[]>(() => {
     const out: Sound[] = [];
     let n = 0;
     for (const c of project.timeline.video) {
       const m = media.get(c.mediaId);
-      // Muted clips have no audible sound to cut.
       if (m?.type !== 'video' || !m.hasAudio || c.muted) continue;
       n++;
       out.push({ key: `video:${c.id}`, kind: 'video', clipId: c.id, mediaId: c.mediaId, name: m.name, label: tr('Clip {n}', { n }), in: c.in, out: c.out });
@@ -67,7 +63,7 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
   const [error, setError] = useState<string | null>(null);
   const [settings, setSettings] = useState<SilenceSettings>(DEFAULT_SILENCE);
   const [cutVideo, setCutVideo] = useState(true);
-  const [kept, setKept] = useState<Set<string>>(new Set()); // silences switched to "keep"
+  const [kept, setKept] = useState<Set<string>>(new Set());
   const [manual, setManual] = useState<Range[]>([]);
   const [selection, setSelection] = useState<Range | null>(null);
   const [view, setView] = useState<{ start: number; dur: number } | null>(null);
@@ -77,7 +73,6 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
 
   const an = sound ? analyses[sound.mediaId] : undefined;
 
-  // Decode the selected sound (once per media file).
   useEffect(() => {
     if (!sound || analyses[sound.mediaId]) return;
     const file = files.get(sound.mediaId);
@@ -95,7 +90,6 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
     };
   }, [sound, analyses, files, media, project.id]);
 
-  // New clip: reset the view and the edits.
   const soundId = sound ? `${sound.key}:${sound.in}:${sound.out}` : '';
   useEffect(() => {
     if (!sound) return;
@@ -105,19 +99,16 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
     setManual([]);
     setSelection(null);
     setPlay('off');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [soundId]);
 
   const detection = useMemo(() => (an && sound ? findSilences(an, sound.in, sound.out, settings) : null), [an, sound, settings]);
   const silences = useMemo(() => detection?.silences ?? [], [detection]);
   const keyOf = (r: Range) => r.start.toFixed(2);
-  // Changing the settings re-detects pauses, so earlier "keep" choices no longer line up.
   useEffect(() => setKept(new Set()), [settings]);
 
   const cuts = useMemo(() => mergeRanges([...silences.filter((s) => !kept.has(keyOf(s))), ...manual]), [silences, kept, manual]);
   const removeSeconds = cuts.reduce((n, c) => n + (c.end - c.start), 0);
 
-  // ---------- Drawing ----------
   const waveRef = useRef<HTMLCanvasElement>(null);
   const overRef = useRef<HTMLCanvasElement>(null);
   const [width, setWidth] = useState(800);
@@ -150,7 +141,6 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
     const mid = RULER + (H - RULER) / 2;
     const amp = (H - RULER) / 2 - 6;
 
-    // Pause shading
     for (const s of silences) {
       const isKept = kept.has(keyOf(s));
       const x1 = x(s.start), x2 = x(s.end);
@@ -178,7 +168,6 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
       ctx.globalAlpha = 1;
     }
 
-    // Waveform (loudness envelope, mirrored)
     if (an) {
       const inCut = (t: number) => cuts.some((r) => t >= r.start && t < r.end);
       for (let px = 0; px < W; px++) {
@@ -194,7 +183,6 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
         ctx.fillRect(px, mid - h, 1, h * 2);
       }
       ctx.globalAlpha = 1;
-      // Quiet level line
       if (detection) {
         const lv = Math.max(0, Math.min(1, (detection.threshold + 60) / 60)) * amp;
         ctx.strokeStyle = ink3;
@@ -209,7 +197,6 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
       }
     }
 
-    // Ruler
     ctx.fillStyle = cssVar('--color-paper-dim');
     ctx.fillRect(0, 0, W, RULER);
     ctx.strokeStyle = line;
@@ -227,11 +214,9 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
       ctx.fillText(stepT < 1 ? formatTime(t) : formatTime(t, false), px + 3, 13);
     }
 
-    // Playhead
     ctx.fillStyle = cssVar('--color-ink');
     ctx.fillRect(Math.round(x(playhead)), 0, 1.5, H);
 
-    // ----- Overview: whole clip, with the zoomed window
     const OW = width;
     const OH = o.clientHeight || 44;
     o.width = OW * dpr;
@@ -273,14 +258,12 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
   useEffect(() => {
     draw();
   }, [draw]);
-  // Redraw when the theme changes.
   useEffect(() => {
     const mo = new MutationObserver(() => draw());
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return () => mo.disconnect();
   }, [draw]);
 
-  // ---------- View helpers ----------
   const clampView = useCallback((start: number, dur: number) => {
     if (!sound) return { start, dur };
     const total = sound.out - sound.in;
@@ -298,7 +281,6 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
     });
   }, [clampView]);
 
-  // Wheel: zoom around the pointer; Shift+wheel scrolls.
   useEffect(() => {
     const c = waveRef.current;
     if (!c) return;
@@ -335,7 +317,6 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
       if (dragging) return;
-      // A click: toggle a pause, remove a hand-made cut, or move the playhead.
       setSelection(null);
       const hitManual = manual.find((r) => t0 >= r.start && t0 < r.end);
       if (hitManual) {
@@ -377,7 +358,6 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
     window.addEventListener('pointerup', up);
   };
 
-  // ---------- Playback (Web Audio, from the small mono copy) ----------
   const audio = useRef<{ ctx: AudioContext; nodes: AudioBufferSourceNode[]; raf: number; buffers: Map<string, AudioBuffer> } | null>(null);
   const stopPlay = useCallback(() => {
     const a = audio.current;
@@ -386,7 +366,6 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
         try {
           n.stop();
         } catch {
-          /* already stopped */
         }
       });
       a.nodes = [];
@@ -438,7 +417,6 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
       if (cur) {
         const t = cur.seg.start + Math.max(0, el - cur.at);
         setPlayhead(t);
-        // Keep the playhead in view.
         setView((v) => (v && (t > v.start + v.dur * 0.92 || t < v.start) ? clampView(t - v.dur * 0.1, v.dur) : v));
       }
       a.raf = requestAnimationFrame(tick);
@@ -446,7 +424,6 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
     a.raf = requestAnimationFrame(tick);
   };
 
-  // ---------- Applying ----------
   const apply = () => {
     if (!sound || !cuts.length) return;
     stopPlay();
@@ -463,7 +440,6 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
     return () => window.clearTimeout(t);
   }, [done]);
 
-  // Keyboard: Space plays the preview, Delete cuts the selection, Esc clears it.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input, textarea, select, [role=dialog]')) return;
@@ -481,7 +457,6 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  // ---------- Zoom slider (log scale) ----------
   const total = sound ? sound.out - sound.in : 1;
   const zoomValue = view ? Math.round((Math.log(total / view.dur) / Math.log(Math.max(1.0001, total / Math.min(MIN_VIEW, total)))) * 100) : 0;
   const setZoomValue = (v: number) => {
@@ -507,7 +482,6 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto p-3 sm:p-4" data-testid="audio-tab">
-      {/* Header: which sound */}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <h2 className="font-display text-base font-semibold">{sound?.label}</h2>
         <span className="truncate text-sm text-ink-3">{sound?.name} · {formatTime(total)}</span>
@@ -515,7 +489,6 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
         {done && <span className="rounded-full bg-signal-dim px-2.5 py-0.5 text-xs font-medium text-signal" role="status">{done}</span>}
       </div>
 
-      {/* Overview + big waveform (full width on top) */}
       <div dir="ltr" className="grid gap-2">
         <canvas
           ref={overRef}
@@ -540,7 +513,6 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
         </div>
       </div>
 
-      {/* Transport + zoom */}
       <div className="flex flex-wrap items-center gap-2">
         <button
           onClick={() => (play === 'preview' ? stopPlay() : startPlay('preview'))}
@@ -582,7 +554,6 @@ export default function AudioTab({ project, files, onTimeline, initialClipId }: 
         </div>
       </div>
 
-      {/* Bottom: sounds | settings */}
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
         <Card title={tr('Sounds')}>
           <ul className="grid gap-1.5">

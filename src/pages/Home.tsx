@@ -37,7 +37,6 @@ function imageFromPaste(e: ClipboardEvent): File | null {
   return null;
 }
 
-/** The drop area: Rarvon looks at the file and suggests the tools that take it. */
 function DropStart() {
   const navigate = useNavigate();
   const { setPending } = useWorkspace();
@@ -318,7 +317,6 @@ export default function Home() {
   );
 }
 
-/** "Favourite tools": the tools you starred (Rarvon app only), above "Recently used". */
 function FavoriteTools() {
   const { favorites } = useAppPrefs();
   if (!isBenchApp()) return null;

@@ -13,7 +13,6 @@ test.describe('English / Arabic interface', () => {
     await expect(page.locator('h1')).toHaveText('اسحب ملفًا إلى هنا، ثم اختر ما تريد فعله.');
     await expect(page.getByRole('link', { name: 'كل الأدوات', exact: false }).first()).toBeVisible();
 
-    // Remembered across pages and reloads.
     await page.goto('/tools/pdf/merge');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('h1')).toHaveText('دمج PDF');

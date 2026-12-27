@@ -1,6 +1,4 @@
 #!/bin/sh
-# Adds Rarvon to your applications menu (for you only; no password needed).
-# Run it from the unpacked folder: ./install.sh   Remove it again: ./install.sh --remove
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"

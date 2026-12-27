@@ -1,12 +1,3 @@
-/**
- * Video Editor project model. A project is plain JSON (saved as project.json)
- * plus the media files it uses, stored next to it by id.
- *
- * Tracks:
- * - video: clips play back to back in order (no gaps), so a clip has no start
- *   time of its own; its position comes from the clips before it.
- * - text and audio: clips sit at a free `start` time and may overlap the video.
- */
 
 import type { ExportSettings } from './exportSettings';
 
@@ -19,12 +10,10 @@ export interface MediaItem {
   type: MediaType;
   mime: string;
   size: number;
-  /** Seconds; images have none (their clips set a duration). */
   duration: number;
   width: number;
   height: number;
   hasAudio: boolean;
-  /** Small JPEG data URL for the media bin and timeline. */
   thumb?: string;
 }
 
@@ -34,16 +23,13 @@ interface ClipBase {
   fadeOut: number;
 }
 
-/** A piece of a video or image on the video track. */
 export interface VisualClip extends ClipBase {
   mediaId: string;
-  /** Source in and out points in seconds (for images: 0 and the shown duration). */
   in: number;
   out: number;
   speed: number;
   volume: number;
   muted: boolean;
-  /** 'contain' keeps the whole picture (bars if needed); 'cover' fills the frame. */
   fit: 'contain' | 'cover';
 }
 
@@ -59,7 +45,6 @@ export interface TextClip extends ClipBase {
   start: number;
   duration: number;
   text: string;
-  /** Font size as a fraction of the frame height. */
   size: number;
   color: string;
   position: 'top' | 'center' | 'bottom';
@@ -79,15 +64,11 @@ export interface Project {
   aspect: Aspect;
   createdAt: number;
   updatedAt: number;
-  /** Keep this project in the browser (auto-save). When false the browser copy is only a recovery copy. */
   browserSave: boolean;
-  /** Also write every change to a folder on the computer (Chrome and Edge). */
   folderSave: boolean;
-  /** True once the person has edited the project in a session and hasn't chosen what to do with it yet. */
   pendingChoice: boolean;
   media: MediaItem[];
   timeline: Timeline;
-  /** Last settings used on the Export tab. */
   export?: ExportSettings;
 }
 
@@ -124,7 +105,6 @@ export function audioDuration(c: AudioClip) {
   return c.out - c.in;
 }
 
-/** Start time of every clip on the video track. */
 export function videoStarts(clips: VisualClip[]): number[] {
   const starts: number[] = [];
   let t = 0;
@@ -148,7 +128,6 @@ export function totalDuration(tl: Timeline) {
   );
 }
 
-/** The video-track clip showing at time t, with its start and the matching source time. */
 export function visualAt(clips: VisualClip[], t: number) {
   let start = 0;
   for (let i = 0; i < clips.length; i++) {
@@ -160,7 +139,6 @@ export function visualAt(clips: VisualClip[], t: number) {
   return null;
 }
 
-/** 0..1 opacity for a clip at local time `local` (seconds since the clip started) with fades. */
 export function fadeAlpha(local: number, duration: number, fadeIn: number, fadeOut: number) {
   let a = 1;
   if (fadeIn > 0 && local < fadeIn) a = Math.min(a, local / fadeIn);
@@ -181,7 +159,6 @@ export function formatTime(sec: number, withFraction = true) {
   return withFraction ? `${base}.${Math.floor((rest - whole) * 10)}` : base;
 }
 
-/** Splits the clip on a track at timeline time t. Returns the new timeline, or null when t isn't inside a clip. */
 export function splitAt(tl: Timeline, kind: TrackKind, clipId: string, t: number): Timeline | null {
   if (kind === 'video') {
     const starts = videoStarts(tl.video);
@@ -215,7 +192,6 @@ export function splitAt(tl: Timeline, kind: TrackKind, clipId: string, t: number
   return { ...tl, text: [...tl.text.slice(0, i), a, b, ...tl.text.slice(i + 1)] };
 }
 
-/** The clip under time t on a track (used when nothing is selected and Split is pressed). */
 export function clipAt(tl: Timeline, kind: TrackKind, t: number): string | null {
   if (kind === 'video') return visualAt(tl.video, t)?.clip.id ?? null;
   if (kind === 'audio') return tl.audio.find((c) => t >= c.start && t < c.start + audioDuration(c))?.id ?? null;
@@ -228,7 +204,6 @@ export function removeClip(tl: Timeline, kind: TrackKind, id: string): Timeline 
   return { ...tl, text: tl.text.filter((c) => c.id !== id) };
 }
 
-/** Media no clip uses any more can be dropped from the project when it is saved as a file. */
 export function usedMediaIds(tl: Timeline) {
   return new Set([...tl.video.map((c) => c.mediaId), ...tl.audio.map((c) => c.mediaId)]);
 }

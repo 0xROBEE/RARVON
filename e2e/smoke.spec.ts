@@ -14,7 +14,6 @@ test.describe('every page renders without errors', () => {
     await page.getByTestId('support-button').click();
     await expect(page).toHaveURL(/\/support$/);
     await expect(page.getByRole('heading', { level: 1 })).toContainText('If it helped you, you can help it');
-    // The Ko-fi page is linked, and the "coming soon" note is gone.
     await expect(page.getByTestId('kofi-button')).toHaveAttribute('href', 'https://ko-fi.com/oxrobee');
     await expect(page.getByText('The donation link is coming soon.')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Share Rarvon with a friend' })).toBeVisible();
@@ -30,18 +29,15 @@ test.describe('every page renders without errors', () => {
     await pill.getByRole('link', { name: 'About' }).click();
     await expect(page).toHaveURL(/\/about$/);
 
-    // Hovering About must not change the search box's size.
     const search = page.getByRole('button', { name: 'Search tools' });
     const before = (await search.boundingBox())!.width;
     await pill.getByRole('link', { name: 'Privacy' }).hover();
     await page.waitForTimeout(400);
     expect((await search.boundingBox())!.width).toBe(before);
 
-    // Phones keep the two icons; the smallest ones move the theme button into the menu.
     for (const width of [360, 375, 596, 800]) {
       await page.setViewportSize({ width, height: 800 });
       await expect(pill, `${width}px`).toBeVisible();
-      // Poll: right after a resize the page may not have re-laid out yet.
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), { message: `${width}px` }).toBeLessThanOrEqual(width);
     }
     await page.setViewportSize({ width: 360, height: 800 });
@@ -58,7 +54,6 @@ test.describe('every page renders without errors', () => {
     const dialog = page.locator('dialog[open]');
     await expect(dialog.getByRole('heading', { name: 'Report a bug' })).toBeVisible();
     await expect(dialog).toContainText('Image Converter');
-    // Both ways are offered: a new GitHub issue and an email, each already filled in.
     await expect(dialog.getByTestId('feedback-github')).toHaveAttribute('href', /^https:\/\/github\.com\/0xROBEE\/RARVON\/issues\/new\?title=/);
     await expect(dialog.getByTestId('feedback-email')).toHaveAttribute('href', /^mailto:0xrobee@gmail\.com\?subject=Bug%20Report%20-%20Rarvon/);
     await expect(dialog.getByTestId('feedback-email-address')).toHaveText('0xrobee@gmail.com');
@@ -83,7 +78,6 @@ test.describe('every page renders without errors', () => {
     await expect(page.getByTestId('app-button')).toHaveCount(0);
     await expect(page.getByTestId('home-app-card')).toHaveCount(0);
     await expect(page.locator('a[href="/app"]')).toHaveCount(0);
-    // Heavy tools keep the plain browser warning.
     await page.goto('/tools/video/convert');
     await expect(page.getByTestId('browser-limits')).toHaveCount(0);
     await expect(page.getByText(/hasn.t been verified across every browser/)).toBeVisible();
@@ -98,10 +92,8 @@ test.describe('every page renders without errors', () => {
     await page.getByRole('contentinfo').getByRole('link', { name: 'Credits and licenses' }).click();
     await expect(page).toHaveURL(/\/credits$/);
     for (const group of ['PDF tools', 'Video and audio', 'AI (Background Remover)', 'Building blocks']) {
-      // Headings end with their count ("PDF tools 6"), so match the start.
       await expect(page.getByRole('heading').filter({ hasText: group }).first()).toBeVisible();
     }
-    // Packages used only inside background workers are credited too.
     await expect(page.getByText('@huggingface/transformers', { exact: true })).toBeVisible();
     await page.getByPlaceholder('Find a package or license').fill('pdf-lib');
     await expect(page.getByRole('heading', { name: /^Fonts/ })).toHaveCount(0);
@@ -140,7 +132,6 @@ test.describe('every page renders without errors', () => {
       await expect(page.locator('h1').first()).toHaveText(tool.name);
       await expect(page.getByText('Loading tool…')).toHaveCount(0);
       if (tool.status === 'coming-soon') return;
-      // The lazy chunk must actually mount something interactive.
       await expect(page.locator('main').locator('input, textarea, button, canvas').first()).toBeVisible();
     });
   }
@@ -162,7 +153,6 @@ test.describe('every page renders without errors', () => {
       await page.reload();
       await page.keyboard.press('Control+k');
       const cover = page.getByRole('dialog', { name: 'Search tools' }).locator('xpath=..');
-      // A dark cover: red, green and blue all low (the text colour is light in dark mode).
       const rgb = await cover.evaluate((el) => getComputedStyle(el).backgroundColor.match(/[\d.]+/g)!.slice(0, 3).map(Number));
       expect(Math.max(...rgb), theme).toBeLessThan(40);
       await page.keyboard.press('Escape');

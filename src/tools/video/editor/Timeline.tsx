@@ -13,7 +13,7 @@ export interface Selection {
 interface Props {
   project: Project;
   time: number;
-  pps: number; // pixels per second
+  pps: number;
   selection: Selection | null;
   onSelect: (s: Selection | null) => void;
   onSeek: (t: number) => void;
@@ -46,7 +46,6 @@ export default function Timeline({ project, time, pps, selection, onSelect, onSe
     return Math.max(0, (clientX - rect.left + el.scrollLeft - LABEL_W) / pps);
   };
 
-  // Snap a time to the playhead or a clip edge when close (8px).
   const snap = (t: number, ignoreId: string) => {
     if (!snapping) return t;
     const points = [0, time, ...starts, ...tl.video.map((c, i) => starts[i] + visualDuration(c))];
@@ -114,7 +113,6 @@ export default function Timeline({ project, time, pps, selection, onSelect, onSe
     onDropMedia(id, kind, timeAt(e.clientX));
   };
 
-  // Ruler ticks: choose a step that keeps labels ~80px apart.
   const step = [0.5, 1, 2, 5, 10, 15, 30, 60, 120].find((s) => s * pps >= 70) ?? 300;
   const ticks: number[] = [];
   for (let t = 0; t * pps < width; t += step) ticks.push(t);
@@ -124,11 +122,9 @@ export default function Timeline({ project, time, pps, selection, onSelect, onSe
       ref={scroller}
       className="relative h-full overflow-x-auto overflow-y-hidden select-none"
       data-testid="timeline"
-      // Time runs left to right in both languages; the drag maths relies on it.
       dir="ltr"
     >
       <div className="relative" style={{ width: width + LABEL_W }}>
-        {/* Ruler */}
         <div className="sticky top-0 z-20 flex h-6 border-b border-line bg-paper-dim">
           <div className="sticky left-0 z-10 shrink-0 border-r border-line bg-paper-dim" style={{ width: LABEL_W }} />
           <div className="relative flex-1 cursor-pointer" onPointerDown={startSeekDrag} aria-label={tr("Timeline ruler")}>
@@ -203,7 +199,6 @@ export default function Timeline({ project, time, pps, selection, onSelect, onSe
           </div>
         ))}
 
-        {/* Playhead */}
         <div className="pointer-events-none absolute bottom-0 top-0 z-30" style={{ left: LABEL_W + time * pps }}>
           <div className="absolute -left-[5px] top-0 h-0 w-0 border-x-[5px] border-t-[7px] border-x-transparent border-t-workshop" />
           <div className="h-full w-px bg-workshop" />
@@ -263,7 +258,6 @@ function ClipBox({ left, width, selected, tone, label, thumb, badges = [], onPoi
   );
 }
 
-/** The timeline after dragging a clip by dx seconds, or null when nothing changes. */
 export function applyDrag(
   tl: TL, kind: TrackKind, id: string, mode: DragMode, dx: number,
   media: Map<string, MediaItem>, snap: (t: number, ignoreId: string) => number = (t) => t,
@@ -274,7 +268,6 @@ export function applyDrag(
     const c = tl.video[i];
     const m = media.get(c.mediaId);
     if (mode === 'move') {
-      // Reorder: find where the dragged clip's centre lands among the others.
       const starts = videoStarts(tl.video);
       const center = starts[i] + visualDuration(c) / 2 + dx;
       const others = tl.video.filter((x) => x.id !== id);

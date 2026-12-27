@@ -3,7 +3,6 @@ import { STEP, applyCuts, autoThreshold, findSilences, keptRanges, mergeRanges }
 import type { SoundAnalysis } from '../../src/lib/videoEditor/audioAnalysis';
 import type { Timeline } from '../../src/lib/videoEditor/types';
 
-/** A loudness curve from [seconds, dB] segments. */
 function curve(parts: [number, number][]): SoundAnalysis {
   const total = parts.reduce((n, [d]) => n + d, 0);
   const db = new Float32Array(Math.round(total / STEP));
@@ -12,7 +11,6 @@ function curve(parts: [number, number][]): SoundAnalysis {
   return { duration: total, db, preview: new Float32Array(1), previewRate: 8000 };
 }
 
-// Talk 1.5 s, pause 1.2 s, talk 1 s, breath 0.3 s, talk 1 s, pause 1.5 s, talk 1 s.
 const speech = curve([[1.5, -20], [1.2, -70], [1, -22], [0.3, -70], [1, -21], [1.5, -70], [1, -20]]);
 
 describe('silence detection', () => {

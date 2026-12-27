@@ -1,5 +1,3 @@
-// Arabic for the tool registry: categories, actions, tool names, descriptions,
-// FAQs and the Convert/Compress collections. Keys are the English source text.
 export const arRegistry: Record<string, string> = {
   "This tool works, but hasn’t been verified across every browser and device yet — results may vary depending on your specific browser’s hardware video support.": "تعمل هذه الأداة، لكنها لم تُختبر بعد على كل المتصفحات والأجهزة — قد تختلف النتائج حسب دعم متصفحك لمعالجة الفيديو بالعتاد.",
   "PDF": "PDF",

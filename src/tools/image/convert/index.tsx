@@ -46,7 +46,6 @@ function decodeFailureMessage(file: File): string {
   return 'This browser couldn\u2019t open this image. It may be corrupted or use a format this browser can\u2019t decode.';
 }
 
-/** What each output is good for, shown under its name. */
 const FORMAT_HINTS: Record<string, string> = {
   'image/jpeg': 'Small, for photos',
   'image/png': 'Lossless, keeps transparency',
@@ -63,11 +62,9 @@ const FORMAT_HINTS: Record<string, string> = {
   'application/vnd.oasis.opendocument.graphics': 'Opens in LibreOffice Draw',
 };
 
-/** Icons always hold the same set of sizes, so their size doesn't scale with the picture. */
 const fixedSize = (mime: string) => mime === 'image/x-icon' || mime === 'image/icns';
 
 
-/** Draws the picture onto a canvas at the given scale. */
 async function drawImage(src: string, width: number, height: number, scale: number, mime: string) {
   const img = new Image();
   await new Promise<void>((resolve, reject) => {
@@ -110,14 +107,12 @@ export default function ImageConvert() {
   const [busy, setBusy] = useState(false);
 
   const encodeFormats = engine.image.outputFormats();
-  // Everything except the format the picture already is.
   const outputOptions = decoded ? encodeFormats.filter((f) => f.mime !== decoded.file.type && f.label !== decoded.label) : encodeFormats;
 
   useEffect(() => {
     if (outputOptions.length && (!target || !outputOptions.some((o) => o.mime === target.mime))) {
       setTarget(outputOptions[0]);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [decoded]);
 
   async function handleFile(files: File[]) {
@@ -154,7 +149,6 @@ export default function ImageConvert() {
     }
   }
 
-  // A quick size estimate: encode a copy of at most one megapixel and scale the size up.
   const [estimate, setEstimate] = useState<number | null>(null);
   useEffect(() => {
     setEstimate(null);
@@ -168,7 +162,6 @@ export default function ImageConvert() {
         const blob = await engine.image.encode(canvas, target.mime, quality);
         if (!stale) setEstimate(blob.size / (scale * scale));
       } catch {
-        // No estimate; the conversion itself reports errors.
       }
     }, 250);
     return () => { stale = true; window.clearTimeout(t); };

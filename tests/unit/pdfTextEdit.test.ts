@@ -56,7 +56,6 @@ describe('pdfTextEdit', () => {
     const contentsRef = contents instanceof PDFArray ? (contents.get(0) as PDFRef) : (contents as PDFRef);
     const raw = loaded.context.lookup(contentsRef) as PDFRawStream;
     const streamText = Buffer.from(decodePDFRawStream(raw).decode()).toString('latin1');
-    // pdf-lib encodes text as hex strings; 2 text-showing operators existed, now only 1 remains.
     const tjCount = (streamText.match(/\bTj\b/g) ?? []).length;
     expect(tjCount).toBe(1);
   });

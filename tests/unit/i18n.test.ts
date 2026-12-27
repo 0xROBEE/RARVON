@@ -4,7 +4,6 @@ import { tools, categories, actionMeta, EXPERIMENTAL_NOTE } from '../../src/lib/
 import { COLLECTIONS } from '../../src/lib/collections';
 import { ar } from '../../src/lib/i18n/ar';
 
-/** Text that is the same in both languages on purpose (sample data, file formats, product names). */
 const SAME_IN_BOTH = new Set([
   'Rarvon', 'Tab', 'UUID', 'PNG', 'JPG', 'VP9', 'UTC:', 'ISO 8601:', '{total}', 'undefined',
   '{"example": true, "values": [1, 2, 3]}', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9....',
@@ -19,7 +18,6 @@ describe('Arabic interface', () => {
     for (const t of tools) {
       texts.push(t.name, t.shortDescription, t.description, ...(t.faq ?? []).flatMap((f) => [f.q, f.a]));
       if (t.comingSoonReason) texts.push(t.comingSoonReason);
-      // The Rarvon app's own texts for the tools FFmpeg runs.
       if (t.app?.description) texts.push(t.app.description);
       texts.push(...(t.app?.faq ?? []).flatMap((f) => [f.q, f.a]));
     }
@@ -33,7 +31,6 @@ describe('Arabic interface', () => {
 
   it('keeps every named placeholder in the Arabic text', () => {
     const broken = Object.entries(ar).filter(([en, translated]) => {
-      // Singular forms ("{n} page", only used when n is 1) say "one page" in Arabic instead of a number.
       if (/^\{n\} /.test(en) && /واحد/.test(translated)) return false;
       const names = en.match(/\{[a-z]\w*\}/g) ?? [];
       return names.some((p) => !translated.includes(p));

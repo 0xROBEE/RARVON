@@ -6,7 +6,7 @@ import LanguageToggle from './LanguageToggle';
 import AllToolsMenu from './AllToolsMenu';
 import InfoLinks from './InfoLinks';
 import { LogoMark } from './Logo';
-import ProductHuntBadge from './ProductHuntBadge'; // TEMPORARY PRODUCT HUNT BADGE
+import ProductHuntBadge from './ProductHuntBadge';
 import { appAvailable } from '../lib/appRelease';
 import { tr } from '../lib/i18n';
 
@@ -20,7 +20,6 @@ export default function Header() {
       <div className="relative mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 max-[399px]:gap-1.5 max-[399px]:px-3 sm:gap-3 sm:px-6">
         <Link to="/" className="flex shrink-0 items-center gap-2" aria-label={tr('Rarvon home')}>
           <LogoMark />
-          {/* The narrowest phones show the raven alone; the link's label still says Rarvon. */}
           <span className="font-brand text-[17px] font-extrabold uppercase tracking-[0.08em] max-[419px]:hidden">Rarvon</span>
         </Link>
         <AllToolsMenu />
@@ -52,7 +51,6 @@ export default function Header() {
           </Link>
         )}
         <InfoLinks />
-        {/* TEMPORARY PRODUCT HUNT BADGE — remove this line when voting ends */}
         <ProductHuntBadge compact className="hidden md:inline-flex" />
         <Link
           to="/support"
@@ -66,7 +64,6 @@ export default function Header() {
           <span className="hidden lg:inline">{tr('Support Rarvon')}</span>
         </Link>
         <LanguageToggle compact />
-        {/* On the smallest phones the theme button moves into the All tools menu to make room. */}
         <div className="max-[399px]:hidden">
           <ThemeToggle />
         </div>

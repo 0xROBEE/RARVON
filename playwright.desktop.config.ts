@@ -3,10 +3,6 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-// Rarvon for desktop: the built site served by the real Rarvon Engine (without
-// opening a window), so the tools run their video and audio jobs in FFmpeg.
-// `npm run test:desktop` builds both first.
-// The app's settings file goes in a fresh temporary folder, never your real one.
 const dataDir = mkdtempSync(join(tmpdir(), 'rarvon-test-data-'));
 const exe = join('desktop', 'rarvon-engine', 'target', 'release', process.platform === 'win32' ? 'rarvon-engine.exe' : 'rarvon-engine');
 

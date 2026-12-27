@@ -40,7 +40,6 @@ export default function ImageCrop() {
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      // Ignore — fall back to uncaptured pointer tracking.
     }
     e.preventDefault();
     const { x, y } = getRelativePos(e);

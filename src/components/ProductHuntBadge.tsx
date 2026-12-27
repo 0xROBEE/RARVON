@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useTheme } from '../lib/themeContext';
 import { tr } from '../lib/i18n';
 
-// TEMPORARY PRODUCT HUNT BADGE — 
 const PRODUCT_HUNT_URL =
   'https://www.producthunt.com/products/rarvon?embed=true&utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-rarvon';
 const PRODUCT_HUNT_IMG_LIGHT =
@@ -28,7 +27,6 @@ export default function ProductHuntBadge({ compact = false, className = '' }: { 
         if (last) setVoteCount(last);
       })
       .catch(() => {
-        // Ignore CORS/offline errors 
       });
     return () => {
       cancelled = true;

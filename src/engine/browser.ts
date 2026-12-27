@@ -5,26 +5,11 @@ import { WORK_SIZE } from '../lib/aiConstants';
 import { imageOutputFormats } from './imageFormats';
 import { BROWSER_INFO } from './info';
 
-/**
- * The engine the website uses: WebCodecs (through Mediabunny) for video and
- * audio, pdf.js, Tesseract and ONNX Runtime, everything inside the browser.
- *
- * Every page imports the engine (tool cards ask it whether to show warnings),
- * so the heavy libraries are loaded only when a tool actually calls them:
- * the home page stays light.
- */
 const video = () => import('../lib/videoEngine');
 const audio = () => import('../lib/audioEngine');
 const editor = () => import('../lib/videoEditor/exporter');
 const capture = () => import('../lib/videoAudioCapture');
 const pdf = () => import('../lib/pdfjs');
-/**
- * OCR keeps one shared worker, so stop and start must happen in the order
- * they're called. Once the OCR code is loaded both run immediately (as a
- * direct call would); before that, no worker can exist, so stop has nothing
- * to do. (Making stop wait for the code to load let a late stop shut down the
- * worker a new job was waiting on, and the job hung on "Loading…".)
- */
 let ocrModule: typeof import('../lib/ocrEngine') | null = null;
 const ocr = async () => (ocrModule ??= await import('../lib/ocrEngine'));
 const image = () => import('./browserImage');

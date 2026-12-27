@@ -9,11 +9,9 @@ import { tr } from './i18n';
 import { GifWriter } from './imageEncoders';
 
 export type OutputContainer = 'mp4' | 'webm';
-/** Every container Rarvon can write: the two above plus MOV (Apple) and MKV (Matroska). */
 export type WriteContainer = OutputContainer | 'mov' | 'mkv';
 
 const encodeSupport = new Map<VideoCodec, Promise<boolean>>();
-/** Whether this device can encode a video codec (tested once, never assumed). */
 export function canEncodeVideoCodec(codec: VideoCodec): Promise<boolean> {
   if (!encodeSupport.has(codec)) encodeSupport.set(codec, canEncodeVideo(codec).catch(() => false));
   return encodeSupport.get(codec)!;
@@ -32,12 +30,9 @@ export interface VideoInfo {
   width: number;
   height: number;
   hasAudio: boolean;
-  /** Container to write results in: MP4/MOV sources → mp4; WebM, and MKV holding WebM codecs → webm. */
   container: OutputContainer | null;
   videoCodec: string | null;
-  /** The file's actual container (the app also reads others, such as "avi" or "wmv"). */
   sourceFormat: 'mp4' | 'mov' | 'webm' | 'mkv' | (string & {});
-  /** Average total bitrate of the file in bits/s. */
   bitrate: number;
 }
 
@@ -86,15 +81,10 @@ const MIME: Record<WriteContainer, string> = { mp4: 'video/mp4', mov: 'video/qui
 
 export interface RunConversionOptions {
   container: WriteContainer;
-  /** Only set this when the tool's whole purpose is a codec/container change
-   * (the Convert tool). Leaving it unset for Trim/Resize/Compress lets
-   * Mediabunny copy the existing encoded stream directly whenever it can,
-   * instead of forcing an unnecessary re-encode. */
   forceVideoCodec?: VideoCodec;
   trim?: { start?: number; end?: number };
   resize?: { width: number; height: number };
   quality?: 'high' | 'medium' | 'low';
-  /** Explicit target bitrates in bits/s (take precedence over `quality`). */
   videoBitrate?: number;
   audioBitrate?: number;
   onProgress?: (fraction: number) => void;
@@ -114,8 +104,6 @@ export async function runVideoConversion(file: File, options: RunConversionOptio
   const output = new Output({ format: outputFormatFor(options.container), target });
 
   const needsVideoOptions = Boolean(options.forceVideoCodec || options.resize || options.quality || options.videoBitrate);
-  // MP4 players (Safari/QuickTime, many TVs) expect AAC audio; when a
-  // conversion re-encodes for MP4 anyway, make sure audio ends up as AAC.
   const wantAac = options.container !== 'webm' && Boolean(options.forceVideoCodec) && (await canEncodeAac());
   const needsAudioOptions = Boolean(options.quality || options.audioBitrate || wantAac);
 
@@ -160,19 +148,14 @@ export async function runVideoConversion(file: File, options: RunConversionOptio
 }
 
 export interface GifOptions {
-  /** Where to start, in seconds. */
   start: number;
-  /** How many seconds to turn into the GIF. */
   seconds: number;
-  /** Width of the GIF in pixels (height follows the video's shape). */
   width: number;
-  /** Frames per second. */
   fps: number;
   onProgress?: (fraction: number) => void;
   signal?: AbortSignal;
 }
 
-/** Turns part of a video into an animated GIF (no sound; 256 colours). */
 export async function videoToGif(file: File, o: GifOptions): Promise<Blob> {
   const input = makeInput(file);
   if (!(await input.canRead())) throw new Error(tr("This browser couldn't read this video file."));

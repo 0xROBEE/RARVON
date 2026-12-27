@@ -62,7 +62,6 @@ export default function Workspace() {
   const [selection, setSelection] = useState<Selection | null>(null);
   const [pps, setPps] = useState(40);
   const [exitOpen, setExitOpen] = useState(false);
-  // Bottom tabs (Edit / Audio); `tabDir` picks the slide direction of the animation.
   const [tab, setTab] = useState<Tab>('edit');
   const [tabDir, setTabDir] = useState<'next' | 'prev'>('next');
   const queue = useExportQueue(ed.files);
@@ -80,10 +79,8 @@ export default function Workspace() {
   const leaving = useRef(false);
 
   const total = project ? totalDuration(project.timeline) : 0;
-  // A choice is needed when the timeline has content and was changed in this visit (or left unsettled last time).
   const needChoice = Boolean(project && hasEdits(project.timeline) && (ed.dirty || (!project.browserSave && project.pendingChoice)));
 
-  // Browser tab/window close: browsers only allow their own generic warning.
   useEffect(() => {
     const onBeforeUnload = (e: BeforeUnloadEvent) => {
       if (!needChoice || leaving.current) return;
@@ -123,7 +120,6 @@ export default function Workspace() {
     setSelection({ kind: 'audio', id: clip.id });
   }, [ed, time, editorSettings.imageDuration]);
 
-  // Files handed over from the projects page ("start a project with this video").
   const handled = useRef(false);
   useEffect(() => {
     if (!project || handled.current) return;
@@ -133,7 +129,6 @@ export default function Workspace() {
     const list = handoff.files;
     handoff.files = [];
     void ed.importFiles(list).then((items) => {
-      // The project state updates asynchronously; add after it has the media.
       setTimeout(() => items.forEach((m) => add(m)), 0);
     });
   }, [project, ed, add]);
@@ -169,7 +164,6 @@ export default function Workspace() {
     setSelection(null);
   }, [ed, selection]);
 
-  // ---- Keyboard shortcuts (from the bindings chosen on the Settings tab)
   const rippleDel = useCallback(() => {
     const p = ed.current();
     if (!p || !selection) return;
@@ -184,7 +178,7 @@ export default function Workspace() {
       if (!c) return;
       ed.setTimeline({ ...tl, text: tl.text.filter((x) => x.id !== c.id).map((x) => (x.start > c.start ? { ...x, start: x.start - c.duration } : x)) });
     } else {
-      ed.setTimeline(removeClip(tl, 'video', selection.id)); // the video track always closes up
+      ed.setTimeline(removeClip(tl, 'video', selection.id));
     }
     setSelection(null);
   }, [ed, selection]);
@@ -249,7 +243,6 @@ export default function Workspace() {
       if (!combo) return;
       const action = actionForCombo(bindings, combo) ?? (combo === 'Ctrl+Y' ? 'redo' : null);
       if (!action) return;
-      // Outside the Edit tab only undo/redo and tab switching apply; each tab handles its own keys.
       if (tab !== 'edit' && !GLOBAL.includes(action)) return;
       e.preventDefault();
       runActionRef.current(action);
@@ -258,7 +251,6 @@ export default function Workspace() {
     return () => window.removeEventListener('keydown', onKey);
   }, [bindings, tab, exitOpen]);
 
-  // ---- Leaving
   const leave = useCallback(() => {
     leaving.current = true;
     navigate(HOME);
@@ -272,7 +264,6 @@ export default function Workspace() {
       setExitOpen(true);
       return;
     }
-    // Nothing to decide: a browser-only recovery copy of an untouched project isn't needed.
     if (!p.browserSave) await deleteProject(p.id);
     leave();
   };
@@ -306,7 +297,6 @@ export default function Workspace() {
           const next = { ...p, pendingChoice: false };
           await ed.flush(next);
         } else await deleteProject(p.id);
-        // Give the browser a moment to start the download before the page changes.
         setTimeout(leave, 400);
       } else setBusy(null);
     } catch {
@@ -348,7 +338,6 @@ export default function Workspace() {
 
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink lg:h-screen lg:overflow-hidden" data-testid="video-editor">
-      {/* Top bar */}
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-line bg-elevated px-3">
         <button onClick={() => void requestExit()} className="inline-flex items-center gap-1 rounded-md px-2 py-1.5 text-sm font-medium text-ink-2 hover:bg-paper-dim hover:text-ink">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="rtl:-scale-x-100"><path d={ICONS.back} /></svg>
@@ -386,11 +375,9 @@ export default function Workspace() {
         </div>
       </header>
 
-      {/* Tab content: slides in from the side of the tab you came from */}
       <div key={tab} className={clsx('flex min-h-0 flex-1 flex-col', tabDir === 'next' ? 'tab-enter-next' : 'tab-enter-prev')} data-testid={`tab-${tab}`}>
         {tab === 'edit' ? (
           <>
-          {/* Media | Preview | Settings */}
           <div className="min-h-0 flex-1 max-lg:contents lg:grid lg:grid-cols-[260px_minmax(0,1fr)_300px]">
             <aside className="order-3 min-h-0 border-line bg-elevated lg:order-none lg:border-e" aria-label={tr("Media")}>
               <MediaBin
@@ -442,7 +429,6 @@ export default function Workspace() {
             </aside>
           </div>
 
-          {/* Timeline */}
           <div className="order-2 shrink-0 border-t border-line bg-elevated">
             <div className="flex flex-wrap items-center gap-1 border-b border-line px-2 py-1.5" role="toolbar" aria-label={tr("Timeline tools")}>
               <ToolButton label={tr("Undo")} shortcut={keyHint('undo')} onClick={ed.undo} disabled={!ed.canUndo} icon="M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3" />
@@ -507,7 +493,6 @@ export default function Workspace() {
         )}
       </div>
 
-      {/* Bottom tabs, like the page buttons in a desktop editor */}
       <nav className="flex shrink-0 justify-center gap-1 border-t border-line bg-elevated px-3 py-2" aria-label={tr('Editor tabs')}>
         {TABS.map((t) => (
           <button

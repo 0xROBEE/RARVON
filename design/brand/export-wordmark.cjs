@@ -1,7 +1,3 @@
-// Renders the full Rarvon logo (mark + RARVON in Syne ExtraBold) to PNG, for
-// light and dark backgrounds, transparent. The font is loaded in the headless
-// browser only while drawing. Run from the project root:
-//   node design/brand/export-wordmark.cjs
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');

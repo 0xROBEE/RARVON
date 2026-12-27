@@ -9,7 +9,6 @@ import { ActionBar, SizeDelta } from '../../../components/tool';
 import { CompressFlow, DocTile, LevelSlider, MoreOptions } from '../../../components/tool/CompressFlow';
 import { tr } from '../../../lib/i18n';
 
-/** Simple levels: the image quality and resolution each page is redrawn at. */
 const LEVELS = [
   { value: 0, label: 'Light', hint: 'Looks the same', quality: 0.8, scale: 1.5 },
   { value: 1, label: 'Balanced', hint: 'Best for most', quality: 0.6, scale: 1.2 },
@@ -25,7 +24,6 @@ export default function CompressPdf() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ url: string; name: string; size: number } | null>(null);
 
-  // A small picture of the first page for the cards.
   const [cover, setCover] = useState<string | null>(null);
   useEffect(() => {
     setCover(null);
@@ -41,7 +39,6 @@ export default function CompressPdf() {
           void pdf.destroy();
         }
       } catch {
-        // Keep the plain document icon.
       }
     })();
     return () => { stale = true; };
@@ -73,11 +70,9 @@ export default function CompressPdf() {
             canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('JPEG encode failed'))), 'image/jpeg', quality),
           );
           const jpegImage = await outDoc.embedJpg(new Uint8Array(await jpegBlob.arrayBuffer()));
-          // Keep the original physical page size (in points); the scale
-          // setting only controls how many pixels the page image gets.
           const page = outDoc.addPage([widthPt, heightPt]);
           page.drawImage(jpegImage, { x: 0, y: 0, width: widthPt, height: heightPt });
-          canvas.width = 0; // release the canvas backing store early on long documents
+          canvas.width = 0;
           setProgress(Math.round((i / pdf.numPages) * 100));
         }
       } finally {

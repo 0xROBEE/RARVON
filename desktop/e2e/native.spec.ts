@@ -4,22 +4,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test, expect, upload, download, openTool } from '../../e2e/helpers';
 
-/**
- * Rarvon for desktop: the real tool pages, served by the real Rarvon Engine,
- * with video and audio done by FFmpeg. Run with `npm run test:desktop`.
- */
 
 const FFMPEG = join(process.cwd(), 'desktop', 'rarvon-engine', 'ffmpeg', process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');
 const dir = mkdtempSync(join(tmpdir(), 'bench-desktop-test-'));
 
-/** Makes a test clip with FFmpeg itself (formats the browser engine can't open). */
 function clip(name: string, args: string[]) {
   const path = join(dir, name);
   execFileSync(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=640x360:r=25:d=4', '-f', 'lavfi', '-i', 'sine=f=440:d=4', '-shortest', ...args, path]);
   return { name, mimeType: 'application/octet-stream', buffer: readFileSync(path) };
 }
 
-/** What FFmpeg says about a result: its streams and length. */
 function details(buffer: Buffer, ext: string) {
   const path = join(dir, `result-${Date.now()}.${ext}`);
   writeFileSync(path, buffer);
@@ -43,17 +37,14 @@ test.describe('Rarvon for desktop (FFmpeg engine)', () => {
     await openTool(page, '/tools/video/convert');
     await expect(page.getByText(/hasn.t been verified across every browser/)).toHaveCount(0);
     await expect(page.getByText('Any video: MP4, MOV, MKV, AVI, WMV and more, any size')).toBeVisible();
-    // The app's own description and answers, not the browser's.
     await expect(page.getByText(/Video Converter turns almost any video/)).toBeVisible();
     await expect(page.getByText(/In the Rarvon app, FFmpeg does the work on your computer/)).toBeVisible();
     await expect(page.getByText(/WebCodecs|this browser/)).toHaveCount(0);
-    // No "Beta" tag on tools FFmpeg runs; the Video Editor keeps it.
     await page.goto('/');
     await expect(page.getByRole('link', { name: /^Video Converter/ }).first()).not.toContainText('Beta');
     await expect(page.getByRole('link', { name: /^Video Editor/ }).first()).toContainText('Beta');
     await page.goto('/tools/audio');
     await expect(page.getByText('all on your computer', { exact: false }).first()).toBeVisible();
-    // The Video Editor still runs in the browser, so it keeps its note.
     await page.goto('/tools/video/editor');
     await expect(page.getByText(/hasn.t been verified across every browser/)).toBeVisible();
   });
@@ -61,7 +52,6 @@ test.describe('Rarvon for desktop (FFmpeg engine)', () => {
   test('converts an AVI (which the browser can’t open) to MP4 with AAC sound', async ({ page }) => {
     await openTool(page, '/tools/video/convert');
     await upload(page, avi());
-    // The browser can't play AVI, so the engine draws the preview picture.
     const preview = page.getByTestId('convert-flow').locator('img').first();
     await expect(preview).toBeVisible();
     expect(await preview.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(480);

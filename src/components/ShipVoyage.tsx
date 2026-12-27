@@ -2,22 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { categoryColor } from '../lib/categoryIcons';
 
-/**
- * The little ship on the All tools page. It sails along the wave above the
- * group you are reading, and on to the next wave (taking that group's
- * colour) as you scroll. It follows the scroll instead of being glued to it:
- * a speed limit, gentle starts and stops, a fade when you jump far, and
- * springs for height and tilt so it floats instead of tracing the line.
- * Decoration only: hidden from screen readers and never in the way of clicks.
- * With "reduce motion" it still follows the scroll, but without rocking,
- * bobbing, smoke or wake.
- */
 
-/**
- * The ship: a classic ocean liner with two smoking funnels, portholes and a
- * red waterline, drawn around its waterline at (0, 0). `currentColor` is the
- * group's colour.
- */
 function OceanLiner() {
   return (
     <g transform="scale(0.6) translate(-116 -70)">
@@ -39,10 +24,9 @@ function OceanLiner() {
   );
 }
 
-const MAX_SPEED = 0.55; // waves per second
-const READING_LINE = 0.4; // how far down the screen counts as "where you are"
+const MAX_SPEED = 0.55;
+const READING_LINE = 0.4;
 
-/** Height of the wave (in its 0–20 units) at x, matching the path in AllToolsPage. */
 const waveY = (x: number) => 10 - 4 * Math.sin((2 * Math.PI * (x + 80)) / 80);
 
 export default function ShipVoyage({ container }: { container: RefObject<HTMLDivElement | null> }) {
@@ -69,7 +53,6 @@ export default function ShipVoyage({ container }: { container: RefObject<HTMLDiv
       const tops = waves.map((w) => w.getBoundingClientRect().top);
       const end = home.bottom;
 
-      // Where the reader is: which group's stretch the reading line is in, and how far through it.
       const line = window.innerHeight * READING_LINE;
       let i = 0;
       while (i < waves.length - 1 && tops[i + 1] <= line) i++;
@@ -77,11 +60,10 @@ export default function ShipVoyage({ container }: { container: RefObject<HTMLDiv
       const through = Math.max(0, Math.min(0.999, (line - tops[i]) / Math.max(1, next - tops[i])));
       const target = i + through;
 
-      if (s.pos < 0) s.pos = target; // first frame: start where the reader is
+      if (s.pos < 0) s.pos = target;
       const gap = target - s.pos;
       if (Math.abs(gap) > 1.15 && !s.jumping) s.jumping = true;
       if (s.jumping) {
-        // Far away (a fast scroll or a jump link): fade out and reappear near the reader.
         s.fade -= dt * 4;
         if (s.fade <= 0) {
           s.pos = target - Math.sign(gap) * 0.12;
@@ -103,7 +85,6 @@ export default function ShipVoyage({ container }: { container: RefObject<HTMLDiv
       const along = rtl ? 1 - p : p;
       const x = 12 + along * (r.width - 24);
 
-      // The water under the ship, including the wave's slow drift.
       const t = getComputedStyle(wave.querySelector('.wave-drift')!).transform;
       const drift = t && t !== 'none' ? new DOMMatrixReadOnly(t).e : 0;
       const scaleX = r.width / 1200;
@@ -112,8 +93,6 @@ export default function ShipVoyage({ container }: { container: RefObject<HTMLDiv
       const water = r.top - home.top + waveY(u) * scaleY;
       const slope = (Math.atan2((waveY(u + 6) - waveY(u - 6)) * scaleY, 12 * scaleX) * 180) / Math.PI;
 
-      // Floating: springs pull the ship to the water and to a gentle tilt, so it lags, overshoots a little and settles.
-      // On a new wave the ship lands on its water straight away, instead of floating across the page to it.
       if (j !== s.wave) {
         s.wave = j;
         s.y = water;
@@ -122,14 +101,12 @@ export default function ShipVoyage({ container }: { container: RefObject<HTMLDiv
       s.yVel += ((water - s.y) * 30 - s.yVel * 7) * dt;
       s.y += s.yVel * dt;
       const lean = (rtl ? 1 : -1) * s.vel * 14;
-      // With "reduce motion" the ship still sails with the scroll, but calmly: no rocking or bobbing.
       const rock = reduced ? 0 : Math.sin(s.time * 2.1) * 1.6;
       const wantAng = slope * 0.35 + lean + rock;
       s.angVel += ((wantAng - s.ang) * 22 - s.angVel * 6) * dt;
       s.ang += s.angVel * dt;
       const bob = reduced ? 0 : Math.sin(s.time * 1.7) * 0.8;
 
-      // Fade at the ends of a wave, and until the wave has drawn itself in.
       let edge = 1;
       if (p < 0.05) edge = p / 0.05;
       if (p > 0.95 && j < waves.length - 1) edge = (1 - p) / 0.05;
@@ -137,7 +114,6 @@ export default function ShipVoyage({ container }: { container: RefObject<HTMLDiv
       el.style.opacity = String(Math.max(0, Math.min(edge, s.fade, drawn)));
       el.style.transform = `translate(${(r.left - home.left + x).toFixed(1)}px, ${(s.y + bob).toFixed(1)}px) rotate(${s.ang.toFixed(2)}deg)`;
 
-      // Near the end of a wave, the colour blends into the next group's.
       const here = categoryColor(wave.dataset.wave ?? '');
       const nextWave = waves[Math.min(waves.length - 1, j + 1)];
       const blend = j < waves.length - 1 ? Math.max(0, (p - 0.75) / 0.25) : 0;

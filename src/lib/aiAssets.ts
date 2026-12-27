@@ -1,9 +1,3 @@
-/**
- * Loads the self-hosted AI files under /ai/ (see scripts/aiAssetsPlugin.ts).
- * Large files are published in pieces; this joins them back together and keeps
- * the result in the browser's Cache Storage, so each file downloads only once
- * and works offline afterwards. Works in pages and in workers.
- */
 
 interface Manifest {
   version: string;
@@ -31,7 +25,6 @@ async function cacheFor(m: Manifest) {
   if (typeof caches === 'undefined') return null;
   const name = CACHE_PREFIX + m.version;
   try {
-    // Drop caches of older model versions.
     for (const key of await caches.keys()) if (key.startsWith(CACHE_PREFIX) && key !== name) void caches.delete(key);
     return await caches.open(name);
   } catch {
@@ -39,7 +32,6 @@ async function cacheFor(m: Manifest) {
   }
 }
 
-/** Total bytes of the given /ai/ files and how many are already stored on this device. */
 export async function aiDownloadStatus(paths: string[]) {
   const m = await aiManifest();
   const cache = await cacheFor(m);
@@ -68,7 +60,6 @@ async function readWithProgress(res: Response, onChunk: (n: number) => void): Pr
   return new Blob(chunks);
 }
 
-/** Returns one /ai/ file as a Blob, downloading (and joining) it the first time. */
 export async function getAiFile(path: string, onProgress?: ProgressFn): Promise<Blob> {
   const m = await aiManifest();
   const info = m.files[path];
@@ -102,12 +93,10 @@ export async function getAiFile(path: string, onProgress?: ProgressFn): Promise<
   try {
     await cache?.put(path, new Response(blob, { headers: { 'Content-Length': String(blob.size) } }));
   } catch {
-    /* storage full: still usable this time */
   }
   return blob;
 }
 
-/** Removes every downloaded AI file from this device. */
 export async function clearAiFiles() {
   if (typeof caches === 'undefined') return;
   for (const key of await caches.keys()) if (key.startsWith(CACHE_PREFIX)) await caches.delete(key);

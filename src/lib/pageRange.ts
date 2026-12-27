@@ -1,8 +1,3 @@
-/**
- * Parses a page selection like "1-3, 5, 8-6" into sorted, unique 1-based page
- * numbers within 1..max. Reversed ranges are accepted ("8-6" = 6,7,8); parts
- * that aren't numbers or ranges are ignored, as are pages outside the document.
- */
 export function parsePageRange(input: string, max: number): number[] {
   const pages = new Set<number>();
   for (const part of input.split(',').map((p) => p.trim()).filter(Boolean)) {

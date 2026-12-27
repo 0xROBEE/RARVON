@@ -1,11 +1,9 @@
 export type ToolStatus = 'available' | 'coming-soon' | 'experimental';
 
-/** Shown wherever a tool is flagged experimental — kept in one place so the wording stays consistent. */
 export const EXPERIMENTAL_NOTE = 'This tool works, but hasn\u2019t been verified across every browser and device yet \u2014 results may vary depending on your specific browser\u2019s hardware video support.';
 
 export type ToolAction = 'convert' | 'compress' | 'edit' | 'resize' | 'extract' | 'generate' | 'optimize' | 'analyze';
 
-/** In the Rarvon app: which videos the video tools read. */
 const APP_VIDEO_FORMATS = 'Almost any video: MP4, MOV, MKV, WebM, AVI, WMV, FLV, MPEG, 3GP and more, at any size. In the Rarvon app, FFmpeg does the work on your computer, using your graphics card\u2019s video encoder when it has one.';
 const APP_FORMATS_FAQ = { q: 'Which formats work?', a: APP_VIDEO_FORMATS };
 
@@ -18,12 +16,9 @@ export interface ToolMeta {
   status: ToolStatus;
   comingSoonReason?: string;
   keywords: string[];
-  /** Primary user intents this tool serves, used for cross-category search grouping (e.g. searching "compress" surfaces every compress-tagged tool regardless of category). */
   actions: ToolAction[];
-  /** 'wide' opts a tool page out of the standard max-w-3xl article layout for tools that need a full document-workspace canvas (e.g. the PDF Editor). */
   layout?: 'wide';
   faq?: { q: string; a: string }[];
-  /** In the Rarvon app, where FFmpeg does the work: text that differs from the website's. */
   app?: { description?: string; faq?: { q: string; a: string }[] };
 }
 
@@ -42,7 +37,6 @@ export interface CategoryMeta {
   slug: string;
   name: string;
   description: string;
-  /** The description inside the Rarvon app, when it differs. */
   appDescription?: string;
 }
 
@@ -57,7 +51,6 @@ export const categories: CategoryMeta[] = [
 ];
 
 export const tools: ToolMeta[] = [
-  // PDF
   {
     slug: 'editor', category: 'pdf', name: 'PDF Editor',
     shortDescription: 'Annotate, sign, redact and rearrange a PDF — text in any direction, shapes, images and notes.',
@@ -177,7 +170,6 @@ export const tools: ToolMeta[] = [
     faq: [{ q: 'Is this a legally binding digital signature?', a: 'No. This places an image of a signature onto the page, the same as printing, signing and rescanning a document. It doesn\u2019t use certificate-based cryptographic signing, so it won\u2019t satisfy processes that specifically require that.' }],
   },
 
-  // Image
   {
     slug: 'convert', category: 'image', name: 'Image Converter',
     shortDescription: 'Convert JPG, PNG, WebP, TIFF, SVG and more to 13 formats.',
@@ -265,7 +257,6 @@ export const tools: ToolMeta[] = [
     ],
   },
 
-  // Video
   {
     slug: 'trim', category: 'video', name: 'Trim Video',
     shortDescription: 'Cut a video down to a start and end point.',
@@ -322,7 +313,6 @@ export const tools: ToolMeta[] = [
     app: { faq: [APP_FORMATS_FAQ] },
   },
 
-  // Developer
   {
     slug: 'json-formatter', category: 'developer', name: 'JSON Formatter',
     shortDescription: 'Pretty-print and validate JSON.',
@@ -395,7 +385,6 @@ export const tools: ToolMeta[] = [
     actions: ['analyze'],
   },
 
-  // Text
   {
     slug: 'word-counter', category: 'text', name: 'Word Counter',
     shortDescription: 'Count words, characters, sentences and paragraphs.',
@@ -432,7 +421,6 @@ export const tools: ToolMeta[] = [
     actions: ['edit'],
   },
 
-  // Audio
   {
     slug: 'trim', category: 'audio', name: 'Trim Audio',
     shortDescription: 'Cut an audio clip down to a start and end point.',
@@ -469,7 +457,6 @@ export const tools: ToolMeta[] = [
     faq: [{ q: 'Is the audio re-encoded?', a: 'Not with \u201cOriginal audio\u201d: the audio track is copied out of the video as-is (AAC into .m4a, Opus or Vorbis into .ogg, MP3 into .mp3), so it\u2019s instant and loses nothing. For unusual video formats the browser can play but not unpack, it falls back to recording the audio while the video plays, which takes as long as the video.' }],
   },
 
-  // Utilities
   {
     slug: 'qr', category: 'utilities', name: 'QR Code Generator',
     shortDescription: 'Turn text or a URL into a downloadable QR code.',

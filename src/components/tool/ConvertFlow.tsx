@@ -4,18 +4,10 @@ import DownloadButton from '../DownloadButton';
 import { tr } from '../../lib/i18n';
 import { engine } from '../../engine';
 
-/**
- * The "From → To" layout shared by the converters: the file you have on one
- * side, the file you will get on the other, and an arrow between them that
- * moves while the conversion runs. When it is done, the right card becomes
- * the result with its Download button.
- */
 
 export interface FlowSide {
-  /** A small picture, waveform or icon. */
   preview: ReactNode;
   name: string;
-  /** e.g. "497 KB" or "about 140 KB". */
   detail: ReactNode;
   format: string;
 }
@@ -33,7 +25,6 @@ export function ConvertFlow({
   state: 'idle' | 'busy' | 'done';
   onRemove: () => void;
   result?: { url: string; filename: string };
-  /** 0–1 while busy, for conversions that report progress. */
   progress?: number;
 }) {
   return (
@@ -112,7 +103,6 @@ export function FlowCard({ side, label, action, target, state, progress }: { sid
   );
 }
 
-/** Pick the output format: a row of pills, each with a short "what is it for". */
 export function FormatPills<T extends string>({
   options,
   value,
@@ -124,7 +114,6 @@ export function FormatPills<T extends string>({
   value: T | null;
   onChange: (v: T) => void;
   disabled?: boolean;
-  /** The group's name for screen readers. */
   label?: string;
 }) {
   return (
@@ -154,7 +143,6 @@ export function FormatPills<T extends string>({
   );
 }
 
-/** A tinted tile with an icon, for files without a picture (audio). */
 export function IconTile({ kind, tone = 'workshop' }: { kind: 'audio' | 'video'; tone?: 'workshop' | 'signal' }) {
   return (
     <div className={clsx('grid h-full w-full place-items-center', tone === 'signal' ? 'bg-signal-dim text-signal' : 'bg-workshop-dim text-workshop')}>
@@ -165,10 +153,6 @@ export function IconTile({ kind, tone = 'workshop' }: { kind: 'audio' | 'video';
   );
 }
 
-/**
- * The first frame of a video, as a still picture. With `file`, the Rarvon app
- * draws it with FFmpeg, so videos the browser can't play (AVI, WMV…) get one too.
- */
 export function VideoThumb({ url, file }: { url: string; file?: File | null }) {
   const [poster, setPoster] = useState<string | null>(null);
   useEffect(() => {

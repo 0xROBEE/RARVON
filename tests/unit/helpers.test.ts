@@ -15,7 +15,7 @@ describe('isLikelyCompatible (tool chaining)', () => {
     ['a.wav', 'video/*', false],
     ['a.zip', 'application/pdf', false],
     ['a.heic', 'image/*,.heic,.heif', true],
-    ['a.unknownext', 'application/pdf', true], // unknown types are left to the user
+    ['a.unknownext', 'application/pdf', true],
     ['a.pdf', undefined, true],
   ];
   it.each(cases)('%s vs %s -> %s', (name, accept, expected) => {
@@ -41,4 +41,3 @@ describe('formatting helpers', () => {
   });
 });
 
-// The video size limit is now the engine's: see engine.test.ts.

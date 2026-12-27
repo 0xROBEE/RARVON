@@ -9,17 +9,9 @@ import {
 import type { Release } from '../lib/appPrefs';
 import { tr } from '../lib/i18n';
 
-/** Where Rarvon's releases are published. */
 const RELEASES_API = 'https://api.github.com/repos/0xROBEE/RARVON/releases?per_page=20';
 const RELEASES_PAGE = 'https://github.com/0xROBEE/RARVON/releases';
 
-/**
- * When it opens and every few hours, the Rarvon app asks GitHub which version
- * is the newest, and shows a notice when it is newer than this one. The
- * request carries nothing about you or your files (it is the same as opening
- * a web page), it never downloads or installs anything, and it can be turned
- * off. The website never checks.
- */
 export async function checkForUpdate(force = false) {
   const prefs = await loadAppPrefs();
   if (!prefs.updateCheck || (!force && !shouldCheckForUpdate(prefs, Date.now(), window.__BENCH_APP__?.version))) return;
@@ -34,11 +26,9 @@ export async function checkForUpdate(force = false) {
       latestNotes: releaseHighlights(newest?.body),
     });
   } catch {
-    // Offline or blocked: try again next time.
   }
 }
 
-/* "Show a test notice" (Privacy page): shows the notice with sample text, without saving anything. */
 let preview = false;
 const previewListeners = new Set<() => void>();
 export function showTestNotice() {
@@ -59,13 +49,11 @@ interface Notice {
   test: boolean;
 }
 
-/** The notice to show now, if any. */
 function useNotice(): Notice | null {
   const prefs = useAppPrefs();
   const test = usePreview();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    // Re-check now and then, so a snooze that ends brings the notice back by itself.
     const t = window.setInterval(() => setNow(Date.now()), 60_000);
     return () => window.clearInterval(t);
   }, []);
@@ -84,7 +72,6 @@ function snooze(notice: Notice, ms: number) {
   else updateAppPrefs({ snoozeUntil: Date.now() + ms });
 }
 
-/** Three round dots, drawn in the text colour so they show in light and dark. */
 function Dots() {
   return (
     <span className="upd-dots" aria-hidden="true">
@@ -93,7 +80,6 @@ function Dots() {
   );
 }
 
-/** The ⋯ menu: snooze for a while, check now, the automatic check switch, and why. */
 function NoticeMenu({ notice, up }: { notice: Notice; up?: boolean }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLSpanElement>(null);
@@ -153,7 +139,6 @@ const UpdateNow = ({ notice, small }: { notice: Notice; small?: boolean }) => (
   <a href={notice.url} target="_blank" rel="noreferrer" className={clsx('upd-btn upd-go', small && 'text-xs')}>{tr('Update now')}</a>
 );
 
-/** On the home page: a bar above the header. */
 function NoticeBar({ notice, barRef }: { notice: Notice; barRef: (el: HTMLDivElement | null) => void }) {
   const [leaving, setLeaving] = useState(false);
   return (
@@ -174,7 +159,6 @@ function NoticeBar({ notice, barRef }: { notice: Notice; barRef: (el: HTMLDivEle
   );
 }
 
-/** Everywhere else (and on the home page once the bar is scrolled away): a floating card. */
 function NoticeCard({ notice }: { notice: Notice }) {
   const card = useRef<HTMLDivElement>(null);
   const [leaving, setLeaving] = useState(false);
@@ -182,7 +166,6 @@ function NoticeCard({ notice }: { notice: Notice }) {
     const el = card.current;
     if (!el || e.pointerType !== 'mouse' || leaving) return;
     const r = el.getBoundingClientRect();
-    // Limited to the card's own edges: over the ⋯ menu (above the card) it leans no further back.
     const clamp = (n: number) => Math.max(-0.5, Math.min(0.5, n));
     const x = clamp((e.clientX - r.left) / r.width - 0.5);
     const y = clamp((e.clientY - r.top) / r.height - 0.5);
@@ -224,12 +207,6 @@ function NoticeCard({ notice }: { notice: Notice }) {
   );
 }
 
-/**
- * The update notice in the Rarvon app: a bar above the header on the home
- * page, and a floating card on other pages or once the bar is scrolled out of
- * view. "Later" hides both for an hour; the ⋯ menu can silence them for a day
- * or a week.
- */
 export default function UpdateNotice() {
   const notice = useNotice();
   const onHome = useLocation().pathname === '/';

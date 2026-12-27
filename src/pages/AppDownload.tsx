@@ -54,7 +54,6 @@ export default function AppDownload() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
-      {/* Hero */}
       <section className="float-in relative overflow-hidden rounded-2xl border border-line bg-elevated px-5 py-10 text-center sm:px-10 sm:py-14">
         <div aria-hidden="true" className="pointer-events-none absolute -top-28 left-1/2 h-56 w-[30rem] -translate-x-1/2 rounded-full bg-workshop/15 blur-3xl" />
         <div className="relative mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-workshop text-white shadow-lg">
@@ -94,7 +93,6 @@ export default function AppDownload() {
         </div>
       </section>
 
-      {/* Browser vs app */}
       <Section title={tr('Website or app?')} delay={120}>
         <p className="text-sm leading-relaxed text-ink-2">{tr('Both have every tool and the same look. The website runs inside your browser, which has limits but the app runs on your computer directly.')}</p>
         <div className="mt-4 overflow-hidden rounded-xl border border-line">
@@ -124,7 +122,6 @@ export default function AppDownload() {
         </div>
       </Section>
 
-      {/* Privacy */}
       <Section title={tr('Private by design')} delay={180}>
         <div className="grid gap-3 sm:grid-cols-3">
           <Point icon="M4 5h16v11H4zM2 20h20" title={tr('Files stay on your computer')}>{tr('Nothing you open is uploaded, ever.')}</Point>
@@ -133,7 +130,6 @@ export default function AppDownload() {
         </div>
       </Section>
 
-      {/* FAQ */}
       <Section title={tr('Questions')} delay={240}>
         <div className="grid gap-2">
           {FAQ.map(([q, a]) => (
@@ -146,7 +142,6 @@ export default function AppDownload() {
             </details>
           ))}
         </div>
-        {/* A div, not a p: the button brings its pop-up (with a heading) along. */}
         <div className="mt-4 text-sm text-ink-2">
           {tr('Found something odd in the beta?')}{' '}
           <FeedbackButton kind="bug" toolName={tr('Rarvon for desktop')} className="font-semibold text-workshop hover:underline">{tr('Report a bug')}</FeedbackButton>

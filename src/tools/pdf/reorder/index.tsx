@@ -20,9 +20,6 @@ export default function ReorderPdf() {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<{ url: string; name: string } | null>(null);
 
-  // Pointer-Events-based reordering rather than native HTML5 drag-and-drop,
-  // since iOS Safari doesn't support HTML5 DnD at all and Android support
-  // is inconsistent. Same pattern as the PDF Editor's thumbnail sidebar.
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const dragStartPos = useRef<{ x: number; y: number } | null>(null);
@@ -48,7 +45,6 @@ export default function ReorderPdf() {
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      // Ignore — fall back to uncaptured pointer tracking.
     }
     dragStartPos.current = { x: e.clientX, y: e.clientY };
     isDragging.current = false;

@@ -12,7 +12,6 @@ type Layer = 'plain' | 'Ctrl' | 'Shift' | 'Alt' | 'Ctrl+Shift';
 const LAYERS: Layer[] = ['plain', 'Ctrl', 'Shift', 'Alt', 'Ctrl+Shift'];
 const PRESET_IDS: PresetId[] = ['bench', 'premiere', 'resolve', 'custom'];
 
-/** Colour per kind of action (reuses the site's category colours). */
 const GROUP_COLOR: Record<ActionGroup, string> = {
   playback: 'var(--color-cat-video)',
   editing: 'var(--color-cat-pdf)',
@@ -21,7 +20,6 @@ const GROUP_COLOR: Record<ActionGroup, string> = {
   tabs: 'var(--color-cat-utilities)',
 };
 
-// The on-screen keyboard: [key name used in combos, label, width in units].
 const ROWS: [string, string, number][][] = [
   [['Escape', 'Esc', 1.3], ['1', '1', 1], ['2', '2', 1], ['3', '3', 1], ['4', '4', 1], ['5', '5', 1], ['6', '6', 1], ['7', '7', 1], ['8', '8', 1], ['9', '9', 1], ['0', '0', 1], ['-', '-', 1], ['=', '=', 1], ['Backspace', '⌫', 1.7]],
   [['Q', 'Q', 1], ['W', 'W', 1], ['E', 'E', 1], ['R', 'R', 1], ['T', 'T', 1], ['Y', 'Y', 1], ['U', 'U', 1], ['I', 'I', 1], ['O', 'O', 1], ['P', 'P', 1], ['[', '[', 1], [']', ']', 1], ['\\', '\\', 1.5]],
@@ -33,7 +31,6 @@ const NAV: [string, string][] = [['Delete', 'Del'], ['Home', 'Home'], ['End', 'E
 
 const actionInfo = new Map(ACTIONS.map((a) => [a.id, a]));
 
-/** Settings tab: keyboard map, shortcut list and editing defaults. */
 export default function SettingsTab() {
   const settings = useEditorSettings();
   const bindings = bindingsOf(settings);
@@ -49,7 +46,6 @@ export default function SettingsTab() {
 
   const save = (next: EditorSettings) => setEditorSettings(next);
 
-  // Live keyboard: light up keys as they're pressed, and show the layer for held modifiers.
   useEffect(() => {
     const layerOf = (e: KeyboardEvent): Layer | null => {
       const ctrl = e.ctrlKey || e.metaKey;
@@ -83,7 +79,6 @@ export default function SettingsTab() {
     };
   }, [recording]);
 
-  // Recording a new combo: captured before the editor's own shortcuts see the key.
   useEffect(() => {
     if (!recording) return;
     const onKey = (e: KeyboardEvent) => {
@@ -102,7 +97,6 @@ export default function SettingsTab() {
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recording, bindings]);
 
   const comboFor = (key: string, l: Layer = shownLayer) => (l === 'plain' ? key : `${l}+${key}`);
@@ -134,7 +128,6 @@ export default function SettingsTab() {
   return (
     <div className="h-full min-h-0 overflow-y-auto p-3 sm:p-4" data-testid="settings-tab">
       <div className="mx-auto grid max-w-6xl gap-4">
-        {/* Preset switch with a sliding highlight */}
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-display text-lg font-semibold">{tr('Keyboard shortcuts')}</h2>
@@ -161,7 +154,6 @@ export default function SettingsTab() {
           </div>
         </div>
 
-        {/* Keyboard map */}
         <section className="rounded-2xl border border-line bg-elevated p-4" aria-label={tr('Keyboard map')}>
           <div className="mb-3 flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-ink-2">{tr('Show keys with')}</span>
@@ -212,7 +204,6 @@ export default function SettingsTab() {
               </div>
             </div>
 
-            {/* Selected key */}
             <div className="rounded-xl border border-line bg-paper p-3" aria-live="polite">
               {selCombo ? (
                 <div className="grid gap-3 key-panel-in" key={selCombo}>
@@ -259,7 +250,6 @@ export default function SettingsTab() {
         </section>
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
-          {/* Action list */}
           <section className="rounded-2xl border border-line bg-elevated p-4" aria-label={tr('All shortcuts')}>
             <div className="mb-3 flex flex-wrap items-center gap-2">
               <h3 className="font-display text-sm font-semibold">{tr('All shortcuts')}</h3>
@@ -318,7 +308,6 @@ export default function SettingsTab() {
             <p className="mt-3 text-[11px] text-ink-3">{tr('Click an action, then press the new keys. Esc cancels.')}</p>
           </section>
 
-          {/* Editing defaults */}
           <section className="grid content-start gap-4 rounded-2xl border border-line bg-elevated p-4" aria-label={tr('Editing defaults')}>
             <h3 className="font-display text-sm font-semibold">{tr('Editing defaults')}</h3>
             <Slider label={tr('Picture duration')} value={settings.imageDuration} min={1} max={15} step={0.5} unit="s" onChange={(v) => save({ ...settings, imageDuration: v })} />

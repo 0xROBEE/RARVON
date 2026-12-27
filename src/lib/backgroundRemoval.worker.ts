@@ -1,15 +1,4 @@
 /// <reference lib="webworker" />
-/**
- * Background Remover AI, in a worker so the page stays responsive.
- *
- * - SlimSAM (Segment Anything, Apache-2.0): "click to select" and the quick
- *   automatic mode. The picture is encoded once; every click then only runs
- *   the small decoder.
- * - BiRefNet lite (MIT): high-quality automatic background removal.
- *
- * All model and engine files come from this site's /ai/ folder (aiAssets.ts);
- * nothing is fetched from anywhere else and the picture never leaves the device.
- */
 import { env, SamModel, AutoModel, AutoProcessor, RawImage } from '@huggingface/transformers';
 import type { PreTrainedModel, Processor, Tensor } from '@huggingface/transformers';
 import { getAiFile } from './aiAssets';
@@ -33,7 +22,6 @@ export type WorkerResponse =
 
 const post = (m: WorkerResponse, transfer: Transferable[] = []) => (self as unknown as DedicatedWorkerGlobalScope).postMessage(m, transfer);
 
-// ---- Environment: local files only, served through our cache.
 env.allowRemoteModels = false;
 env.allowLocalModels = true;
 env.localModelPath = '/ai/models/';
@@ -49,7 +37,6 @@ env.customCache = {
     return new Response(blob);
   },
   async put() {
-    /* aiAssets.ts already stores the files */
   },
 } as unknown as typeof env.customCache;
 
@@ -61,14 +48,12 @@ function prepareEngine() {
     if (onnx.wasm) {
       onnx.wasm.wasmBinary = await wasm.arrayBuffer();
       onnx.wasm.wasmPaths = { mjs: ENGINE_MJS };
-      // Without cross-origin isolation browsers allow only one thread.
       if (!(self as unknown as { crossOriginIsolated?: boolean }).crossOriginIsolated) onnx.wasm.numThreads = 1;
     }
   })();
   return engineReady;
 }
 
-/** WebGPU with half-precision support (the high-quality model is stored in fp16). */
 async function hasWebGpuF16() {
   try {
     const gpu = (navigator as unknown as { gpu?: { requestAdapter: () => Promise<{ features: Set<string> } | null> } }).gpu;
@@ -104,7 +89,6 @@ async function loadHq() {
     AutoModel.from_pretrained(HQ_ID, {
       dtype: 'fp16',
       device,
-      // On the processor, keep peak memory down (WebAssembly is limited to 4 GB).
       session_options: gpu ? undefined : { enableCpuMemArena: false, enableMemPattern: false, graphOptimizationLevel: 'basic' },
     } as never),
     AutoProcessor.from_pretrained(HQ_ID),
@@ -131,7 +115,6 @@ async function embed() {
   return embedded;
 }
 
-/** Runs SAM with prompts and returns the best mask as 0/255 bytes. */
 async function segment(points: { x: number; y: number; positive: boolean }[], pickLargestReasonable = false) {
   if (!image) throw new Error('No picture loaded.');
   const s = await loadSam();
@@ -147,7 +130,7 @@ async function segment(points: { x: number; y: number; positive: boolean }[], pi
   });
   const inputs = embedded!.inputs as { original_sizes: [number, number][]; reshaped_input_sizes: [number, number][] };
   const masks = await (s.processor as unknown as { post_process_masks: (...a: unknown[]) => Promise<Tensor[]> }).post_process_masks(out.pred_masks, inputs.original_sizes, inputs.reshaped_input_sizes, { binarize: false });
-  const m = masks[0]; // [1, 3, H, W]
+  const m = masks[0];
   const [, , H, W] = m.dims as number[];
   const scores = Array.from(out.iou_scores.data as Float32Array);
   const logits = m.data as Float32Array;
@@ -163,24 +146,20 @@ async function segment(points: { x: number; y: number; positive: boolean }[], pi
   let bestScore = -Infinity;
   for (let k = 0; k < scores.length; k++) {
     let score = scores[k];
-    if (pickLargestReasonable && (areas[k] < 0.02 || areas[k] > 0.97)) score -= 1; // nearly empty or the whole picture
+    if (pickLargestReasonable && (areas[k] < 0.02 || areas[k] > 0.97)) score -= 1;
     if (score > bestScore) {
       bestScore = score;
       best = k;
     }
   }
-  // One click usually means "this whole thing": among the guesses the model is
-  // nearly as sure about, take the largest (the bottle, not just its label).
   if (points.length === 1 && !pickLargestReasonable) {
     for (let k = 0; k < scores.length; k++) {
       if (scores[k] >= bestScore - 0.2 && areas[k] > areas[best] && areas[k] < 0.97) best = k;
     }
   }
   const mask = new Uint8Array(plane);
-  // Keep the model's soft edge (smoothly upscaled scores) instead of hard yes/no pixels.
   for (let i = 0; i < plane; i++) {
     const v = 255 / (1 + Math.exp(-2 * logits[best * plane + i]));
-    // Very faint values would leave a haze over the background; snap the extremes.
     mask[i] = v < 24 ? 0 : v > 232 ? 255 : Math.round(v);
   }
   return { mask, width: W, height: H };
@@ -218,7 +197,6 @@ self.onmessage = async (e: MessageEvent<WorkerRequest>) => {
     } else if (msg.type === 'auto') {
       if (!image) throw new Error('No picture loaded.');
       const { width: w, height: h } = image;
-      // The main subject is usually in the middle and the corners are background.
       const r = await segment([
         { x: w / 2, y: h / 2, positive: true },
         { x: w * 0.03, y: h * 0.03, positive: false },

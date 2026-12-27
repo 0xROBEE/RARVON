@@ -1,7 +1,7 @@
 import { tr } from '../lib/i18n';
 
 interface ProgressBarProps {
-  value: number; // 0-100
+  value: number;
   label?: string;
 }
 

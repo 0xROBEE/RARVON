@@ -1,4 +1,3 @@
-// Zips design/brand/rarvon-final into design/out/Rarvon-logo.zip.
 const JSZip = require('jszip');
 const fs = require('node:fs');
 const path = require('node:path');

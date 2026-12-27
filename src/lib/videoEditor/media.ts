@@ -25,7 +25,6 @@ function thumbFrom(source: CanvasImageSource, w: number, h: number) {
   return c.toDataURL('image/jpeg', 0.7);
 }
 
-/** Reads a dropped/picked file into a MediaItem (duration, size, thumbnail). Throws a readable message on failure. */
 export async function probeMedia(file: File): Promise<MediaItem> {
   const type = kindOf(file);
   if (!type) throw new Error(tr("“{0}” isn't a video, picture or audio file.", { 0: file.name }));
@@ -66,7 +65,6 @@ export async function probeMedia(file: File): Promise<MediaItem> {
     const frame = await sink.getCanvas(first + Math.min(1, duration / 3));
     if (frame) thumb = thumbFrom(frame.canvas as HTMLCanvasElement, frame.canvas.width, frame.canvas.height);
   } catch {
-    /* no thumbnail */
   }
   return { ...base, type: 'video', duration, width, height, hasAudio: Boolean(audioTrack), thumb };
 }

@@ -1,11 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { tr } from '../lib/i18n';
 
-/**
- * Back to wherever the person came from inside Rarvon (search, home, another
- * tool…), or to `fallback` when the page was opened directly.
- * A real link, so middle-click and "open in new tab" still work.
- */
 export default function BackButton({ fallback }: { fallback: string }) {
   const navigate = useNavigate();
   const { key } = useLocation();

@@ -1,7 +1,3 @@
-// Collects the licence of every Rust crate compiled into Rarvon.exe (normal
-// dependencies only; build-time helpers don't ship), with each crate's own
-// licence files, so their copyright notices ship with the app.
-//   node scripts/rust-licenses.mjs <output file> [--target <rust target>]
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -37,7 +33,6 @@ if (target.includes('musl')) parts.push('='.repeat(78), 'musl (the C library bui
 writeFileSync(out, parts.join('\n'));
 console.log(`${shipped.size} crates written to ${out}`);
 
-// The musl C library, statically linked into the Linux program.
 function muslLicence() {
   return `Copyright © 2005-2020 Rich Felker, et al.
 

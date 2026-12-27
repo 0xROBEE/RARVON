@@ -4,10 +4,6 @@ import clsx from 'clsx';
 import { CopyButton } from './index';
 import { tr } from '../../lib/i18n';
 
-/**
- * The text tools' layout: your text on one side, the live result on the other
- * (stacked on phones), with option pills above.
- */
 export function TextWorkspace({ options, input, output }: { options?: ReactNode; input: ReactNode; output: ReactNode }) {
   return (
     <div className="space-y-3">
@@ -20,7 +16,6 @@ export function TextWorkspace({ options, input, output }: { options?: ReactNode;
   );
 }
 
-/** A range of the input to highlight (for example, spaces that will be removed). */
 export interface Mark {
   start: number;
   end: number;
@@ -60,7 +55,6 @@ export function InputPane({
     onChange(await file.text());
   }
 
-  // The highlight layer sits behind the (transparent) text box with the same text, split at the marks.
   const highlighted = useMemo(() => {
     if (!marks?.length) return null;
     const parts: ReactNode[] = [];
@@ -117,9 +111,7 @@ export function OutputPane({
   tone,
 }: {
   title: string;
-  /** The text to copy and download; omit for panes that show something else (numbers, a list). */
   text?: string;
-  /** Custom content instead of the plain result text. */
   children?: ReactNode;
   footer?: ReactNode;
   mono?: boolean;
@@ -160,7 +152,6 @@ function PaneButton({ children, onClick }: { children: ReactNode; onClick: () =>
   );
 }
 
-/** An on/off option shown as a pill. */
 export function ToggleChip({ on, onChange, children }: { on: boolean; onChange: (v: boolean) => void; children: ReactNode }) {
   return (
     <button
@@ -181,7 +172,6 @@ export function ToggleChip({ on, onChange, children }: { on: boolean; onChange: 
   );
 }
 
-/** Pick one of several options, shown as joined pills. */
 export function ChoicePills<T extends string>({ label, options, value, onChange }: { label: string; options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
   return (
     <div role="radiogroup" aria-label={label} className="inline-flex flex-wrap gap-1 rounded-full border border-line bg-elevated p-1">
@@ -201,7 +191,6 @@ export function ChoicePills<T extends string>({ label, options, value, onChange 
   );
 }
 
-/** "12 lines · 340 characters" for pane footers. */
 export function textStats(s: string) {
   const lines = s ? s.split('\n').length : 0;
   return tr('{l} lines · {c} characters', { l: lines.toLocaleString(), c: s.length.toLocaleString() });

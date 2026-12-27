@@ -20,9 +20,6 @@ interface Props {
 const CLICK_THRESHOLD_PX = 6;
 
 export default function ThumbnailSidebar({ srcBytes, srcId, pages, currentPageId, onSelect, onReorder, onDelete, onDuplicate, onRotate, onInsertBlank }: Props) {
-  // Reordering is Pointer-Events-based rather than native HTML5 drag-and-drop,
-  // since iOS Safari doesn't support HTML5 DnD at all and Android support is
-  // inconsistent. This works the same way for mouse, touch, and pen.
   const [draggingIndex, setDraggingIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const dragStartPos = useRef<{ x: number; y: number } | null>(null);
@@ -32,7 +29,6 @@ export default function ThumbnailSidebar({ srcBytes, srcId, pages, currentPageId
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      // Ignore — fall back to uncaptured pointer tracking.
     }
     dragStartPos.current = { x: e.clientX, y: e.clientY };
     isDragging.current = false;
@@ -48,10 +44,6 @@ export default function ThumbnailSidebar({ srcBytes, srcId, pages, currentPageId
     }
     if (!isDragging.current) return;
 
-    // The pointer is captured by the item that started the drag, so normal
-    // hit-testing/bubbling won't tell us what's underneath it anymore —
-    // elementFromPoint is what lets us find the item the pointer is
-    // currently hovering while a drag is in progress.
     const el = document.elementFromPoint(e.clientX, e.clientY);
     const target = el?.closest<HTMLElement>('[data-page-index]');
     if (target) {

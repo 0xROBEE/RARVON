@@ -1,16 +1,3 @@
-// Wraps user-facing English text in .tsx files with tr() for the Arabic
-// interface. Run once per file set; already-wrapped text is left alone.
-//
-//   node scripts/i18n-wrap.mjs src/tools            wrap and write
-//   node scripts/i18n-wrap.mjs src/tools --dry      list what would change
-//
-// What gets wrapped:
-// - JSX text between tags (whitespace handled the way JSX does)
-// - string values of label-like attributes (label, placeholder, aria-label…)
-// - string literals and template literals that a JSX expression can render
-//   directly, through ?:, &&, || and ?? (e.g. {busy ? 'Saving…' : 'Save'})
-// Text inside <code>, <kbd>, <pre>, <style>, <script> is skipped, and so is
-// anything without a Latin word of 2+ letters.
 import ts from 'typescript';
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, dirname, resolve } from 'node:path';
@@ -47,7 +34,6 @@ function isTrCall(node) {
   return ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'tr';
 }
 
-/** String-ish leaves reachable from a JSX expression through ?:, &&, ||, ??, parentheses. */
 function renderableLeaves(expr, out) {
   if (!expr) return;
   if (ts.isParenthesizedExpression(expr)) return renderableLeaves(expr.expression, out);
@@ -101,7 +87,6 @@ for (const target of targets) {
         if (text && hasWords(text) && !insideSkippedTag(node)) {
           const lead = raw.match(/^\s*/)[0];
           const trail = raw.match(/\s*$/)[0];
-          // Whitespace without a line break is significant in JSX: keep it as an explicit space.
           const l = lead && !lead.includes('\n') ? "{' '}" : lead;
           const r = trail && !trail.includes('\n') ? "{' '}" : trail;
           edits.push([node.pos, node.end, `${l}{tr(${JSON.stringify(text)})}${r}`]);

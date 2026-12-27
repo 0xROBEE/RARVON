@@ -20,7 +20,6 @@ interface Props {
   onSaveSettings: (s: ExportSettings) => void;
 }
 
-/** The Export tab: settings, a large preview, and an export queue. */
 export default function ExportTab({ project, urls, queue, onSaveSettings }: Props) {
   const [settings, setSettingsState] = useState<ExportSettings>(() => project.export ?? defaultSettings(project));
   const [name, setName] = useState(project.name);
@@ -36,7 +35,6 @@ export default function ExportTab({ project, urls, queue, onSaveSettings }: Prop
     onSaveSettings(next);
   };
 
-  // Which resolutions this device can encode, for the current shape, frame rate and format.
   useEffect(() => {
     let cancelled = false;
     void Promise.all(RESOLUTIONS.map(async (r) => {
@@ -61,7 +59,6 @@ export default function ExportTab({ project, urls, queue, onSaveSettings }: Prop
 
   return (
     <div className="grid h-full min-h-0 gap-3 overflow-y-auto p-3 sm:p-4 lg:grid-cols-[320px_minmax(0,1fr)_300px] lg:overflow-hidden" data-testid="export-tab">
-      {/* Settings */}
       <section className="flex min-h-0 flex-col rounded-xl border border-line bg-elevated lg:overflow-y-auto" aria-label={tr('Export settings')}>
         <div className="grid gap-5 p-4">
           <label className="block">
@@ -190,7 +187,6 @@ export default function ExportTab({ project, urls, queue, onSaveSettings }: Prop
         </div>
       </section>
 
-      {/* Preview */}
       <section className="flex min-h-[320px] flex-col overflow-hidden rounded-xl border border-line bg-paper-dim" aria-label={tr('Preview')}>
         <div className="relative flex min-h-0 flex-1 items-center justify-center p-4">
           <Preview project={previewProject} urls={urls} time={time} playing={playing} onTime={setTime} onEnded={() => setPlaying(false)} />
@@ -230,7 +226,6 @@ export default function ExportTab({ project, urls, queue, onSaveSettings }: Prop
         </div>
       </section>
 
-      {/* Queue */}
       <section className="flex min-h-0 flex-col rounded-xl border border-line bg-elevated" aria-label={tr('Export queue')}>
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <h2 className="font-display text-sm font-semibold">{tr('Export queue')}</h2>

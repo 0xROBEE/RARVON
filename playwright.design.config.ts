@@ -1,9 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { join } from 'node:path';
 
-// Photographs Rarvon's screens for the design map: `npm run design:capture`.
-// Three servers: the built website, the website with a pretend app download
-// link (to show the download buttons), and Rarvon for desktop's engine.
 const engine = join('desktop', 'rarvon-engine', 'target', 'release', process.platform === 'win32' ? 'rarvon-engine.exe' : 'rarvon-engine');
 
 export default defineConfig<{ theme: 'light' | 'dark' }>({
@@ -13,7 +10,6 @@ export default defineConfig<{ theme: 'light' | 'dark' }>({
   workers: 1,
   reporter: [['list']],
   use: { acceptDownloads: true, serviceWorkers: 'block' },
-  // Every screen in both themes: light first, then dark.
   projects: [
     { name: 'light', use: { ...devices['Desktop Chrome'], theme: 'light' } },
     { name: 'dark', use: { ...devices['Desktop Chrome'], theme: 'dark' } },

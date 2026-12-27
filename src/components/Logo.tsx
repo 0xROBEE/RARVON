@@ -1,12 +1,5 @@
 import { useId } from 'react';
 
-/**
- * Rarvon's mark: an R whose bowl is a raven's head (amber beak, angry amber
- * eye with a white glint and a flicked brow), cut from three paper layers
- * (amber, violet, then the face). The face follows the theme through
- * --logo-body and --logo-shine (index.css): dark on light pages, light with a
- * white shine on dark pages. Matches design/brand/rarvon-final.
- */
 export function LogoMark({ size = 28, className }: { size?: number; className?: string }) {
   const lid = `rarvon-lid-${useId().replace(/:/g, '')}`;
   return (

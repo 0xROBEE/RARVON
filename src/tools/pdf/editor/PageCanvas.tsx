@@ -55,9 +55,9 @@ interface Props {
 
 interface Box { x: number; y: number; w: number; h: number }
 
-const FIT_PADDING = 48; // px breathing room around the page at 100% fit
-const CLICK_THRESHOLD = 0.006; // fractional movement below this counts as a click, not a drag
-const RENDER_SCALE = 2; // page bitmap pixels per PDF point
+const FIT_PADDING = 48;
+const CLICK_THRESHOLD = 0.006;
+const RENDER_SCALE = 2;
 
 function arrowPoints(x1: number, y1: number, x2: number, y2: number, width: number) {
   const len = Math.hypot(x2 - x1, y2 - y1) || 1;
@@ -88,7 +88,6 @@ export default function PageCanvas({
   const [textValue, setTextValue] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
 
-  // Edit existing PDF text state
   const [editableLines, setEditableLines] = useState<EditablePdfLine[]>([]);
   const [linesPageKey, setLinesPageKey] = useState('');
   const [activePdfEdit, setActivePdfEdit] = useState<{
@@ -96,11 +95,9 @@ export default function PageCanvas({
     existingId: string | null;
     bgColor: string;
     warning: string | null;
-    /** True when reopening a saved edit: Apply with no changes must keep it, not delete it. */
     reopened: boolean;
   } | null>(null);
 
-  // Select tool state
   const [moveOffset, setMoveOffset] = useState<{ dx: number; dy: number } | null>(null);
   const movingAnnotation = useRef<Annotation | null>(null);
   const [resizePreview, setResizePreview] = useState<{ w: number; h: number } | null>(null);
@@ -133,14 +130,12 @@ export default function PageCanvas({
     };
   }, [srcBytes, page.originalIndex, page.blank]);
 
-  // Selection and open editors shouldn't survive a page switch or tool change.
   useEffect(() => {
     onSelectAnnotation(null);
     setTextEditor(null);
     setActivePdfEdit(null);
   }, [page.id, activeTool, onSelectAnnotation]);
 
-  // Extract clickable PDF text lines lazily when using the Edit text tool.
   useEffect(() => {
     if (activeTool !== 'edit-text' || page.blank) return;
     const key = `${page.id}:${page.originalIndex}`;
@@ -160,7 +155,6 @@ export default function PageCanvas({
     };
   }, [activeTool, page.id, page.originalIndex, page.blank, srcBytes, linesPageKey]);
 
-  // Recompute "fit" zoom whenever the available space or the page bitmap changes.
   useEffect(() => {
     const scrollEl = scrollAreaRef.current;
     if (!scrollEl || !pageImg) return;
@@ -180,17 +174,15 @@ export default function PageCanvas({
   }, [pageImg, page.extraRotation]);
 
   const effectiveZoom = zoomMode === 'fit' ? fitZoom : customZoom;
-  const pxW = (pageImg?.w ?? 1) * effectiveZoom; // page width on screen (unrotated)
+  const pxW = (pageImg?.w ?? 1) * effectiveZoom;
   const pxH = (pageImg?.h ?? 1) * effectiveZoom;
   const noteW = pageImg ? (NOTE_ICON_PT * RENDER_SCALE) / pageImg.w : 0.04;
   const noteH = pageImg ? (NOTE_ICON_PT * RENDER_SCALE) / pageImg.h : 0.03;
 
   useEffect(() => {
     onZoomResolved(effectiveZoom);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [effectiveZoom]);
 
-  // Delete/Backspace removes the selected annotation — never while typing.
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if (!selectedId || textEditor || activePdfEdit || resizeStart.current) return;
@@ -206,9 +198,6 @@ export default function PageCanvas({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [selectedId, textEditor, activePdfEdit, onDeleteAnnotation, onSelectAnnotation]);
 
-  /** Pointer position as a fraction of the (unrotated) page. The page element
-   * is CSS-rotated by the editor's extra rotation, so its bounding box is
-   * rotated too: undo that rotation around the center before dividing. */
   function getRelative(e: ReactPointerEvent | ReactMouseEvent): { x: number; y: number } {
     const box = containerRef.current!.getBoundingClientRect();
     const cx = box.left + box.width / 2;
@@ -224,14 +213,12 @@ export default function PageCanvas({
     };
   }
 
-  // Open inline editor when requested from the Select panel ("Edit wording").
   useEffect(() => {
     if (!editRequest) return;
     const hit = annotations.find((a) => a.id === editRequest.id);
     if (!hit) return;
     if (hit.type === 'text-edit') openPdfEditFromAnnotation(hit);
     else if (hit.type === 'text' || hit.type === 'note') openEditor(hit);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editRequest]);
 
   function startRotate(e: ReactPointerEvent, a: Annotation & { type: 'text' | 'text-edit' }) {
@@ -240,7 +227,6 @@ export default function PageCanvas({
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      // Ignore — fall back to uncaptured pointer tracking.
     }
     const b = getBounds(a);
     const cx = a.x;
@@ -284,7 +270,6 @@ export default function PageCanvas({
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      // Ignore — fall back to uncaptured pointer tracking.
     }
     const w = a.type === 'text' ? (a.w ?? 0.2) : a.w;
     const h = a.type === 'text-edit' ? a.h : 0.025;
@@ -317,7 +302,6 @@ export default function PageCanvas({
     setResizePreview(null);
   }
 
-  /** Bounding box of any annotation in page fractions (hit-testing and selection outline). */
   function getBounds(a: Annotation): Box {
     switch (a.type) {
       case 'highlight':
@@ -390,14 +374,12 @@ export default function PageCanvas({
 
   function onPointerDown(e: ReactPointerEvent) {
     if (textEditor) {
-      // Clicking the page while a note is open saves it (a text input saves on blur by itself).
       if (textEditor.kind === 'note') commitText();
       return;
     }
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      // Ignore — fall back to uncaptured pointer tracking.
     }
     const pos = getRelative(e);
 
@@ -466,7 +448,6 @@ export default function PageCanvas({
     }
   }
 
-  /** Height (as a page fraction) that keeps the image's aspect ratio for a given width fraction. */
   function imageHeightFor(wFrac: number, asset: ImageAsset) {
     return wFrac * (pxW / pxH) * (asset.height / asset.width);
   }
@@ -478,11 +459,8 @@ export default function PageCanvas({
       if (Math.hypot(offset.dx, offset.dy) > CLICK_THRESHOLD) {
         onMoveAnnotation(moved.id, moved.x + offset.dx, moved.y + offset.dy);
       } else if (moved.type === 'note') {
-        // A real click (not a drag) opens notes for editing; text & text-edit stay selected for Select controls (double-click to type).
         openEditor(moved);
       }
-      // Text-edit boxes stay selected on a single click so they can be moved
-      // or resized; double-clicking the box opens its inline editor.
       movingAnnotation.current = null;
       setMoveOffset(null);
       dragStart.current = null;
@@ -498,7 +476,6 @@ export default function PageCanvas({
         onAddAnnotation({ ...base, type: 'shape', kind: shapeKind, x: dragLine.x1, y: dragLine.y1, w: dragLine.x2 - dragLine.x1, h: dragLine.y2 - dragLine.y1, color, strokeWidth });
       }
     } else if (activeTool === 'image' && imageAsset && start) {
-      // Drag sets the width (height follows the image's aspect ratio); a plain click places it at a default size.
       const dragged = dragBox && dragBox.w > 0.02;
       const w = dragged ? dragBox!.w : 0.35;
       const h = imageHeightFor(w, imageAsset);
@@ -529,7 +506,6 @@ export default function PageCanvas({
       else if (textEditor.kind === 'note') onAddAnnotation({ id: newId(), pageId: page.id, type: 'note', x: textEditor.x, y: textEditor.y, text: value, color: '#f5c518' });
       else onAddAnnotation({ id: newId(), pageId: page.id, type: 'text', x: textEditor.x, y: textEditor.y, text: value, size: textSize, color, align: textAlign, ...(textBoxWidth !== null ? { w: textBoxWidth } : {}) });
     } else if (editingId) {
-      // Editing down to an empty string removes it rather than leaving a ghost.
       onDeleteAnnotation(editingId);
     }
     setTextEditor(null);
@@ -650,7 +626,6 @@ export default function PageCanvas({
         >
           <img src={pageImg.url} alt={tr("Page")} className="pointer-events-none block h-full w-full" draggable={false} />
 
-          {/* Vector overlay for shapes, drawings and underlines, in screen pixels. */}
           <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" viewBox={`0 0 ${pxW} ${pxH}`}>
             {annotations.map((a) => {
               const moving = liveOffset && a.id === selectedId;

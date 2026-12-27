@@ -32,19 +32,14 @@ export default function FileDropzone({ accept, multiple = false, label, hint, on
     [onFiles, multiple],
   );
 
-  // Offer the last result to *other* tools only: a tool's own output fed back
-  // into itself is never what the user wants (and during a page transition
-  // the outgoing tool's banner could catch the click meant for the next one).
   const showChainBanner = pending && pending.source !== pathname && isLikelyCompatible(pending.filename, accept);
 
-  // Arriving from a "Continue with" button: load the result straight away.
   const wantsResult = Boolean((location.state as { useResult?: boolean } | null)?.useResult);
   useEffect(() => {
     if (!wantsResult || !showChainBanner || autoUsed.current) return;
     autoUsed.current = true;
     navigate(pathname, { replace: true, state: null });
     void loadChainedFile();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [wantsResult, showChainBanner]);
 
   async function loadChainedFile() {
@@ -55,7 +50,6 @@ export default function FileDropzone({ accept, multiple = false, label, hint, on
       onFiles([file]);
       clearPending();
     } catch {
-      // If the blob URL is somehow gone, just fall through to a normal upload — no harm done.
     } finally {
       setLoadingPending(false);
     }

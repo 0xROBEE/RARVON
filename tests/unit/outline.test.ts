@@ -26,7 +26,6 @@ describe('tracing a mask into an outline', () => {
     }), 120, 120);
     expect(out.filter((o) => !o.hole)).toHaveLength(1);
     expect(out.filter((o) => o.hole)).toHaveLength(1);
-    // A circle is simplified to a manageable number of points.
     expect(out[0].points.length).toBeGreaterThan(8);
     expect(out[0].points.length).toBeLessThan(80);
   });

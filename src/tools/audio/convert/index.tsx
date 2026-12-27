@@ -20,7 +20,6 @@ const BITRATE = 160_000;
 export default function AudioConvertTool() {
   const [file, setFile] = useState<File | null>(null);
   const [info, setInfo] = useState<AudioInfo | null>(null);
-  /** Files the engine can't demux but the browser can decode: WAV output only. */
   const [fallback, setFallback] = useState<AudioBuffer | null>(null);
   const [targets, setTargets] = useState<Set<AudioTarget>>(new Set(['wav']));
   const [target, setTarget] = useState<AudioTarget>('wav');
@@ -95,7 +94,6 @@ export default function AudioConvertTool() {
   const targetInfo = AUDIO_TARGETS.find((t) => t.value === (fallback ? 'wav' : target));
   const sampleRate = info?.sampleRate ?? fallback?.sampleRate ?? 44_100;
   const channels = info?.channels ?? fallback?.numberOfChannels ?? 2;
-  // WAV is raw 16-bit samples; the others are encoded at a fixed bitrate.
   const estimate = targetInfo?.lossless ? duration * sampleRate * channels * 2 + 44 : (duration * BITRATE) / 8;
   const base = file ? file.name.replace(/\.[^.]+$/, '') : '';
   const pick = (t: AudioTarget) => { setTarget(t); setResult(null); };

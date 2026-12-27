@@ -6,8 +6,6 @@ import { NumberPill, RefreshIcon, ResultStage, SettingRow, StageButton, StageSet
 import { tr } from '../../../lib/i18n';
 
 function secureRandomInt(min: number, max: number): number {
-  // Inclusive of both min and max. Uses rejection sampling over a
-  // cryptographically secure source to avoid modulo bias.
   const range = max - min + 1;
   const bytesNeeded = Math.ceil(Math.log2(range) / 8) || 1;
   const maxValid = Math.floor(256 ** bytesNeeded / range) * range - 1;
@@ -74,10 +72,8 @@ export default function RandomNumberTool() {
     setRound((r) => r + 1);
   }, [min, max, count, mode, decimals, allowDuplicates]);
 
-  // A first roll when the tool opens.
   useEffect(() => {
     generate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const shown = sorted ? [...results].sort((a, b) => a - b) : results;

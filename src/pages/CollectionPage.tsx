@@ -8,7 +8,6 @@ import { getCategory } from '../lib/toolRegistry';
 import { tr } from '../lib/i18n';
 import { showsBrowserWarning } from '../engine/info';
 
-/** A dedicated page for one cross-category collection (Convert, Compress). */
 export default function CollectionPage({ collection }: { collection: Collection }) {
   const groups = resolveCollection(collection);
   return (

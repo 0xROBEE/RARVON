@@ -1,4 +1,3 @@
-/** The languages text recognition offers (kept apart from the heavy OCR engine). */
 export interface OcrLanguage {
   code: string;
   label: string;

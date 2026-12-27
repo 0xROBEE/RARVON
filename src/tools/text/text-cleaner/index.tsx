@@ -21,7 +21,6 @@ function clean(text: string, o: Options) {
   return result.trim();
 }
 
-/** What each rule would remove from the original text, for the highlight. */
 function findMarks(text: string, o: Options): Mark[] {
   const marks: Mark[] = [];
   const add = (re: RegExp, keep = 0) => {
@@ -31,7 +30,6 @@ function findMarks(text: string, o: Options): Mark[] {
   if (o.collapseSpaces) add(/[ \t]{2,}/g, 1);
   if (o.collapseBlankLines) add(/\n{3,}/g, 2);
   if (o.removeInvisible) add(/[​-‍﻿]/g);
-  // Merge overlaps so each character is marked once.
   marks.sort((a, b) => a.start - b.start);
   const merged: Mark[] = [];
   for (const m of marks) {

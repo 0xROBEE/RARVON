@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import type { ToolMeta } from '../lib/toolRegistry';
 import { tr } from '../lib/i18n';
 
-/** What changes in the app, for the kind of heavy tool this is. */
 function differences(tool: ToolMeta): [string, string][] {
   if (tool.category === 'video') {
     return [
@@ -26,10 +25,6 @@ function differences(tool: ToolMeta): [string, string][] {
   ];
 }
 
-/**
- * Shown on heavy tools (video and AI) while they run in the browser: the
- * honest warning, plus what the Rarvon app does differently and a way to get it.
- */
 export default function BrowserLimitsCard({ tool }: { tool: ToolMeta }) {
   const [open, setOpen] = useState(true);
   const rows = differences(tool);

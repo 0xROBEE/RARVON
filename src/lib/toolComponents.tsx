@@ -1,8 +1,5 @@
 import { lazy } from 'react';
 
-// Each entry is a lazy-loaded component so the homepage never pays for
-// every tool's JS. Add a new tool by dropping a folder in src/tools/<category>/<slug>/
-// with an index.tsx default export, then registering it here and in toolRegistry.ts.
 export const toolComponents: Record<string, ReturnType<typeof lazy>> = {
   'pdf/editor': lazy(() => import('../tools/pdf/editor')),
   'pdf/merge': lazy(() => import('../tools/pdf/merge')),

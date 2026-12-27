@@ -38,7 +38,6 @@ export default function ToolPage() {
     <ToolPageShell tool={tool}>
       {tool.status === 'coming-soon' && <div className="mb-4"><ComingSoonNotice reason={tool.comingSoonReason} /></div>}
       {tool.status === 'experimental' && showsBrowserWarning(tool.category, tool.slug) && (
-        // With the app available, heavy tools show what it does better; until then, the plain warning.
         appAvailable ? <BrowserLimitsCard tool={tool} /> : <ExperimentalNotice note={EXPERIMENTAL_NOTE} />
       )}
       <Suspense fallback={<div className="py-12 text-center text-sm text-ink-3">{tr("Loading tool…")}</div>}>

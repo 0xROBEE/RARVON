@@ -3,10 +3,8 @@ import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { test, expect, upload, download, openTool, imageSize } from './helpers';
 import type { UploadFile } from './helpers';
 
-/** ZIP Extractor, PNG compression and PDF to Text. */
 
-// "ملف" in Windows-1256, as old Windows ZIP tools store names.
-const CP1256_NAME = Buffer.from([0xe3, 0xe1, 0xdd, 0x2e, 0x74, 0x78, 0x74]); // ملف.txt
+const CP1256_NAME = Buffer.from([0xe3, 0xe1, 0xdd, 0x2e, 0x74, 0x78, 0x74]);
 
 async function makeZip(): Promise<UploadFile> {
   const zip = new JSZip();
@@ -21,7 +19,6 @@ async function makeZip(): Promise<UploadFile> {
   zip.file('LEGACY_NAME', 'windows name');
   const buffer = await zip.generateAsync({
     type: 'nodebuffer',
-    // Store one name in a legacy code page, without the UTF-8 flag.
     encodeFileName: (name: string) => (name === 'LEGACY_NAME' ? CP1256_NAME : Buffer.from(name, 'utf8')),
   } as unknown as JSZip.JSZipGeneratorOptions<'nodebuffer'>);
   return { name: 'bundle.zip', mimeType: 'application/zip', buffer };
@@ -32,10 +29,9 @@ test.describe('ZIP Extractor', () => {
     await openTool(page, '/tools/utilities/unzip');
     await upload(page, await makeZip());
     const list = page.getByRole('list', { name: 'Files in the archive' });
-    await expect(list.getByRole('listitem')).toHaveCount(5); // __MACOSX skipped
+    await expect(list.getByRole('listitem')).toHaveCount(5);
     await expect(list).toContainText('نص عربي.txt');
     await expect(list).toContainText('docs/deep/');
-    // Legacy-encoded name: pick Arabic and it reads correctly.
     await page.getByLabel('File name encoding').selectOption('windows-1256');
     await expect(list).toContainText('ملف.txt');
     const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download docs/نص عربي.txt' }).click()]);
@@ -45,7 +41,6 @@ test.describe('ZIP Extractor', () => {
   });
 
   test('extract all into a folder keeps the structure', async ({ page }) => {
-    // Stand in for the folder picker with the origin-private file system.
     await page.addInitScript(() => {
       (window as unknown as { showDirectoryPicker: () => Promise<FileSystemDirectoryHandle> }).showDirectoryPicker = () => navigator.storage.getDirectory();
     });
@@ -86,7 +81,6 @@ test.describe('PNG compression', () => {
       c.width = 1200;
       c.height = 800;
       const x = c.getContext('2d')!;
-      // Screenshot-like content with a gradient, plus a transparent corner.
       const g = x.createLinearGradient(0, 0, 1200, 0);
       g.addColorStop(0, '#e8f0ff');
       g.addColorStop(1, '#5b56e8');
@@ -130,7 +124,6 @@ test.describe('PNG compression', () => {
       c.width = 800;
       c.height = 600;
       const x = c.getContext('2d')!;
-      // Photo-like: smooth gradient plus fine noise (flat shapes would be stored losslessly and tiny).
       const img = x.createImageData(800, 600);
       for (let i = 0; i < img.data.length; i += 4) {
         const p = i / 4;
@@ -182,7 +175,6 @@ test.describe('PDF to Text', () => {
 
   test('scanned pages are read with OCR', async ({ page }) => {
     await page.goto('/tools/pdf/to-text');
-    // Render an English text image in the browser, then wrap it in a PDF with no text layer.
     const png = await page.evaluate(async () => {
       const c = document.createElement('canvas');
       c.width = 1240;

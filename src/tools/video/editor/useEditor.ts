@@ -13,7 +13,6 @@ export type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
 const HISTORY_LIMIT = 100;
 
-/** Editor state for one project: loading, undo/redo, auto-save and folder sync. */
 export function useEditor(projectId: string) {
   const [project, setProject] = useState<Project | null>(null);
   const [files, setFiles] = useState<Map<string, File>>(new Map());
@@ -21,7 +20,7 @@ export function useEditor(projectId: string) {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle');
   const [folderStatus, setFolderStatus] = useState<FolderStatus>('off');
-  const [dirty, setDirty] = useState(false); // edited during this visit
+  const [dirty, setDirty] = useState(false);
   const [importing, setImporting] = useState<string[]>([]);
   const [importErrors, setImportErrors] = useState<string[]>([]);
   const past = useRef<Timeline[]>([]);
@@ -33,7 +32,6 @@ export function useEditor(projectId: string) {
   const filesRef = useRef(files);
   filesRef.current = files;
 
-  // ---- Load
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -67,12 +65,10 @@ export function useEditor(projectId: string) {
     };
   }, [projectId]);
 
-  // Object URLs live as long as the editor is open (clips keep using them); release them on leave.
   const urlsRef = useRef(urls);
   urlsRef.current = urls;
   useEffect(() => () => urlsRef.current.forEach((u) => URL.revokeObjectURL(u)), []);
 
-  // Tell other tabs this project is open, so they don't offer to "recover" it.
   useEffect(() => {
     markOpen(projectId);
     const t = window.setInterval(() => markOpen(projectId), 4000);
@@ -82,7 +78,6 @@ export function useEditor(projectId: string) {
     };
   }, [projectId]);
 
-  // ---- Persist (debounced) to the browser copy and the folder.
   const saveTimer = useRef<number | undefined>(undefined);
   const persist = useCallback((p: Project) => {
     window.clearTimeout(saveTimer.current);
@@ -102,7 +97,6 @@ export function useEditor(projectId: string) {
   const folderStatusRef = useRef(folderStatus);
   folderStatusRef.current = folderStatus;
 
-  /** Writes the project now (used before leaving). */
   const flush = useCallback(async (p: Project) => {
     window.clearTimeout(saveTimer.current);
     await saveProjectJson(p);
@@ -123,7 +117,6 @@ export function useEditor(projectId: string) {
     persist(next);
   }, [persist]);
 
-  // ---- Timeline edits with undo/redo. `commit: false` is for live drags (one history step on release).
   const dragBase = useRef<Timeline | null>(null);
   const setTimeline = useCallback((tl: Timeline, commit = true) => {
     const cur = projectRef.current;
@@ -160,7 +153,6 @@ export function useEditor(projectId: string) {
     setHist({ undo: past.current.length, redo: future.current.length });
   }, [update]);
 
-  // ---- Media import
   const importFiles = useCallback(async (list: File[]): Promise<MediaItem[]> => {
     const added: MediaItem[] = [];
     setImportErrors([]);
@@ -199,7 +191,6 @@ export function useEditor(projectId: string) {
     update((p) => ({ ...p, media: p.media.filter((m) => m.id !== mediaId) }));
   }, [setTimeline, update]);
 
-  // ---- Folder
   const connectFolder = useCallback(async (pickNew: boolean) => {
     const cur = projectRef.current;
     if (!cur) return false;
@@ -233,7 +224,6 @@ export function useEditor(projectId: string) {
     canUndo: hist.undo > 0, canRedo: hist.redo > 0,
     update, setTimeline, undo, redo, importFiles, removeMedia, connectFolder, flush,
     setImportErrors,
-    /** The latest project, including edits made earlier in the same event. */
     current: () => projectRef.current,
     edited: project ? dirty && hasEdits(project.timeline) : false,
   };

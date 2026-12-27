@@ -23,11 +23,6 @@ export { ExportCancelled };
 
 const SAMPLE_RATE = 48000;
 
-/**
- * Renders the project with the Export tab's settings: MP4 (H.264 + AAC) or
- * WebM (VP9 + Opus) at any size and frame rate, or only the sound as MP3,
- * M4A or WAV. A range exports a cropped copy of the timeline.
- */
 export async function exportProject(source: Project, files: Map<string, File>, opts: ExportOptions): Promise<Blob> {
   const s = opts.settings;
   const project = s.range ? { ...source, timeline: cropTimeline(source.timeline, s.range.from, s.range.to) } : source;
@@ -46,7 +41,6 @@ export async function exportProject(source: Project, files: Map<string, File>, o
   const videoCodec = webm ? ((await can('vp9')) ? 'vp9' : (await can('vp8')) ? 'vp8' : null) : (await can('avc')) ? 'avc' : null;
   if (!videoCodec) throw new Error(tr("This device can't encode video at this size. Choose a lower resolution or another format."));
 
-  // ---- Audio: mix every audible clip with the Web Audio API, offline (faster than real time).
   opts.onProgress(0, 'Mixing audio');
   const mixed = await mixAudio(project, files, duration, opts.signal);
   check();
@@ -55,7 +49,6 @@ export async function exportProject(source: Project, files: Map<string, File>, o
     ? webm ? ((await canAudio('opus')) ? 'opus' : null) : (await canAudio('aac')) ? 'aac' : (await canAudio('opus')) ? 'opus' : null
     : null;
 
-  // ---- Output
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -82,7 +75,6 @@ export async function exportProject(source: Project, files: Map<string, File>, o
       audioDoneUntil = end;
     };
 
-    // Frames are produced clip by clip so each source file is decoded in one sequential pass.
     const inputs = new Map<string, { input: Input; track: InputVideoTrack | null; first: number }>();
     const bitmaps = new Map<string, ImageBitmap>();
     const media = new Map(project.media.map((m) => [m.id, m]));
@@ -104,10 +96,8 @@ export async function exportProject(source: Project, files: Map<string, File>, o
       const d = visualDuration(clip);
       const m = media.get(clip.mediaId);
       const file = files.get(clip.mediaId);
-      // Frames whose time falls inside this clip.
       const frames: number[] = [];
       for (let k = f; k < frameCount && k / fps < start + d - 1e-6; k++) if (k / fps >= start - 1e-6) frames.push(k);
-      // Gap frames before it (shouldn't happen on the magnetic track, but stay safe).
       while (f < (frames[0] ?? f)) await emit(() => drawFrame(ctx, W, H, null, textsAt(tl, f / fps)));
       if (!frames.length) continue;
       const alphaAt = (t: number) => fadeAlpha(t - start, d, clip.fadeIn, clip.fadeOut);
@@ -145,7 +135,6 @@ export async function exportProject(source: Project, files: Map<string, File>, o
         await emit(() => drawFrame(ctx, W, H, frame ? { source: frame, width: frame.width, height: frame.height, fit: clip.fit, alpha: alphaAt(t) } : null, textsAt(tl, t)));
       });
     }
-    // Anything after the video track ends (music or text running longer).
     while (f < frameCount) await emit(() => drawFrame(ctx, W, H, null, textsAt(tl, f / fps)));
     await feedAudio(duration);
     bitmaps.forEach((b) => b.close());
@@ -166,7 +155,6 @@ export async function exportProject(source: Project, files: Map<string, File>, o
   return new Blob([target.buffer], { type: webm ? 'video/webm' : 'video/mp4' });
 }
 
-/** Only the mixed sound, as MP3, M4A (AAC) or WAV. */
 async function exportAudioOnly(project: Project, files: Map<string, File>, duration: number, opts: ExportOptions): Promise<Blob> {
   const s = opts.settings;
   opts.onProgress(0, 'Mixing audio');
@@ -209,7 +197,6 @@ async function renderVideoClip(
   track: InputVideoTrack, first: number, clip: VisualClip, start: number, frames: number[], fps: number,
   W: number, H: number, onFrame: (k: number, frame: HTMLCanvasElement | OffscreenCanvas | null) => Promise<void>,
 ) {
-  // Decode at about the output size, which is much faster than full 4K frames.
   const tw = await track.getDisplayWidth();
   const th = await track.getDisplayHeight();
   const scale = Math.min(1, Math.max(W / tw, H / th));
@@ -222,11 +209,9 @@ async function renderVideoClip(
     await onFrame(frames[idx], last);
     idx++;
   }
-  // If the decoder yields fewer frames than asked, hold the last one.
   for (; idx < frames.length; idx++) await onFrame(frames[idx], last);
 }
 
-/** Mixes all audible clips into one stereo AudioBuffer of the project's length, or null when nothing is audible. */
 async function mixAudio(project: Project, files: Map<string, File>, duration: number, signal: AbortSignal): Promise<AudioBuffer | null> {
   const tl = project.timeline;
   const media = new Map(project.media.map((m) => [m.id, m]));

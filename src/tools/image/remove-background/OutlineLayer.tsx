@@ -6,7 +6,6 @@ interface Props {
   outlines: Outline[];
   w: number;
   h: number;
-  /** Work pixels per screen pixel, so points stay the same size at any zoom. */
   scale: number;
   smooth: number;
   selected: { id: string; i: number } | null;
@@ -15,7 +14,6 @@ interface Props {
   onHandleDown: (e: ReactPointerEvent, id: string, i: number, which: 'hin' | 'hout') => void;
 }
 
-/** The editable outline drawn over the picture: lines, points and curve handles. */
 export default function OutlineLayer({ outlines, w, h, scale, smooth, selected, cursor, onPointDown, onHandleDown }: Props) {
   const r = 5 * scale;
   const line = 1.6 * scale;
@@ -32,7 +30,6 @@ export default function OutlineLayer({ outlines, w, h, scale, smooth, selected, 
         const last = o.points[o.points.length - 1];
         return (
           <g key={o.id}>
-            {/* White halo under the line so it shows on dark and light pictures. */}
             <path d={d} fill="none" stroke="white" strokeWidth={line * 2.6} strokeLinejoin="round" opacity={0.85} />
             <path d={d} fill="none" stroke="var(--color-workshop)" strokeWidth={line} strokeLinejoin="round" strokeDasharray={o.hole ? `${6 * scale} ${4 * scale}` : undefined} className="outline-draw" />
             {!o.closed && cursor && last && (

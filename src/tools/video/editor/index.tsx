@@ -26,7 +26,6 @@ function download(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
 }
 
-/** The Video Editor's start page: new project, open a project file, and the projects saved in this browser. */
 export default function VideoEditorProjects() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -49,7 +48,6 @@ export default function VideoEditorProjects() {
     void refresh();
   }, [refresh]);
 
-  // Arrived with a video from another tool or the home page drop zone.
   useEffect(() => {
     const state = location.state as { useResult?: boolean; startWithHandoff?: boolean } | null;
     if (state?.startWithHandoff && handoff.files.length) {
@@ -69,11 +67,9 @@ export default function VideoEditorProjects() {
   }, [location, pending, navigate]);
 
   const saved = (projects ?? []).filter((p) => p.browserSave);
-  // Projects whose browser copy is only a recovery copy and that aren't open in another tab.
   const abandoned = (projects ?? []).filter((p) => !p.browserSave && !isOpenElsewhere(p.id) && hasEdits(p.timeline));
   const recovery = abandoned[0] ?? null;
 
-  // Leftover empty recovery copies are removed quietly.
   useEffect(() => {
     for (const p of projects ?? []) {
       if (!p.browserSave && !hasEdits(p.timeline) && !isOpenElsewhere(p.id)) void deleteProject(p.id);

@@ -3,7 +3,6 @@ import JSZip from 'jszip';
 import { createHash } from 'node:crypto';
 import { test, expect, upload, download, openTool, makePdf, imageSize, pdfText } from './helpers';
 
-/** Developer, text and utility tools, plus remaining format/interaction gaps. */
 
 const main = (page: Page) => page.locator('main');
 const result = (page: Page) => page.locator('main pre').first();
@@ -39,10 +38,8 @@ test.describe('developer tools', () => {
     await page.getByRole('tab', { name: 'Decode' }).click();
     await input.fill(encoded);
     await expect(result(page)).toHaveText('مرحبا Rarvon ✓');
-    // URL-safe alphabet, no padding
     await input.fill(Buffer.from('subjects?_d=1&x=~').toString('base64url'));
     await expect(result(page)).toHaveText('subjects?_d=1&x=~');
-    // Binary data (PNG header) is offered as a file instead of an error
     const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0xff, 0x00]);
     await input.fill(png.toString('base64'));
     const out = await download(page, 'Download decoded file');
@@ -84,7 +81,6 @@ test.describe('developer tools', () => {
     await expect(result(page)).toContainText(/-7[0-9a-f]{3}-/);
     const v7 = (await result(page).innerText()).split('\n');
     for (const id of v7) expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
-    // The first 12 hex digits are the time, so v7 IDs start with the current millisecond time.
     expect(Math.abs(parseInt(v7[0].replace(/-/g, '').slice(0, 12), 16) - Date.now())).toBeLessThan(60_000);
   });
 
@@ -202,7 +198,6 @@ test.describe('utilities', () => {
     expect(out.buffer.subarray(1, 4).toString()).toBe('PNG');
     const size = await imageSize(page, out.buffer, 'image/png');
     expect(size.width).toBe(320);
-    // Decode with the browser's BarcodeDetector where available (Chromium on some platforms).
     const decoded = await page.evaluate(async (b64) => {
       const Detector = (globalThis as unknown as { BarcodeDetector?: new (o: object) => { detect(i: ImageBitmapSource): Promise<{ rawValue: string }[]> } }).BarcodeDetector;
       if (!Detector) return null;
@@ -281,9 +276,8 @@ test.describe('remaining format and interaction gaps', () => {
     let out = await download(page);
     expect(await imageSize(page, out.buffer, 'image/png')).toEqual({ width: 400, height: 200 });
 
-    // GIF and BMP made by the browser… GIF isn't encodable by canvas, so use tiny handmade files.
-    const gif = Buffer.from('R0lGODlhAgACAIAAAP8AAP///ywAAAAAAgACAAACAoRRADs=', 'base64'); // 2×2 red GIF
-    const bmp = Buffer.from('Qk1GAAAAAAAAADYAAAAoAAAAAgAAAAIAAAABABgAAAAAABAAAAATCwAAEwsAAAAAAAAAAAAAAAD/AAD/AAAAAP8AAP8AAA==', 'base64'); // 2×2 BMP
+    const gif = Buffer.from('R0lGODlhAgACAIAAAP8AAP///ywAAAAAAgACAAACAoRRADs=', 'base64');
+    const bmp = Buffer.from('Qk1GAAAAAAAAADYAAAAoAAAAAgAAAAIAAAABABgAAAAAABAAAAATCwAAEwsAAAAAAAAAAAAAAAD/AAD/AAAAAP8AAP8AAA==', 'base64');
     for (const [name, mimeType, buffer] of [['a.gif', 'image/gif', gif], ['b.bmp', 'image/bmp', bmp]] as const) {
       await page.getByRole('button', { name: 'Remove' }).click();
       await upload(page, { name, mimeType, buffer });
@@ -315,7 +309,6 @@ test.describe('remaining format and interaction gaps', () => {
 
   test('image resize: social preset crops to fill instead of stretching', async ({ page }) => {
     await openTool(page, '/tools/image/resize');
-    // Left half red, right half blue, 1600×1200 (4:3).
     const b64 = await page.evaluate(async () => {
       const c = document.createElement('canvas');
       c.width = 1600;
@@ -326,7 +319,7 @@ test.describe('remaining format and interaction gaps', () => {
       x.fillStyle = '#0000ff';
       x.fillRect(800, 0, 800, 1200);
       x.fillStyle = '#00ff00';
-      x.fillRect(0, 0, 150, 1200); // green strip that a center crop must remove
+      x.fillRect(0, 0, 150, 1200);
       const blob: Blob = await new Promise((r) => c.toBlob((b) => r(b!), 'image/png'));
       const bytes = new Uint8Array(await blob.arrayBuffer());
       let s = '';
@@ -350,7 +343,6 @@ test.describe('remaining format and interaction gaps', () => {
       x.drawImage(bmp, 0, 0);
       return Array.from(x.getImageData(5, 540, 1, 1).data.slice(0, 3));
     }, { b64: out.buffer.toString('base64'), mime });
-    // Cropped 4:3 → 1:1 keeps the center: the green strip at the far left is gone, red remains.
     expect(leftPixel[0]).toBeGreaterThan(200);
     expect(leftPixel[1]).toBeLessThan(60);
   });

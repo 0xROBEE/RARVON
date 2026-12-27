@@ -1,4 +1,3 @@
-// Renders the SVG app icons to the PNG sizes in public/icons (run: node scripts/render-icons.mjs).
 import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';

@@ -1,5 +1,3 @@
-// Windows resources for Rarvon.exe: the icon Explorer and the taskbar show,
-// and the details in the file's Properties. build.rs fills in the RARVON_ names.
 1 ICON "RARVON_ICON"
 
 1 VERSIONINFO

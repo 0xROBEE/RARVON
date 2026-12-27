@@ -1,6 +1,3 @@
-// Renders the Rarvon logo SVGs to PNG at every size apps and browsers use,
-// and packs a Windows .ico. Run from the project root:
-//   node design/brand/export-png.cjs
 const { chromium } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -30,7 +27,6 @@ const JOBS = [
   }
   await browser.close();
 
-  // Windows .ico: PNG images inside (supported since Vista), 16–256 px.
   const sizes = [16, 24, 32, 48, 64, 128, 256];
   const images = sizes.map((s) => fs.readFileSync(path.join(PNG, `rarvon-app-icon-${s}.png`)));
   const header = Buffer.alloc(6 + 16 * sizes.length);

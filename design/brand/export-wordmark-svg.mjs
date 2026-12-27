@@ -1,7 +1,3 @@
-// Builds the full Rarvon logo as SVG with the RARVON letters turned into
-// shapes (Syne ExtraBold), so the files look right in any program, with no
-// font installed. Run from the project root:
-//   node design/brand/export-wordmark-svg.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import opentype from 'opentype.js';
@@ -12,11 +8,11 @@ const fontFile = join(ROOT, 'node_modules', '@fontsource', 'syne', 'files', 'syn
 const buf = readFileSync(fontFile);
 const font = opentype.parse(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
 
-const SIZE = 58; // letter size, same as the PNG logos
-const MARK = 112; // raven size
+const SIZE = 58;
+const MARK = 112;
 const GAP = 18;
 const PAD = 8;
-const SPACING = 0.08; // letter spacing, in em
+const SPACING = 0.08;
 
 const path = font.getPath('RARVON', 0, 0, SIZE, { letterSpacing: SPACING });
 const box = path.getBoundingBox();
@@ -24,7 +20,6 @@ const textW = box.x2 - box.x1;
 const textH = box.y2 - box.y1;
 const W = Math.ceil(PAD + MARK + GAP + textW + PAD);
 const H = MARK + PAD * 2;
-// Centre the capitals on the raven, like the PNG logos.
 const dx = PAD + MARK + GAP - box.x1;
 const dy = PAD + MARK / 2 - (box.y1 + textH / 2);
 const letters = font.getPath('RARVON', dx, dy, SIZE, { letterSpacing: SPACING }).toPathData(2);

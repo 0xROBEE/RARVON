@@ -1,11 +1,6 @@
 import type { Page } from '@playwright/test';
 import { test, expect } from '../../e2e/helpers';
 
-/**
- * Rarvon for desktop: favourite tools and the update notice, with the real
- * Rarvon Engine saving them in its data folder (a temporary one for tests,
- * see playwright.desktop.config.ts). GitHub is replaced by a fake answer.
- */
 
 const appKey = (page: Page) => page.evaluate(() => window.__BENCH_APP__!.key);
 
@@ -15,10 +10,8 @@ async function setPrefs(page: Page, prefs: object) {
   expect(res).toBe(200);
 }
 
-/** GitHub answers that a much newer Rarvon exists. */
 async function fakeNewRelease(page: Page) {
   await page.route('https://api.github.com/**', (route) =>
-    // Like the real GitHub API, it allows any website to read the answer.
     route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*' }, json: [{ tag_name: 'v9.9.9', html_url: 'https://github.com/0xROBEE/RARVON/releases/tag/v9.9.9', draft: false, body: '## What’s new\n\n- **Faster PDF tools.** They open in half the time.\n- A new `Split` button.\n\n## Fixed\n\n- Something else.' }] }),
   );
 }
@@ -31,7 +24,6 @@ test.describe('Rarvon for desktop: favourites and updates', () => {
     const key = await appKey(page);
     const saved = await (await page.request.get('/__bench/prefs', { headers: { 'X-Rarvon-Key': key } })).json();
     expect(saved).toEqual({ favorites: ['pdf/merge'], updateCheck: false });
-    // Not a JSON object: refused, and the saved file is untouched.
     const bad = await page.request.put('/__bench/prefs', { headers: { 'X-Rarvon-Key': key, 'Content-Type': 'application/json' }, data: '[1,2]' });
     expect(bad.status()).toBe(400);
   });
@@ -44,18 +36,16 @@ test.describe('Rarvon for desktop: favourites and updates', () => {
     await expect(star).toHaveAttribute('aria-pressed', 'false');
     await star.click();
     await expect(star).toHaveAttribute('aria-pressed', 'true');
-    await page.waitForTimeout(600); // saved shortly after the click
+    await page.waitForTimeout(600);
     await page.goto('/');
     const favs = page.getByTestId('favorite-tools');
     await expect(favs.getByRole('link', { name: 'Compress PDF' })).toBeVisible();
-    // Favourites come above "Recently used".
     const order = await page.evaluate(() => {
       const f = document.getElementById('favorites-heading')!.getBoundingClientRect().top;
       const r = document.getElementById('recent-heading')?.getBoundingClientRect().top ?? Infinity;
       return f < r;
     });
     expect(order).toBe(true);
-    // A fresh page (like reopening the app) reads them back from the engine's file.
     const fresh = await page.context().newPage();
     await fresh.goto('/');
     await expect(fresh.getByTestId('favorite-tools').getByRole('link', { name: 'Compress PDF' })).toBeVisible();
@@ -73,7 +63,6 @@ test.describe('Rarvon for desktop: favourites and updates', () => {
     await expect(bar.getByRole('link', { name: 'Update now' })).toHaveAttribute('href', 'https://github.com/0xROBEE/RARVON/releases/tag/v9.9.9');
     await expect(page.getByTestId('update-card')).toHaveCount(0);
 
-    // Other pages show the card, with the release's first points as "what's new".
     await page.goto('/privacy#updates');
     const card = page.getByTestId('update-card');
     await expect(card).toContainText('Rarvon 9.9.9 is here');
@@ -81,7 +70,6 @@ test.describe('Rarvon for desktop: favourites and updates', () => {
     await expect(card).toContainText('A new Split button');
     await expect(card).not.toContainText('Something else');
 
-    // Later hides it for an hour, even after reopening.
     await card.getByRole('button', { name: 'Later' }).click();
     await expect(card).toHaveCount(0);
     await page.waitForTimeout(500);
@@ -89,7 +77,6 @@ test.describe('Rarvon for desktop: favourites and updates', () => {
     await expect(page.getByTestId('update-card')).toHaveCount(0);
     expect((await (await page.request.get('/__bench/prefs', { headers: { 'X-Rarvon-Key': await appKey(page) } })).json()).snoozeUntil).toBeGreaterThan(Date.now() + 50 * 60 * 1000);
 
-    // The ⋯ menu silences it for a week.
     await setPrefs(page, { favorites: [], updateCheck: true });
     await page.goto('/');
     await page.getByTestId('update-notice').getByTestId('update-more').click();
@@ -99,7 +86,6 @@ test.describe('Rarvon for desktop: favourites and updates', () => {
     const saved = await (await page.request.get('/__bench/prefs', { headers: { 'X-Rarvon-Key': await appKey(page) } })).json();
     expect(saved.snoozeUntil).toBeGreaterThan(Date.now() + 6 * 24 * 60 * 60 * 1000);
 
-    // Turned off on the Privacy page: no notice, and no more requests to GitHub.
     await setPrefs(page, { favorites: [], updateCheck: true });
     await page.goto('/privacy#updates');
     await expect(page.getByTestId('update-card')).toBeVisible();
@@ -115,7 +101,6 @@ test.describe('Rarvon for desktop: favourites and updates', () => {
   });
 
   test('an old answer is checked again after a few hours, and the highest version wins', async ({ page }) => {
-    // GitHub lists releases in any order; a pre-release never counts.
     await page.route('https://api.github.com/**', (route) =>
       route.fulfill({
         headers: { 'Access-Control-Allow-Origin': '*' },
@@ -128,7 +113,6 @@ test.describe('Rarvon for desktop: favourites and updates', () => {
       }),
     );
     await page.goto('/');
-    // Like on the owner's computer: four hours ago GitHub briefly said the newest was 0.3.0.
     await setPrefs(page, { favorites: [], updateCheck: true, lastUpdateCheck: Date.now() - 4 * 60 * 60 * 1000, latestVersion: '0.3.0' });
     await page.reload();
     const notice = page.getByTestId('update-notice');
@@ -145,7 +129,6 @@ test.describe('Rarvon for desktop: favourites and updates', () => {
     await expect(card).toContainText('This is a test notice');
     await card.getByRole('button', { name: 'Later' }).click();
     await expect(card).toHaveCount(0);
-    // A test never snoozes real notices.
     await page.waitForTimeout(400);
     const saved = await (await page.request.get('/__bench/prefs', { headers: { 'X-Rarvon-Key': await appKey(page) } })).json();
     expect(saved.snoozeUntil).toBeUndefined();

@@ -7,11 +7,6 @@ import { tr } from '../lib/i18n';
 import { appAvailable } from '../lib/appRelease';
 import ThemeToggle from './ThemeToggle';
 
-/**
- * The header's single navigation entry: every category with its tools, the
- * action shortcuts (/compress, /convert…) and a link to the full list. A
- * dropdown on wide screens, a full-width sheet on phones.
- */
 export default function AllToolsMenu() {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -105,7 +100,6 @@ export default function AllToolsMenu() {
             {appAvailable && (
               <Link role="menuitem" to="/app" className="text-sm font-medium text-ink-2 hover:text-ink">{tr('Rarvon for desktop')} <span className="rounded-full bg-warn-dim px-1.5 py-0.5 text-[10px] font-semibold text-warn">{tr('Beta')}</span></Link>
             )}
-            {/* On the smallest phones the theme button lives here instead of the top bar. */}
             <div className="flex items-center gap-2 text-sm text-ink-2 min-[400px]:hidden">
               {tr('Theme')}
               <ThemeToggle />

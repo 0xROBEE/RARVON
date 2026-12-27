@@ -1,11 +1,6 @@
 import { test, expect } from './helpers';
 import { tools, categories, actionMeta } from '../src/lib/toolRegistry';
 
-/**
- * A pass over every page of the site, checking things a visitor would notice
- * (or a screen reader would trip on). Console errors and uncaught exceptions
- * already fail any test through `helpers`.
- */
 const pages = [
   '/', '/tools', '/about', '/privacy', '/support', '/credits',
   ...categories.map((c) => `/tools/${c.slug}`),
@@ -26,7 +21,6 @@ test('every page: real links, named buttons, described images, no failed request
   for (const path of pages) {
     await page.goto(path);
     await expect(page.locator('h1').first(), path).toBeVisible();
-    // Give lazy parts (tool pages load their own code) a moment to settle.
     await page.waitForLoadState('networkidle');
 
     const found = await page.evaluate(() => {
@@ -81,9 +75,6 @@ test('every page fits a phone screen without sideways scrolling', async ({ page 
 });
 
 test('the first download stays small (home page budget)', async () => {
-  // Everything the browser must fetch before showing any page: the entry
-  // script, its preloads and the stylesheet, measured compressed. Tool code,
-  // PDF/OCR/AI/video libraries must load later, only when a tool needs them.
   const { readFileSync } = await import('node:fs');
   const { gzipSync } = await import('node:zlib');
   const html = readFileSync('dist/index.html', 'utf8');
@@ -96,13 +87,11 @@ test('the first download stays small (home page budget)', async () => {
 test('offline mode stays a light download, and no file is too big to host', async () => {
   const { readFileSync, readdirSync, statSync } = await import('node:fs');
   const { join } = await import('node:path');
-  // What the offline worker fetches in the background on a first visit.
   const sw = readFileSync('dist/sw.js', 'utf8');
   const list: string[] = JSON.parse(sw.match(/\["\/[^\]]+\]/)![0]);
   const mb = list.reduce((n, p) => n + statSync(`dist${p}`).size, 0) / 1048576;
   console.log(`Offline download: ${list.length} files, ${mb.toFixed(1)} MB`);
   expect(mb, 'MB the offline worker downloads on a first visit').toBeLessThan(12);
-  // Hosts limit single files (Cloudflare Pages: 25 MiB); big AI files are split into parts.
   const tooBig: string[] = [];
   const walk = (dir: string) => {
     for (const name of readdirSync(dir)) {

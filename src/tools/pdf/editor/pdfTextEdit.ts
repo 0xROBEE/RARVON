@@ -6,14 +6,11 @@ import type { TextEditAnnotation } from './types';
 export interface EditablePdfLine {
   id: string;
   text: string;
-  /** Displayed bounding box in page fractions (0..1). */
   x: number;
   y: number;
   w: number;
   h: number;
-  /** Font size as a fraction of displayed page height. */
   size: number;
-  /** Baseline start & bounding box in PDF user space (for stream matching). */
   pdfX: number;
   pdfY: number;
   pdfMinX: number;
@@ -23,7 +20,6 @@ export interface EditablePdfLine {
   rotated: boolean;
 }
 
-/** Groups individual pdf.js spans into clickable lines of text. */
 export function groupSpansIntoLines(spans: PdfTextSpan[], pageHeightPt: number): EditablePdfLine[] {
   const sorted = [...spans]
     .filter((s) => s.str.trim().length > 0)
@@ -93,9 +89,6 @@ export function groupSpansIntoLines(spans: PdfTextSpan[], pageHeightPt: number):
   return lines;
 }
 
-// ---------------------------------------------------------------------------
-// Low-level PDF content stream text-operator removal
-// ---------------------------------------------------------------------------
 
 type Matrix = [number, number, number, number, number, number];
 const ID: Matrix = [1, 0, 0, 1, 0, 0];
@@ -130,7 +123,6 @@ function isSpace(ch: number) {
   return ch === 0x20 || ch === 0x09 || ch === 0x0a || ch === 0x0d || ch === 0x0c || ch === 0x00;
 }
 
-/** Tokenizes a decoded PDF content stream while keeping exact byte offsets. */
 function tokenizeStream(src: string): Token[] {
   const tokens: Token[] = [];
   let i = 0;
@@ -146,7 +138,6 @@ function tokenizeStream(src: string): Token[] {
       while (i < n && src.charCodeAt(i) !== 0x0a && src.charCodeAt(i) !== 0x0d) i++;
       continue;
     }
-    // Literal string (...)
     if (ch === 0x28) {
       const start = i++;
       let depth = 1;
@@ -162,7 +153,6 @@ function tokenizeStream(src: string): Token[] {
       tokens.push({ kind: 'str', start, end: i, raw: src.slice(start, i) });
       continue;
     }
-    // Hex string <...> or dict <<...>>
     if (ch === 0x3c) {
       const start = i;
       if (i + 1 < n && src.charCodeAt(i + 1) === 0x3c) {
@@ -181,7 +171,6 @@ function tokenizeStream(src: string): Token[] {
       i += 2;
       continue;
     }
-    // Array [...]
     if (ch === 0x5b) {
       const start = i++;
       let depth = 1;
@@ -207,14 +196,12 @@ function tokenizeStream(src: string): Token[] {
       tokens.push({ kind: 'array', start, end: i, raw: src.slice(start, i) });
       continue;
     }
-    // Name /Foo
     if (ch === 0x2f) {
       const start = i++;
       while (i < n && !isSpace(src.charCodeAt(i)) && !isDelim(src.charCodeAt(i))) i++;
       tokens.push({ kind: 'other', start, end: i, raw: src.slice(start, i) });
       continue;
     }
-    // Regular token (number or operator)
     const start = i;
     while (i < n && !isSpace(src.charCodeAt(i)) && !isDelim(src.charCodeAt(i))) i++;
     if (i === start) {
@@ -257,13 +244,6 @@ function matchesTarget(tx: number, ty: number, edit: TextEditAnnotation): boolea
   );
 }
 
-/**
- * Removes text-showing operators (`Tj`, `TJ`, `'`, `"`) in the page's content
- * streams whose tracked PDF user-space position falls inside any `edits` box.
- * Returns the IDs of edits whose operators were actually removed from the stream,
- * and those that were not found (e.g. inside Form XObjects) so the caller can
- * fall back safely.
- */
 export function removeTextFromPageStream(
   doc: PDFDocument,
   page: PDFPage,

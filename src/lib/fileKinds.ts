@@ -1,7 +1,6 @@
 import { getTool } from './toolRegistry';
 import type { ToolMeta } from './toolRegistry';
 
-/** Broad kinds of files Rarvon routes between tools. */
 export type FileKind = 'pdf' | 'image' | 'video' | 'audio' | 'zip' | 'text' | 'other';
 
 const EXT: Record<string, FileKind> = {
@@ -26,11 +25,6 @@ export function kindOfFile(name: string, mime = ''): FileKind {
   return 'other';
 }
 
-/**
- * Tools that take a file of each kind, most useful first. This drives the
- * home page's "drop a file" suggestions and the "Continue with" buttons under
- * a result. Every key must exist in the registry (checked by a unit test).
- */
 export const TOOLS_FOR_KIND: Record<FileKind, string[]> = {
   pdf: [
     'pdf/compress', 'pdf/editor', 'pdf/to-text', 'pdf/merge', 'pdf/split', 'pdf/sign', 'pdf/to-images',
@@ -48,7 +42,6 @@ export const TOOLS_FOR_KIND: Record<FileKind, string[]> = {
   other: ['utilities/archive', 'developer/hash', 'developer/base64'],
 };
 
-/** Available tools for a kind, in suggestion order, optionally excluding one tool. */
 export function toolsForKind(kind: FileKind, exclude?: string): ToolMeta[] {
   return TOOLS_FOR_KIND[kind]
     .filter((key) => key !== exclude)

@@ -1,27 +1,16 @@
-/**
- * Editable outlines for the Background Remover's manual mode (Pen / Lasso).
- *
- * An outline is a list of points with optional Bézier handles. It can be
- * traced from a mask (the AI's selection), drawn by hand, reshaped, turned
- * into a smooth curve, and finally filled into a mask at any resolution.
- * Coordinates are in "work" pixels (the picture scaled to the AI's size).
- */
 
 export interface Vec {
   x: number;
   y: number;
 }
 export interface OPoint extends Vec {
-  /** Handle towards the previous point (absolute position). */
   hin?: Vec;
-  /** Handle towards the next point (absolute position). */
   hout?: Vec;
 }
 export interface Outline {
   id: string;
   points: OPoint[];
   closed: boolean;
-  /** A hole cuts out of the outlines around it (e.g. the gap between an arm and the body). */
   hole: boolean;
 }
 
@@ -29,14 +18,8 @@ export function newId() {
   return Math.random().toString(36).slice(2, 10);
 }
 
-// ---------- Tracing a mask ----------
 
-/**
- * Turns a mask (0–255 per pixel) into outlines: one per object (anything at
- * least 5% the size of the largest), plus holes inside them.
- */
 export function traceMask(alpha: Uint8Array | Uint8ClampedArray, w: number, h: number, stride = 1, threshold = 128): Outline[] {
-  // Work on a grid of at most ~1024 px so tracing stays fast.
   const f = Math.max(1, Math.ceil(Math.max(w, h) / 1024));
   const gw = Math.ceil(w / f);
   const gh = Math.ceil(h / f);
@@ -61,7 +44,6 @@ export function traceMask(alpha: Uint8Array | Uint8ClampedArray, w: number, h: n
   const out: Outline[] = [];
   const eps = Math.max(1.2, Math.hypot(gw, gh) * 0.0025);
 
-  // Background reachable from the border; the rest of the background is holes.
   const outside = floodFromBorder(grid, gw, gh);
   const holeGrid = new Uint8Array(gw * gh);
   for (let i = 0; i < grid.length; i++) holeGrid[i] = grid[i] === 0 && !outside[i] ? 1 : 0;
@@ -100,7 +82,6 @@ function components(grid: Uint8Array, w: number, h: number, value: number) {
       if (y > 0 && grid[p - w] === value && !seen[p - w]) { seen[p - w] = 1; stack.push(p - w); }
       if (y < h - 1 && grid[p + w] === value && !seen[p + w]) { seen[p + w] = 1; stack.push(p + w); }
     }
-    // `i` is the first pixel in reading order: top-most, then left-most.
     out.push({ area, start: i });
   }
   return out;
@@ -135,10 +116,6 @@ function floodFromBorder(grid: Uint8Array, w: number, h: number) {
   return seen;
 }
 
-/**
- * Traces the boundary of the region containing `start` along pixel edges
- * (keeping the region on the right), returning the corner points.
- */
 function traceBoundary(grid: Uint8Array, w: number, h: number, start: number): Vec[] {
   const fg = (x: number, y: number) => x >= 0 && y >= 0 && x < w && y < h && grid[y * w + x] === 1;
   const sx = start % w;
@@ -149,21 +126,19 @@ function traceBoundary(grid: Uint8Array, w: number, h: number, start: number): V
   let dy = 0;
   const pts: Vec[] = [];
   for (let guard = 0; guard < (w + 1) * (h + 1) * 4; guard++) {
-    // The two pixels ahead of the corner, relative to the direction of travel.
     let left: boolean;
     let right: boolean;
     if (dx === 1) { left = fg(vx, vy - 1); right = fg(vx, vy); }
     else if (dx === -1) { left = fg(vx - 1, vy); right = fg(vx - 1, vy - 1); }
     else if (dy === 1) { left = fg(vx, vy); right = fg(vx - 1, vy); }
     else { left = fg(vx - 1, vy - 1); right = fg(vx, vy - 1); }
-    if (!right) [dx, dy] = [-dy, dx]; // turn right
-    else if (left) [dx, dy] = [dy, -dx]; // turn left
+    if (!right) [dx, dy] = [-dy, dx];
+    else if (left) [dx, dy] = [dy, -dx];
     pts.push({ x: vx, y: vy });
     vx += dx;
     vy += dy;
     if (vx === sx && vy === sy) break;
   }
-  // Keep only the corners where the direction changes.
   return pts.filter((p, i) => {
     const a = pts[(i - 1 + pts.length) % pts.length];
     const c = pts[(i + 1) % pts.length];
@@ -171,10 +146,8 @@ function traceBoundary(grid: Uint8Array, w: number, h: number, start: number): V
   });
 }
 
-/** Ramer–Douglas–Peucker simplification of a closed polygon. */
 export function simplify(pts: Vec[], eps: number): Vec[] {
   if (pts.length < 4) return pts.slice();
-  // Split the closed loop at its two farthest-apart points, simplify each half.
   let a = 0;
   let b = 0;
   let best = -1;
@@ -217,7 +190,6 @@ function distToSegment(p: Vec, a: Vec, b: Vec) {
   return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
 }
 
-// ---------- Curves ----------
 
 export interface Segment {
   p0: Vec;
@@ -227,10 +199,6 @@ export interface Segment {
   curved: boolean;
 }
 
-/**
- * The segments of an outline. Explicit handles make curves; with `smooth` > 0,
- * corners without handles are rounded automatically (Catmull-Rom).
- */
 export function segments(o: Outline, smooth = 0): Segment[] {
   const pts = o.points;
   const n = pts.length;
@@ -281,7 +249,6 @@ export function bezierAt(s: Segment, t: number): Vec {
   };
 }
 
-/** The closest place on the outline's line to `p`: which segment, where on it, and how far. */
 export function nearestOnOutline(o: Outline, p: Vec, smooth = 0) {
   let best = { seg: -1, t: 0, dist: Infinity, at: { x: 0, y: 0 } };
   segments(o, smooth).forEach((s, i) => {
@@ -295,7 +262,6 @@ export function nearestOnOutline(o: Outline, p: Vec, smooth = 0) {
   return best;
 }
 
-/** Inserts a point on segment `seg` at `t`, keeping the curve's shape (de Casteljau split). */
 export function insertPoint(o: Outline, seg: number, t: number, smooth = 0): Outline {
   const segs = segments(o, smooth);
   const s = segs[seg];
@@ -316,14 +282,12 @@ export function insertPoint(o: Outline, seg: number, t: number, smooth = 0): Out
   const d = lerp(a, b);
   const e = lerp(b, c);
   const m = lerp(d, e);
-  // Pin the curve's current handles on its two ends so the shape doesn't move.
   pts[i0].hout = a;
   pts[i1].hin = c;
   pts.splice(i0 + 1, 0, { x: m.x, y: m.y, hin: d, hout: e });
   return { ...o, points: pts };
 }
 
-/** Turns a point into a smooth curve point (with handles) or back into a sharp corner. */
 export function toggleCurve(o: Outline, i: number): Outline {
   const pts = o.points.map((p) => ({ ...p }));
   const p = pts[i];
@@ -342,15 +306,12 @@ export function toggleCurve(o: Outline, i: number): Outline {
   return { ...o, points: pts };
 }
 
-// ---------- To a mask ----------
 
 export interface OutlineRefine {
   smooth: number;
-  /** Pixels (work size); positive grows the selection, negative shrinks it. */
   offset: number;
 }
 
-/** Fills the closed outlines into `ctx` (white = keep), at `scale` × work size. */
 export function drawOutlineMask(ctx: CanvasRenderingContext2D, outlines: Outline[], r: OutlineRefine, scale = 1) {
   const closed = outlines.filter((o) => o.closed && o.points.length >= 3);
   const outer = new Path2D();
@@ -373,7 +334,6 @@ export function drawOutlineMask(ctx: CanvasRenderingContext2D, outlines: Outline
   ctx.restore();
 }
 
-/** A band of `width` work pixels along every outline's line (for edge refinement). */
 export function drawOutlineBand(ctx: CanvasRenderingContext2D, outlines: Outline[], smooth: number, width: number, scale = 1) {
   const path = new Path2D();
   for (const o of outlines) if (o.closed) addToPath(path, o, smooth, scale);

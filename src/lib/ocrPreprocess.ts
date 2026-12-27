@@ -1,16 +1,7 @@
 import { tr } from './i18n';
-/**
- * Prepares an image for OCR on a canvas: applies the user's rotation, scales
- * it into the size range Tesseract's LSTM models read best (small screenshots
- * are upscaled, huge photos are capped to keep memory in check) and converts
- * to grayscale with a mild contrast stretch, which helps low-contrast photos
- * without destroying thin Arabic strokes the way hard binarization can.
- */
 export interface PreprocessOptions {
   rotation?: 0 | 90 | 180 | 270;
-  /** Grayscale + contrast stretch (default true). */
   enhance?: boolean;
-  /** Detect and correct small skew, up to ±15° (default true). */
   deskew?: boolean;
 }
 
@@ -61,23 +52,17 @@ export function preprocessForOcr(source: ImageBitmap | HTMLCanvasElement, option
       d[i] = g;
       sum += g;
     }
-    // Light text on a dark background (dark-mode screenshots, slides) is
-    // inverted to dark-on-light: measured 48% CER on an Arabic dark-mode
-    // screenshot before, the same as light mode (0.5%) after.
     const invert = sum / total < 110;
     const hist = new Uint32Array(256);
     for (let i = 0; i < d.length; i += 4) {
       if (invert) d[i] = 255 - d[i];
       hist[d[i] | 0]++;
     }
-    // Stretch between the 1st and 99th percentile of brightness.
     const cut = total * 0.01;
     let lo = 0;
     for (let seen = hist[0]; lo < 255 && seen < cut; ) seen += hist[++lo];
     let hi = 255;
     for (let seen = hist[255]; hi > 0 && seen < cut; ) seen += hist[--hi];
-    // On sparse pages (text under 1% of pixels) the percentiles both land on
-    // the background; clamping keeps the stretch from mapping paper to black.
     lo = Math.min(lo, 96);
     hi = Math.max(hi, 160);
     const range = hi - lo;
@@ -112,13 +97,6 @@ function rotateCanvas(src: HTMLCanvasElement, degrees: number): HTMLCanvasElemen
   return out;
 }
 
-/**
- * Estimates text skew (degrees, positive = clockwise) with a projection
- * profile: dark pixels of a downscaled copy are projected onto the vertical
- * axis at candidate angles, and the angle whose row histogram is "peakiest"
- * (text lines collapse into sharp bands) wins. Measured: a 3° skew took
- * Arabic CER from ~4% to 26% before this correction.
- */
 export function estimateSkewDegrees(canvas: HTMLCanvasElement): number {
   const scale = Math.min(1, 1000 / Math.max(canvas.width, canvas.height));
   const w = Math.max(1, Math.round(canvas.width * scale));
@@ -144,7 +122,6 @@ export function estimateSkewDegrees(canvas: HTMLCanvasElement): number {
     }
   }
   if (xs.length < 200) return 0;
-  // Cap work on dense images.
   const step = Math.max(1, Math.floor(xs.length / 60000));
   const diag = Math.ceil(Math.hypot(w, h));
 

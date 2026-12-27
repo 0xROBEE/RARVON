@@ -18,7 +18,6 @@ function pretty(raw: string): string {
 
 const TIME_CLAIMS = { iat: 'Issued', nbf: 'Valid from', exp: 'Expires' } as const;
 
-/** One decoded part of the token, with its colour and a Copy button. */
 function Part({ name, color, json }: { name: string; color: string; json: string }) {
   return (
     <div className="border-b border-line last:border-b-0">
@@ -46,7 +45,7 @@ export default function JwtDecoder() {
     try {
       const payloadRaw = base64UrlDecode(parts[1]);
       let claims: Record<string, unknown> = {};
-      try { claims = JSON.parse(payloadRaw); } catch { /* not an object payload */ }
+      try { claims = JSON.parse(payloadRaw); } catch {  }
       return { header: pretty(base64UrlDecode(parts[0])), payload: pretty(payloadRaw), signature: parts[2] ?? '', claims };
     } catch {
       return { error: tr('Could not decode this token. Make sure it’s a valid Base64URL-encoded JWT.') };

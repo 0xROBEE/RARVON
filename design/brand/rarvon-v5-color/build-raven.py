@@ -1,4 +1,3 @@
-"""Builds raven-color.svg and raven-color-app-icon.svg (v5 color raven, perched on a branch)."""
 import math, sys, os
 
 OUT = sys.argv[1]
@@ -9,15 +8,13 @@ def unit(a, b):
     L = math.hypot(dx, dy)
     return dx / L, dy / L
 
-# ---- legs: hip -> ankle (ankle sits on top of the branch) ----
 legs = [((496, 395), (552, 523)), ((566, 392), (662, 517))]
 
 def foot(ax, ay):
-    """Toes curl over the branch top and down its front face; returns (toe paths, talon paths)."""
     toes = [
-        f'M{ax} {ay} C{ax+18} {ay-6} {ax+34} {ay+2} {ax+32} {ay+20}',   # front toe
-        f'M{ax} {ay} C{ax+8} {ay-2} {ax+20} {ay+6} {ax+18} {ay+24}',    # middle toe
-        f'M{ax} {ay} C{ax-14} {ay-4} {ax-26} {ay+2} {ax-26} {ay+16}',   # back toe
+        f'M{ax} {ay} C{ax+18} {ay-6} {ax+34} {ay+2} {ax+32} {ay+20}',
+        f'M{ax} {ay} C{ax+8} {ay-2} {ax+20} {ay+6} {ax+18} {ay+24}',
+        f'M{ax} {ay} C{ax-14} {ay-4} {ax-26} {ay+2} {ax-26} {ay+16}',
     ]
     ends = [(ax+32, ay+20, -1), (ax+18, ay+24, -1), (ax-26, ay+16, 1)]
     talons = [f'M{x} {y} Q{x+2*-s} {y+10} {x+8*s} {y+14}' for x, y, s in ends]
@@ -72,7 +69,6 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 20 780 590">
     <clipPath id="eyeclip"><path d="M568 94 L640 120 Q630 140 606 139 Q580 134 568 94 Z"/></clipPath>
   </defs>
 
-  <!-- legs (behind body) -->
   <g fill="none" stroke="{D}" stroke-linecap="round">
     {J(leg_dark)}
   </g>
@@ -83,7 +79,6 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 20 780 590">
     {J(scales)}
   </g>
 
-  <!-- body, head and tail -->
   <path fill="url(#body)" stroke="{D}" stroke-width="10" stroke-linejoin="round" d="
     M398 136 C430 126 462 124 492 122
     C505 72 560 42 612 48 C640 52 656 66 668 80
@@ -94,31 +89,24 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 20 780 590">
     L250 452 L148 470 L282 384 L186 362
     C270 296 380 210 455 152 Z"/>
 
-  <!-- chest sheen -->
   <path fill="url(#chest)" d="M640 160 C686 180 700 236 684 288 C668 334 620 362 566 372 C620 330 652 260 640 160 Z"/>
 
-  <!-- thigh feathers -->
   <path fill="#2A2348" stroke="{D}" stroke-width="7" stroke-linejoin="round" d="M470 388 C478 412 490 428 504 432 L500 446 L520 436 L524 452 L540 438 L548 452 L562 432 C574 418 576 402 570 386 Z"/>
 
-  <!-- folded wing: covers the back, primary feathers fan out toward the tail -->
   <path fill="url(#wing)" stroke="{D}" stroke-width="8" stroke-linejoin="round" d="
     M470 176 C550 158 622 216 604 298 C590 360 524 392 446 404
     C390 412 320 424 248 442
     L292 414 L208 422 L272 392 L192 390 L262 364 L206 352
     C300 290 400 222 470 176 Z"/>
-  <!-- feather rows -->
   <g fill="none" stroke="#5A46C4" stroke-width="5" stroke-linecap="round" opacity="0.9">
     <path d="M592 268 C562 330 470 372 330 400"/>
     <path d="M540 236 C500 296 420 340 296 376"/>
     <path d="M486 212 C440 262 366 308 270 350"/>
   </g>
-  <!-- shoulder coverts (scalloped edge) -->
   <path fill="none" stroke="#5A46C4" stroke-width="5" stroke-linecap="round" opacity="0.9"
     d="M500 196 Q512 214 530 206 Q540 226 560 218 Q566 240 586 236"/>
-  <!-- wing highlight -->
   <path fill="#FFFFFF" opacity="0.35" d="M486 186 C540 172 584 200 592 238 C566 212 530 200 494 202 Z"/>
 
-  <!-- branch -->
   <path fill="none" stroke="{D}" stroke-width="14" stroke-linecap="round" d="M716 522 Q744 496 768 470"/>
   <path fill="none" stroke="#8A5A2B" stroke-width="7" stroke-linecap="round" d="M716 522 Q744 496 768 470"/>
   <path fill="url(#wing)" stroke="{D}" stroke-width="6" stroke-linejoin="round"
@@ -133,7 +121,6 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 20 780 590">
   </g>
   <ellipse cx="398" cy="545" rx="5" ry="13" fill="#C99258" stroke="{D}" stroke-width="4"/>
 
-  <!-- toes gripping the branch -->
   <g fill="none" stroke="{D}" stroke-linecap="round">
     {J(toe_dark)}
   </g>
@@ -144,22 +131,18 @@ svg = f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="60 20 780 590">
     {J(talon_paths)}
   </g>
 
-  <!-- beak -->
   <path fill="url(#amber)" stroke="{D}" stroke-width="8" stroke-linejoin="round" d="
     M664 78 C716 82 768 100 798 138 C804 148 802 160 794 168
     C776 148 734 138 694 146 C672 150 654 154 640 152 Z"/>
   <path fill="none" stroke="#B5601A" stroke-width="5" stroke-linecap="round" d="M648 126 C700 116 748 124 782 146"/>
   <path fill="#FFFFFF" opacity="0.45" d="M676 88 C716 92 752 104 774 124 C744 110 712 102 676 100 Z"/>
 
-  <!-- head highlight -->
   <path fill="#FFFFFF" opacity="0.18" d="M520 78 C548 56 592 50 624 60 C590 62 556 72 530 92 Z"/>
 
-  <!-- eye: almond, top edge cut flat by the brow -->
   <path d="M568 94 L640 120 Q630 140 606 139 Q580 134 568 94 Z" fill="url(#iris)"/>
   <g clip-path="url(#eyeclip)"><circle cx="616" cy="124" r="11" fill="{D}"/></g>
   <circle cx="611" cy="119" r="3.8" fill="#FFFFFF"/>
   <path d="M568 94 L640 120 Q630 140 606 139 Q580 134 568 94 Z" fill="none" stroke="{D}" stroke-width="5" stroke-linejoin="round"/>
-  <!-- angry brow -->
   <path fill="url(#amber)" stroke="{D}" stroke-width="5" stroke-linejoin="round" d="M544 70 Q602 82 656 114 L646 128 L566 95 Q552 86 544 70 Z"/>
 </svg>
 '''

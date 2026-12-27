@@ -6,7 +6,6 @@ import { tr } from '../../../lib/i18n';
 const converters: Record<string, (s: string) => string> = {
   UPPERCASE: (s) => s.toUpperCase(),
   lowercase: (s) => s.toLowerCase(),
-  // Unicode-aware (\p{L}/\p{N}) so accented and non-Latin letters are words too.
   'Title Case': (s) => s.toLowerCase().replace(/(^|[\s\-–—/(["“])(\p{L})/gu, (_, sep, c) => sep + c.toUpperCase()),
   'Sentence case': (s) =>
     s.toLowerCase().replace(/(^\s*|[.!?؟。]\s+)(\p{L})/gu, (_, sep, c) => sep + c.toUpperCase()),

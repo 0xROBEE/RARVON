@@ -1,13 +1,5 @@
 import { useEffect, useState } from 'react';
 
-/**
- * Video Editor keyboard shortcuts and editing defaults.
- *
- * Shortcuts are data: an action id -> a key combo like "Ctrl+Shift+Z". The
- * editor resolves every key press through this table, so presets, custom
- * keys and the Settings tab's keyboard map all come from one place.
- * Settings are stored on this device (localStorage), for every project.
- */
 
 export type ActionId =
   | 'playPause' | 'shuttleBack' | 'shuttleStop' | 'shuttleForward'
@@ -76,7 +68,6 @@ const COMMON: Bindings = {
   tabEdit: 'Alt+1', tabAudio: 'Alt+2', tabExport: 'Alt+3', tabSettings: 'Alt+4', export: 'Ctrl+E',
 };
 
-/** Presets follow the familiar default keys of those editors for the actions Rarvon has. */
 export const PRESETS: Record<Exclude<PresetId, 'custom'>, { label: string; bindings: Bindings }> = {
   bench: { label: 'Rarvon', bindings: COMMON },
   premiere: {
@@ -94,7 +85,6 @@ export const PRESETS: Record<Exclude<PresetId, 'custom'>, { label: string; bindi
 
 export interface EditorSettings {
   preset: PresetId;
-  /** Only used when preset is 'custom'. */
   custom: Bindings;
   imageDuration: number;
   textDuration: number;
@@ -107,16 +97,13 @@ export function bindingsOf(s: EditorSettings): Bindings {
   return s.preset === 'custom' ? { ...COMMON, ...s.custom } : PRESETS[s.preset].bindings;
 }
 
-// ---------- Key combos ----------
 
 const KEY_NAMES: Record<string, string> = {
   ' ': 'Space', ArrowLeft: 'Left', ArrowRight: 'Right', ArrowUp: 'Up', ArrowDown: 'Down', Esc: 'Escape', '+': '=',
 };
 
-/** The combo for a key press, e.g. "Ctrl+Shift+Z"; null for a lone modifier. */
 export function comboFromEvent(e: Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey'>): string | null {
   if (['Control', 'Shift', 'Alt', 'Meta', 'AltGraph', 'CapsLock'].includes(e.key)) return null;
-  // Use the physical key for letters, digits and symbols, so Shift and other layouts (e.g. Arabic) still match.
   let key: string;
   if (/^Key[A-Z]$/.test(e.code)) key = e.code.slice(3);
   else if (/^Digit[0-9]$/.test(e.code)) key = e.code.slice(5);
@@ -132,16 +119,13 @@ export function comboFromEvent(e: Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey'
   return parts.join('+');
 }
 
-/** Splits "Ctrl+Shift+Z" into modifiers and key. */
 export function parseCombo(combo: string) {
   const parts = combo.split('+');
-  // "Ctrl+=" and "Ctrl+-" end with the key itself.
   const key = combo.endsWith('++') ? '+' : parts[parts.length - 1];
   const mods = parts.slice(0, -1);
   return { key, ctrl: mods.includes('Ctrl'), shift: mods.includes('Shift'), alt: mods.includes('Alt') };
 }
 
-/** How a combo is shown to people (Mac users see ⌘ instead of Ctrl). */
 export function displayCombo(combo: string) {
   const mac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
   const names: Record<string, string> = { Left: '←', Right: '→', Up: '↑', Down: '↓', Escape: 'Esc', Delete: 'Del', Backspace: '⌫' };
@@ -153,7 +137,6 @@ export function actionForCombo(b: Bindings, combo: string): ActionId | null {
   return null;
 }
 
-// ---------- Store ----------
 
 const KEY = 'bench-video-editor-settings';
 const listeners = new Set<(s: EditorSettings) => void>();
@@ -179,7 +162,6 @@ export function setEditorSettings(next: EditorSettings) {
   try {
     localStorage.setItem(KEY, JSON.stringify(next));
   } catch {
-    /* storage blocked: keep for this visit */
   }
   listeners.forEach((l) => l(next));
 }
@@ -195,7 +177,6 @@ export function useEditorSettings() {
   return s;
 }
 
-/** Sets one action's combo; any other action that used it gets `swapWith` (or nothing). Switches to Custom. */
 export function rebind(s: EditorSettings, action: ActionId, combo: string, swapWith: string | null): EditorSettings {
   const b = { ...bindingsOf(s) };
   const other = actionForCombo(b, combo);

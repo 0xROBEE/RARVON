@@ -13,11 +13,6 @@ import FeedbackButton from './FeedbackButton';
 import { useScrollTint } from '../lib/useScrollTint';
 import { toolText } from '../lib/appText';
 
-/**
- * Next steps under a tool: once it has produced a result, tools that accept
- * that kind of file (opening one loads the result automatically); before
- * that, related tools from the same category.
- */
 function NextSteps({ tool, wide }: { tool: ToolMeta; wide: boolean }) {
   const { pending } = useWorkspace();
   const { pathname } = useLocation();
@@ -68,7 +63,6 @@ function NextSteps({ tool, wide }: { tool: ToolMeta; wide: boolean }) {
   );
 }
 
-/** Tools that open their own full-screen workspace get no back button. */
 const NO_BACK_BUTTON = new Set(['video/editor']);
 
 export default function ToolPageShell({ tool, children }: { tool: ToolMeta; children: ReactNode }) {
@@ -78,9 +72,6 @@ export default function ToolPageShell({ tool, children }: { tool: ToolMeta; chil
   useScrollTint(tool.category);
   return (
     <div className={wide ? 'group/shell mx-auto max-w-[1680px] px-3 py-4 sm:px-4' : 'mx-auto max-w-3xl px-4 py-10 sm:px-6'}>
-      {/* Wide tools (e.g. the PDF Editor) look like any other tool until they
-          open a workspace (an element with data-workspace), then the header
-          collapses to a compact full-width bar above it. */}
       <div className={wide ? 'mx-auto max-w-3xl pt-6 group-has-[[data-workspace]]/shell:max-w-none group-has-[[data-workspace]]/shell:pt-0' : undefined}>
         <nav aria-label={tr("Breadcrumb")} className="mb-2 flex flex-wrap items-center gap-1 text-xs text-ink-3">
           {!NO_BACK_BUTTON.has(`${tool.category}/${tool.slug}`) && (

@@ -13,11 +13,6 @@ interface Props {
   onEnded: () => void;
 }
 
-/**
- * Live preview. Each clip gets its own hidden <video>/<audio> element that is
- * played, seeked and muted to follow the timeline; the picture is drawn onto a
- * canvas with the same compositor the export uses.
- */
 export default function Preview({ project, urls, time, playing, onTime, onEnded }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const elements = useRef(new Map<string, HTMLMediaElement>());
@@ -56,7 +51,6 @@ export default function Preview({ project, urls, time, playing, onTime, onEnded 
       elements.current.set(key, el);
     }
     return el;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [urls]);
 
   const imageEl = useCallback((mediaId: string) => {
@@ -72,13 +66,11 @@ export default function Preview({ project, urls, time, playing, onTime, onEnded 
       images.current.set(mediaId, img);
     }
     return img;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [urls]);
 
   const playingRef = useRef(playing);
   playingRef.current = playing;
 
-  /** Puts every media element in the state the timeline wants at time t. */
   const sync = useCallback((t: number, isPlaying: boolean) => {
     const p = projectRef.current;
     const media = new Map(p.media.map((m) => [m.id, m]));
@@ -103,7 +95,6 @@ export default function Preview({ project, urls, time, playing, onTime, onEnded 
         }
       }
     }
-    // Pre-load the next video clip so cuts are quick.
     if (v) {
       const next = p.timeline.video[v.index + 1];
       if (next && media.get(next.mediaId)?.type === 'video') {
@@ -154,14 +145,12 @@ export default function Preview({ project, urls, time, playing, onTime, onEnded 
     drawFrame(ctx, canvas.width, canvas.height, layer, textsAt(p.timeline, t));
   }, [imageEl]);
 
-  // Paused: follow the playhead.
   useEffect(() => {
     if (playing) return;
     sync(time, false);
     draw(time);
   }, [time, playing, project, sync, draw]);
 
-  // Playing: run a clock and keep the elements in step.
   useEffect(() => {
     if (!playing) return;
     const end = totalDuration(projectRef.current.timeline);
@@ -184,10 +173,8 @@ export default function Preview({ project, urls, time, playing, onTime, onEnded 
       cancelAnimationFrame(raf.current);
       elements.current.forEach((el) => el.pause());
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing]);
 
-  // Drop elements of clips that no longer exist.
   useEffect(() => {
     const keys = new Set([...project.timeline.video.map((c) => `v:${c.id}`), ...project.timeline.audio.map((c) => `a:${c.id}`)]);
     elements.current.forEach((el, key) => {

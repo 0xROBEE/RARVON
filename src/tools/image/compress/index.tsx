@@ -7,7 +7,6 @@ import { ActionBar, OptionCards, SizeDelta } from '../../../components/tool';
 import { CompressFlow, LevelSlider, MoreOptions } from '../../../components/tool/CompressFlow';
 import { tr } from '../../../lib/i18n';
 
-/** Palette sizes for PNG. 0 = lossless re-compression (no colour reduction). */
 const PNG_LEVELS = [
   { colors: 256, label: '256 colours', hint: 'usually indistinguishable — best for screenshots, logos, graphics' },
   { colors: 128, label: '128 colours', hint: 'smaller, slight banding in gradients' },
@@ -31,14 +30,12 @@ function quantizePng(rgba: ArrayBuffer, width: number, height: number, colors: n
   });
 }
 
-/** The three simple levels: a JPEG/WebP quality, or a PNG palette size. */
 const LEVELS = [
   { value: 0, label: 'Light', hint: 'Looks the same', quality: 0.85, colors: 256 },
   { value: 1, label: 'Balanced', hint: 'Best for most', quality: 0.7, colors: 128 },
   { value: 2, label: 'Strong', hint: 'Smallest file', quality: 0.5, colors: 64 },
 ];
 
-/** Encodes the picture (at a scale) the way Compress will. */
 async function encode(img: HTMLImageElement, scale: number, isPng: boolean, isWebp: boolean, quality: number, colors: number): Promise<{ blob: Blob; ext: string }> {
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
@@ -50,7 +47,6 @@ async function encode(img: HTMLImageElement, scale: number, isPng: boolean, isWe
     const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
     return { blob: await quantizePng(data.buffer, canvas.width, canvas.height, colors), ext: 'png' };
   }
-  // WebP stays WebP (keeps transparency); everything else becomes JPEG.
   const outType = isWebp ? 'image/webp' : 'image/jpeg';
   if (outType === 'image/jpeg') {
     ctx.fillStyle = '#ffffff';
@@ -89,7 +85,6 @@ export default function ImageCompress() {
     return () => { stale = true; };
   }, [file]);
 
-  // Size estimate: compress a copy of at most one megapixel the same way and scale the size up.
   const [estimate, setEstimate] = useState<number | null>(null);
   useEffect(() => {
     setEstimate(null);
@@ -101,7 +96,6 @@ export default function ImageCompress() {
         const { blob } = await encode(img, scale, isPng, isWebp, quality, colors);
         if (!stale) setEstimate(blob.size / (scale * scale));
       } catch {
-        // No estimate; Compress reports errors.
       }
     }, 250);
     return () => { stale = true; window.clearTimeout(t); };

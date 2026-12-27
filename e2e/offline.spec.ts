@@ -5,7 +5,6 @@ test.use({ serviceWorkers: 'allow' });
 test('after one visit, tools work offline (PWA)', async ({ page, context }) => {
   test.setTimeout(120_000);
   await page.goto('/');
-  // Wait until the service worker is active and has precached the build.
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
     for (let i = 0; i < 100; i++) {
@@ -19,7 +18,6 @@ test('after one visit, tools work offline (PWA)', async ({ page, context }) => {
   expect(manifest.short_name).toBe('Rarvon');
 
   await context.setOffline(true);
-  // A tool never opened before, loaded fresh while offline.
   await page.goto('/tools/pdf/merge');
   await expect(page.getByRole('heading', { name: 'Merge PDF' })).toBeVisible();
   await upload(page, [await makePdf({ pages: 2, label: 'A' }), await makePdf({ pages: 1, label: 'B' })]);

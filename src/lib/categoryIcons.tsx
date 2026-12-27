@@ -1,6 +1,5 @@
 import clsx from 'clsx';
 
-/** Stroke paths (24×24) for each category. */
 const PATHS: Record<string, string> = {
   pdf: 'M6 2h9l5 5v15H6z M15 2v5h5 M9 13h6 M9 17h4',
   image: 'M3 4h18v16H3z M3 16l5-5 4 4 3-3 6 6 M15.5 8.5h.01',
@@ -12,15 +11,10 @@ const PATHS: Record<string, string> = {
   recent: 'M12 7v5l3 2 M3 12a9 9 0 1018 0 9 9 0 00-18 0',
 };
 
-/** The category's hue as a CSS color (a token from index.css). */
 export function categoryColor(category: string) {
   return PATHS[category] && category !== 'recent' ? `var(--color-cat-${category})` : 'var(--color-ink-2)';
 }
 
-/**
- * A small tinted tile with the category's icon. The hue is only used here, so
- * categories are recognisable at a glance without competing with the accent.
- */
 export function CategoryIcon({ category, size = 32, className }: { category: string; size?: number; className?: string }) {
   const color = categoryColor(category);
   return (

@@ -6,13 +6,6 @@ import {
 import type { AudioCodec } from 'mediabunny';
 import { tr } from './i18n';
 
-/**
- * Audio conversion on top of Mediabunny + WebCodecs: demux any container the
- * library reads (MP3, WAV, OGG, FLAC, M4A/AAC, WebM, MP4, MOV, MKV…), decode
- * and re-encode with the browser's own encoders, faster than real time. When
- * the source audio can be kept as-is (e.g. pulling the AAC track out of an
- * MP4), it is copied without re-encoding — instant and lossless.
- */
 
 import { AUDIO_TARGETS } from './audioTargets';
 import type { AudioTarget, AudioTargetInfo } from './audioTargets';
@@ -20,12 +13,9 @@ export { AUDIO_TARGETS };
 export type { AudioTarget, AudioTargetInfo };
 
 let encodable: Promise<Set<AudioTarget>> | null = null;
-/** Which targets this browser can actually encode (WAV always; Opus/AAC depend on WebCodecs support). */
 export function encodableAudioTargets(): Promise<Set<AudioTarget>> {
   encodable ??= (async () => {
     const set = new Set<AudioTarget>(['wav']);
-    // MP3: browsers have no MP3 encoder, so a WebAssembly build of LAME is
-    // loaded on demand (see ensureMp3Encoder) — available wherever WASM is.
     if (typeof WebAssembly === 'object') set.add('mp3');
     for (const t of AUDIO_TARGETS) {
       if (t.value === 'wav' || t.value === 'mp3') continue;
@@ -42,7 +32,6 @@ export interface AudioInfo {
   sampleRate: number;
   channels: number;
   hasVideo: boolean;
-  /** Approximate source audio bitrate in bits/s (file size based when the container doesn't say). */
   bitrate: number;
 }
 
@@ -71,14 +60,12 @@ export { CancelledError };
 
 export interface AudioJobOptions {
   target: AudioTarget | 'original';
-  /** Target bitrate in bits/s for lossy targets. */
   bitrate?: number;
   trim?: { start?: number; end?: number };
   onProgress?: (fraction: number) => void;
   signal?: AbortSignal;
 }
 
-/** Container for keeping the source codec as-is (used by Extract → "original"). */
 function containerForCopy(codec: string | null) {
   switch (codec) {
     case 'aac': return { format: new Mp4OutputFormat(), extension: 'm4a', mime: 'audio/mp4' };
@@ -97,15 +84,9 @@ function formatFor(target: AudioTarget) {
 }
 
 let mp3Ready: Promise<void> | null = null;
-/**
- * Loads and registers the MP3 encoder (LAME compiled to WebAssembly, LGPL,
- * wrapped by @mediabunny/mp3-encoder, MPL-2.0). It lives in its own
- * lazily-loaded chunk, fetched only the first time someone exports MP3, and is
- * used unmodified — see THIRD_PARTY_LICENSES.md.
- */
 export function ensureMp3Encoder(): Promise<void> {
   mp3Ready ??= (async () => {
-    if (await canEncodeAudio('mp3').catch(() => false)) return; // a browser with native MP3 encoding
+    if (await canEncodeAudio('mp3').catch(() => false)) return;
     const { registerMp3Encoder } = await import('@mediabunny/mp3-encoder');
     registerMp3Encoder();
   })();
@@ -115,10 +96,6 @@ export function ensureMp3Encoder(): Promise<void> {
   return mp3Ready;
 }
 
-/**
- * Converts (or extracts) the audio of `file`. Returns the encoded file and the
- * extension/mime to save it with.
- */
 export async function convertAudio(file: File, options: AudioJobOptions): Promise<{ blob: Blob; extension: string; mime: string; copied: boolean }> {
   const input = makeInput(file);
   if (!(await input.canRead())) throw new Error(tr("This file’s format isn’t supported."));
@@ -136,7 +113,6 @@ export async function convertAudio(file: File, options: AudioJobOptions): Promis
       ({ format, extension, mime } = copy);
       copied = true;
     } else {
-      // Codec with no sensible audio-only container (e.g. PCM inside MOV): fall back to Opus or WAV.
       const targets = await encodableAudioTargets();
       const t = AUDIO_TARGETS.find((x) => x.value === (targets.has('opus') ? 'opus' : 'wav'))!;
       format = formatFor(t.value);

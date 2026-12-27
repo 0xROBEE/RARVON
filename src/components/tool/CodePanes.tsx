@@ -4,13 +4,7 @@ import clsx from 'clsx';
 import { CopyButton } from './index';
 import { tr } from '../../lib/i18n';
 
-/**
- * The developer tools' look: code-editor panes (a file tab, line numbers,
- * coloured code) side by side, with a status bar underneath. Results update
- * as you type; there is no "run" button.
- */
 
-/** Two editor panes side by side (stacked on phones), with a status bar under them. */
 export function DevWorkspace({ children, status, single }: { children: ReactNode; status?: ReactNode; single?: boolean }) {
   return (
     <div className="space-y-2">
@@ -20,7 +14,6 @@ export function DevWorkspace({ children, status, single }: { children: ReactNode
   );
 }
 
-/** A pane with the editor's tab bar and any content (inputs, lists…). */
 export function Pane({ file, tabs, label, actions, children, className }: { file?: string; tabs?: ReactNode; label: string; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <section className={clsx('flex min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-paper', className)} aria-label={label}>
@@ -30,7 +23,6 @@ export function Pane({ file, tabs, label, actions, children, className }: { file
   );
 }
 
-/** One "name  value  Copy" row in a result pane. */
 export function ValueRow({ name, value, mono = true, tone }: { name: ReactNode; value: string; mono?: boolean; tone?: 'good' | 'bad' }) {
   return (
     <div className="group flex items-start gap-3 border-b border-line px-3 py-2 last:border-b-0">
@@ -41,7 +33,6 @@ export function ValueRow({ name, value, mono = true, tone }: { name: ReactNode; 
   );
 }
 
-/** The tab bar above a pane: one "file" tab (or several mode tabs), with actions on the other side. */
 function TabBar({ tabs, actions }: { tabs: ReactNode; actions?: ReactNode }) {
   return (
     <header className="flex min-h-10 flex-wrap items-stretch border-b border-line bg-elevated">
@@ -68,7 +59,6 @@ function FileTab({ name, active = true, onClick, icon = true }: { name: string; 
   );
 }
 
-/** Tabs that switch a tool's mode (Encode / Decode…), drawn as editor tabs. */
 export function ModeTabs<T extends string>({ label, options, value, onChange }: { label: string; options: { value: T; label: string }[]; value: T; onChange: (v: T) => void }) {
   return (
     <div role="tablist" aria-label={label} className="flex items-stretch">
@@ -79,7 +69,6 @@ export function ModeTabs<T extends string>({ label, options, value, onChange }: 
   );
 }
 
-/** A small button for a pane's tab bar. */
 export function PaneAction({ children, onClick }: { children: ReactNode; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="rounded-md border border-line bg-paper px-2 py-1 text-[11px] font-semibold text-ink hover:border-ink">
@@ -98,7 +87,6 @@ function Gutter({ lines }: { lines: number }) {
   );
 }
 
-/** An editable code pane. `wrap` turns long lines into several (for Base64, tokens…) and hides line numbers. */
 export function CodeEditor({
   file,
   label,
@@ -112,17 +100,14 @@ export function CodeEditor({
   open,
 }: {
   file?: string;
-  /** Accessible name of the text box. */
   label: string;
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
-  /** Mode tabs instead of the file tab. */
   tabs?: ReactNode;
   actions?: ReactNode;
   wrap?: boolean;
   minRows?: number;
-  /** Lets "Open file" read a text file into the pane, for these file types. */
   open?: string;
 }) {
   const [pasteFailed, setPasteFailed] = useState(false);
@@ -190,7 +175,6 @@ export function CodeEditor({
   );
 }
 
-/** A read-only code pane with Copy (and Download) in its tab bar. */
 export function CodeView({
   file,
   label,
@@ -205,16 +189,13 @@ export function CodeView({
 }: {
   file: string;
   label: string;
-  /** The text to show, copy and download. */
   text: string;
-  /** Custom content instead of the text (it is still what Copy copies). */
   children?: ReactNode;
   highlight?: 'json';
   wrap?: boolean;
   minRows?: number;
   empty?: string;
   actions?: ReactNode;
-  /** Offer the text as a file with this name. */
   download?: string;
 }) {
   const url = useMemo(() => (text && download ? URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' })) : null), [text, download]);
@@ -247,7 +228,6 @@ export function CodeView({
   );
 }
 
-/** The bar under the panes: whether the input is valid, and a few facts about it. */
 export function StatusBar({ state, message, items = [], right }: { state?: 'ok' | 'error' | 'idle'; message?: ReactNode; items?: ReactNode[]; right?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border border-line bg-elevated px-3 py-1.5 font-mono text-[11px] text-ink-3" role="status">
@@ -263,7 +243,6 @@ export function StatusBar({ state, message, items = [], right }: { state?: 'ok' 
   );
 }
 
-/** A small select for the status bar (indent, unit…). */
 export function StatusSelect<T extends string | number>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
   return (
     <label className="inline-flex items-center gap-1.5 text-[11px] text-ink-3">
@@ -284,7 +263,6 @@ export function StatusSelect<T extends string | number>({ label, value, options,
 
 const TOKEN = /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g;
 
-/** JSON with keys, strings, numbers and true/false/null in different colours. */
 export function JsonCode({ text }: { text: string }) {
   const parts: ReactNode[] = [];
   let last = 0;
@@ -302,7 +280,6 @@ export function JsonCode({ text }: { text: string }) {
   return <>{parts}</>;
 }
 
-/** "5 lines · 58 bytes" for status bars. */
 export function sizeFacts(s: string) {
   return [
     tr('{n} lines', { n: lineCount(s).toLocaleString() }),

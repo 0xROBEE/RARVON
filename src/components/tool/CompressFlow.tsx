@@ -5,11 +5,6 @@ import { FlowCard } from './ConvertFlow';
 import type { FlowSide, FlowState } from './ConvertFlow';
 import { tr } from '../../lib/i18n';
 
-/**
- * The compressors' layout: the file you have, a ring showing how much smaller
- * it gets, and the file you will get. The ring shows an estimate before
- * compressing, progress while it runs, and the real saving when done.
- */
 export function CompressFlow({
   from,
   to,
@@ -22,12 +17,9 @@ export function CompressFlow({
 }: {
   from: FlowSide;
   to: FlowSide;
-  /** Size before (bytes). */
   before: number;
-  /** Estimated or real size after (bytes); null when it can't be known in advance. */
   after: number | null;
   state: FlowState;
-  /** 0–1 while busy, when the tool reports progress. */
   progress?: number;
   onRemove: () => void;
   result?: { url: string; filename: string };
@@ -105,7 +97,6 @@ export function SavingsRing({ before, after, state, progress }: { before: number
   );
 }
 
-/** Level names can mean something else elsewhere ("Light" is also a theme), so they get their own keys. */
 function trLevel(label: string) {
   const key = `level|${label}`;
   const hit = tr(key);
@@ -118,11 +109,6 @@ export interface LevelOption<T> {
   hint?: string;
 }
 
-/**
- * Light / Balanced / Strong as a slider-looking row of radio buttons: a track
- * with a knob that glides to the chosen stop. `value` may be null when the
- * user picked a custom setting under "More options".
- */
 export function LevelSlider<T extends string | number>({
   options,
   value,
@@ -139,7 +125,6 @@ export function LevelSlider<T extends string | number>({
   const pos = (k: number) => `${((k + 0.5) / n) * 100}%`;
   return (
     <div role="radiogroup" aria-label={tr('Level')} className={clsx('relative', disabled && 'opacity-60')}>
-      {/* Track, the filled part and the knob */}
       <div className="pointer-events-none absolute top-[11px] h-1.5 rounded-full bg-line" style={{ insetInlineStart: pos(0), insetInlineEnd: pos(0) }} />
       {i >= 0 && (
         <>
@@ -172,7 +157,6 @@ export function LevelSlider<T extends string | number>({
   );
 }
 
-/** Extra settings, folded away so the page stays simple. */
 export function MoreOptions({ children, defaultOpen }: { children: ReactNode; defaultOpen?: boolean }) {
   return (
     <details className="group rounded-lg border border-line bg-paper" open={defaultOpen}>
@@ -185,7 +169,6 @@ export function MoreOptions({ children, defaultOpen }: { children: ReactNode; de
   );
 }
 
-/** A tinted tile with a document or stack-of-files icon. */
 export function DocTile({ kind, tone = 'workshop' }: { kind: 'pdf' | 'files'; tone?: 'workshop' | 'signal' | 'warn' }) {
   return (
     <div className={clsx('grid h-full w-full place-items-center', tone === 'signal' ? 'bg-signal-dim text-signal' : tone === 'warn' ? 'bg-warn-dim text-warn' : 'bg-workshop-dim text-workshop')}>

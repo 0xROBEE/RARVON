@@ -3,25 +3,13 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 
-/**
- * Serves the Background Remover's AI engine and models from Rarvon itself
- * under /ai/ (no third-party downloads at run time).
- *
- * Some static hosts reject files over 25 MB, so any file larger than PART_SIZE
- * is published as numbered pieces (`file.part0`, `file.part1`…). The browser
- * reads /ai/manifest.json, downloads the pieces and joins them
- * (src/lib/aiAssets.ts).
- *
- * Models come from ./ai-models (see scripts/fetch-ai-models.mjs); the ONNX
- * Runtime WebAssembly engine comes from node_modules/onnxruntime-web.
- */
 const PART_SIZE = 19 * 1024 * 1024;
 
 export const AI_ENGINE_FILES = ['ort-wasm-simd-threaded.asyncify.mjs', 'ort-wasm-simd-threaded.asyncify.wasm'];
 
 interface Source {
-  path: string; // public path, e.g. "ai/models/x/onnx/model.onnx"
-  file: string; // absolute source file
+  path: string;
+  file: string;
   size: number;
 }
 

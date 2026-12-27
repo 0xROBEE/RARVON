@@ -24,11 +24,10 @@ describe('cropping the timeline to a part', () => {
   };
 
   it('keeps only what falls inside, starting at zero', () => {
-    // Video track: a = 0–4 s, b = 4–7 s (6 s of source at 2× speed). Crop 3–5 s.
     const out = cropTimeline(tl, 3, 5);
     expect(totalDuration(out)).toBeCloseTo(2, 5);
     expect(out.video.map((c) => [c.id, c.in, c.out])).toEqual([['a', 3, 4], ['b', 10, 12]]);
-    expect(out.video[0].fadeIn).toBe(0); // cut in the middle: no fade-in
+    expect(out.video[0].fadeIn).toBe(0);
     expect(out.text[0]).toMatchObject({ start: 0, duration: 2 });
     expect(out.audio[0]).toMatchObject({ start: 0, in: 1, out: 3 });
   });
@@ -59,7 +58,6 @@ describe('presets and estimates', () => {
     expect(s1080).toBeGreaterThan(s720);
     expect(high).toBeGreaterThan(s1080);
     expect(mp3).toBeLessThan(s720 / 5);
-    // A minute of balanced 1080p30 lands in a realistic range (tens of MB).
     expect(s1080 / 1e6).toBeGreaterThan(15);
     expect(s1080 / 1e6).toBeLessThan(60);
   });

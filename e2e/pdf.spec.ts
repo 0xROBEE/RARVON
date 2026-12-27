@@ -82,14 +82,12 @@ test.describe('PDF tools with real files', () => {
     const images = Object.keys(zip.files).filter((n) => /\.(png|jpe?g)$/.test(n));
     expect(images).toHaveLength(2);
 
-    // Unpick page 1: only page 2 is saved, as a single JPG.
     await page.getByRole('button', { name: 'Page 1' }).click();
     await page.getByRole('radio', { name: 'JPG' }).click();
     await page.getByRole('button', { name: 'Convert to images' }).click();
     const one = await download(page);
     expect(one.name).toBe('page-page-2.jpg');
 
-    // Formats the browser can't make itself: written by Rarvon's own encoders.
     for (const [label, ext, magic] of [['GIF', 'gif', 'GIF89a'], ['BMP', 'bmp', 'BM'], ['TIFF', 'tif', 'II*']] as const) {
       await page.getByRole('radio', { name: label, exact: true }).click();
       await page.getByRole('button', { name: 'Convert to images' }).click();
@@ -97,7 +95,6 @@ test.describe('PDF tools with real files', () => {
       expect(file.name).toBe(`page-page-2.${ext}`);
       expect(file.buffer.subarray(0, magic.length).toString('latin1')).toBe(magic);
     }
-    // The sharpness buttons say how big the pictures will be (an A4 page at 2×).
     await expect(page.getByRole('radio', { name: '2×' })).toContainText('1190 × 1684 px');
     const size = await imageSize(page, Buffer.from(await zip.file(images[0])!.async('uint8array')), 'image/png');
     expect(size.width / size.height).toBeCloseTo(595 / 842, 2);
@@ -115,7 +112,6 @@ test.describe('PDF tools with real files', () => {
     expect(info.pages[0].w / info.pages[0].h).toBeCloseTo(1.5, 1);
     expect(info.pages[1].w / info.pages[1].h).toBeCloseTo(600 / 900, 1);
 
-    // Move the first picture later: the pages swap.
     await page.getByTestId('page-grid').getByRole('button', { name: 'Move later' }).first().click();
     await page.getByRole('button', { name: 'Create PDF' }).click();
     const swapped = await pdfInfo((await download(page)).buffer);
@@ -175,7 +171,7 @@ test.describe('PDF tools with real files', () => {
     const out = await download(page);
     const doc = await PDFDocument.load(out.buffer);
     expect(doc.getPageCount()).toBe(1);
-    expect(out.buffer.length).toBeGreaterThan(src.buffer.length + 500); // an image was embedded
+    expect(out.buffer.length).toBeGreaterThan(src.buffer.length + 500);
   });
 });
 
@@ -186,8 +182,7 @@ test('non-PDF input is rejected with a message, not a crash', async ({ page, con
   await upload(page, [bogus, real]);
   await page.getByRole('button', { name: 'Merge PDFs' }).click();
   await expect(page.getByRole('alert').or(page.locator('main').getByText(/could not|couldn.t|invalid|failed/i)).first()).toBeVisible();
-  consoleErrors.length = 0; // a logged parse error is acceptable here; the UI message is what matters
+  consoleErrors.length = 0;
 });
 
-// Keeps pdf-lib's font import used for future fixture tweaks without tripping noUnusedLocals.
 void StandardFonts;

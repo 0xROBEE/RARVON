@@ -18,7 +18,6 @@ interface TargetInfo {
   label: string;
   hint: string;
   ext: string;
-  /** Not set for GIF, which is made frame by frame instead of by the video encoder. */
   container?: WriteContainer;
   codec?: VideoCodec;
 }
@@ -36,7 +35,6 @@ const TARGETS: TargetInfo[] = [
 const GIF_WIDTHS = [240, 320, 480, 640];
 
 export default function VideoConvertTool() {
-  /** Targets this device can actually make (tested, not assumed). */
   const [can, setCan] = useState<Set<Target> | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [info, setInfo] = useState<VideoInfo | null>(null);
@@ -108,7 +106,6 @@ export default function VideoConvertTool() {
 
   const base = file ? file.name.replace(/\.[^.]+$/, '') : '';
   const remove = () => { abortRef.current?.abort(); setFile(null); setInfo(null); setResult(null); setSrcUrl(null); };
-  // Offer every target this device can make, except a copy of exactly what the file already is.
   const sameAsSource = (x: TargetInfo) => x.container === info?.sourceFormat && x.codec === info?.videoCodec;
   const formats = TARGETS.filter((x) => (can ? can.has(x.value) : x.value === 'gif' || x.value === 'mp4' || x.value === 'webm') && !sameAsSource(x));
   const gifHeight = info ? Math.round((gifWidth * info.height) / info.width) : 0;

@@ -7,14 +7,12 @@ import { isBenchApp } from '../engine/info';
 import { updateAppPrefs, useAppPrefs } from '../lib/appPrefs';
 import { checkForUpdate, showTestNotice } from '../components/UpdateNotice';
 
-/** When this policy last changed. Update it with every change to the text. */
 const UPDATED = new Date(2026, 10, 25);
 
 function P({ children }: { children: ReactNode }) {
   return <p className="mt-3 text-sm leading-relaxed text-ink-2 sm:text-[15px]">{children}</p>;
 }
 
-/** A list item with a bold lead-in, e.g. "Your files are not uploaded." + explanation. */
 function Li({ lead, children }: { lead?: string; children: ReactNode }) {
   return (
     <li className="flex gap-2.5 text-sm leading-relaxed text-ink-2 sm:text-[15px]">
@@ -203,7 +201,6 @@ export default function Privacy() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
       <div className="lg:grid lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-12">
-        {/* Contents: a side list that follows you on wide screens */}
         <nav aria-label={tr('On this page')} className="hidden lg:block">
           <div className="sticky top-24">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-ink-3">{tr('On this page')}</p>
@@ -230,7 +227,6 @@ export default function Privacy() {
             <p className="mt-2 text-xs text-ink-3">{tr('Last updated {date}', { date: UPDATED.toLocaleDateString(getLang() === 'ar' ? 'ar' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) })}</p>
           </header>
 
-          {/* On phones and tablets: a jump menu */}
           <label className="mt-6 flex items-center gap-2 lg:hidden">
             <span className="text-xs font-medium text-ink-2">{tr('Jump to section')}</span>
             <select
@@ -271,7 +267,6 @@ export default function Privacy() {
   );
 }
 
-/** The update check's on/off switch, shown only inside the Rarvon app. */
 function UpdateSwitch() {
   const { updateCheck } = useAppPrefs();
   if (!isBenchApp()) return null;
@@ -290,7 +285,6 @@ function UpdateSwitch() {
   );
 }
 
-/** "Check now" and "Show a test notice", next to the switch (Rarvon app only). */
 function UpdateTools() {
   const [checking, setChecking] = useState(false);
   if (!isBenchApp()) return null;
@@ -309,7 +303,6 @@ function UpdateTools() {
   );
 }
 
-/** Which section is being read: the last one whose heading has passed the top quarter of the screen. */
 function useActiveSection(ids: string[]) {
   const [active, setActive] = useState(ids[0]);
   const key = ids.join('|');

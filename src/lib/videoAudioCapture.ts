@@ -1,11 +1,4 @@
 import { tr } from './i18n';
-/**
- * Plays a video file (muted, off-screen) and captures its audio track live
- * via captureStream(), recording the result. This works across arbitrary
- * video containers because it reuses the browser's own video decoder
- * instead of trying to demux the container ourselves — the trade-off is
- * that it runs in real time (about as long as the video itself).
- */
 export function extractAudioFromVideo(
   file: File,
   onProgress?: (fraction: number) => void,

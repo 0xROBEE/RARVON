@@ -2,11 +2,6 @@ import { useState } from 'react';
 import { ResultStage, StageButton } from '../../../components/tool/Stage';
 import { tr } from '../../../lib/i18n';
 
-// This tool is intentionally non-functional. A real short link needs a
-// server to remember where each code points, which this project doesn't
-// have yet. The form below is the real interface and calls a single
-// placeholder function — wire `createShortLink` up to a backend endpoint
-// (e.g. POST /api/links) to make this tool live without touching the UI.
 
 async function createShortLink(_longUrl: string): Promise<{ shortUrl: string }> {
   throw new Error(tr('No backend is connected yet.'));

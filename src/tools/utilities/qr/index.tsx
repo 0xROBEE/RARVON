@@ -7,7 +7,6 @@ import { tr } from '../../../lib/i18n';
 
 const SIZES = ['240', '320', '480', '640'] as const;
 type Size = (typeof SIZES)[number];
-/** Dark colours that still scan well on white. */
 const COLORS = [
   { value: '#14171c', name: 'Black' },
   { value: '#4338ca', name: 'Violet' },

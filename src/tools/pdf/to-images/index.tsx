@@ -21,7 +21,6 @@ const FORMATS: { value: Format; label: string; hint: string; mime?: string }[] =
   { value: 'bmp', label: 'BMP', hint: 'Uncompressed, for old programs' },
   { value: 'tiff', label: 'TIFF', hint: 'For printing and scanning' },
 ];
-/** Formats made by the browser itself only appear where this browser can make them. */
 function availableFormats() {
   const can = new Set(engine.image.canvasFormats().map((f) => f.mime));
   return FORMATS.filter((f) => !f.mime || can.has(f.mime));
@@ -31,7 +30,6 @@ async function encodePage(canvas: HTMLCanvasElement, format: Format): Promise<Bl
   const f = FORMATS.find((x) => x.value === format)!;
   if (f.mime) {
     if (format === 'jpg') {
-      // JPG has no transparency: put the page on white.
       const ctx = canvas.getContext('2d')!;
       ctx.globalCompositeOperation = 'destination-over';
       ctx.fillStyle = '#ffffff';
@@ -74,7 +72,6 @@ export default function PdfToImages() {
     setError(null);
   }
 
-  // Thumbnails of every page, filled in one by one.
   useEffect(() => {
     setPages([]);
     setPicked(new Set());

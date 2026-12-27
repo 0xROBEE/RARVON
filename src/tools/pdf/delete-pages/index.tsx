@@ -20,8 +20,6 @@ export default function DeletePdfPages() {
     const f = files[0];
     setResult(null);
     setError(null);
-    // Only show the page controls once the page count is known, so nothing
-    // typed into them can be overwritten by this load finishing.
     try {
       const count = await engine.pdf.pageCount(await f.arrayBuffer());
       setPageCount(count);

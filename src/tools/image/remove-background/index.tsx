@@ -26,9 +26,7 @@ interface Snapshot {
   base: Uint8Array | null;
   points: Point[];
   strokes: Stroke[];
-  /** Manual outlines (Pen / Lasso). When one is closed, it decides the cut-out. */
   outlines: Outline[];
-  /** False while the outline is being edited (the picture shows dimmed outside it). */
   outlineCut: boolean;
 }
 const EMPTY: Snapshot = { base: null, points: [], strokes: [], outlines: [], outlineCut: false };
@@ -37,7 +35,6 @@ const dist = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
 const COLOURS = ['#ffffff', '#000000', '#f3f4f6', '#fde047', '#f87171', '#60a5fa', '#4ade80'];
 const ZOOMS = [1, 1.5, 2, 3, 4];
 
-/** WebGPU with half-precision support, which the high-quality model needs. */
 async function detectHqSupport() {
   try {
     const gpu = (navigator as unknown as { gpu?: { requestAdapter: () => Promise<{ features: Set<string> } | null> } }).gpu;
@@ -57,12 +54,11 @@ export default function RemoveBackground() {
   const future = useRef<Snapshot[]>([]);
   const [hist, setHist] = useState({ undo: 0, redo: 0 });
   const [tool, setTool] = useState<Tool>('select');
-  // Selected tool determines which options panel is shown.
   const [panel, setPanel] = useState<Panel>('auto');
   const [selectAdd, setSelectAdd] = useState(true);
   const [brush, setBrush] = useState(30);
   const [softness, setSoftness] = useState(1);
-  const [background, setBackground] = useState<string | null>(null); // null = transparent
+  const [background, setBackground] = useState<string | null>(null);
   const [crop, setCrop] = useState(false);
   const [padding, setPadding] = useState(20);
   const [showBefore, setShowBefore] = useState(false);
@@ -74,7 +70,6 @@ export default function RemoveBackground() {
   const [sizes, setSizes] = useState<{ standard: number; hq: number } | null>(null);
   const [result, setResult] = useState<{ url: string; name: string; size: number } | null>(null);
   const [cursor, setCursor] = useState<{ x: number; y: number } | null>(null);
-  // Manual outline
   const [outlineMode, setOutlineMode] = useState<'pen' | 'lasso'>('pen');
   const [nextHole, setNextHole] = useState(false);
   const [selPt, setSelPt] = useState<{ id: string; i: number } | null>(null);
@@ -102,7 +97,6 @@ export default function RemoveBackground() {
     if (result) URL.revokeObjectURL(result.url);
   }, [result]);
 
-  // ---- Load a picture
   const handleFile = async (files: File[]) => {
     const f = files[0];
     if (!f) return;
@@ -133,7 +127,6 @@ export default function RemoveBackground() {
       setResult(null);
       setShowBefore(false);
       setZoom(1);
-      // Bring the whole work area (tools, picture, output) onto the screen.
       requestAnimationFrame(() => toolRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     } catch {
       setError(tr("“{0}” couldn't be opened as a picture.", { 0: f.name }));
@@ -149,7 +142,6 @@ export default function RemoveBackground() {
     setSnap(EMPTY);
   };
 
-  // ---- History
   const snapRef = useRef(snap);
   snapRef.current = snap;
   const syncHist = () => setHist({ undo: past.current.length, redo: future.current.length });
@@ -161,7 +153,6 @@ export default function RemoveBackground() {
     setHist({ undo: past.current.length, redo: 0 });
     setResult(null);
   }, []);
-  // Live edits while dragging, recorded as one undo step when the drag ends.
   const dragBase = useRef<Snapshot | null>(null);
   const liveSet = (next: Snapshot) => {
     dragBase.current ??= snapRef.current;
@@ -198,7 +189,6 @@ export default function RemoveBackground() {
     setResult(null);
   };
 
-  // ---- AI
   const ensureRemover = async () => {
     if (!remover.current) {
       remover.current = await engine.ai.backgroundRemover();
@@ -235,8 +225,6 @@ export default function RemoveBackground() {
     void run('Selecting…', (r) => r.select(points), (mask) => ({ ...snapRef.current, base: mask, points }));
   };
 
-  // ---- Mask and drawing
-  // The AI mask as a canvas (work size), rebuilt only when it changes.
   const baseCanvas = useRef<{ base: Uint8Array; canvas: HTMLCanvasElement } | null>(null);
   const baseToCanvas = (base: Uint8Array) => {
     if (baseCanvas.current?.base === base) return baseCanvas.current.canvas;
@@ -255,7 +243,6 @@ export default function RemoveBackground() {
     return c;
   };
 
-  /** Draws the final keep-mask into `target` at `scale` × work size (1 for the preview, full size for export). */
   const renderMaskTo = useCallback((target: HTMLCanvasElement, scale: number, s: Snapshot, extraStroke: Stroke | null) => {
     const ctx = target.getContext('2d')!;
     const W = target.width;
@@ -265,7 +252,6 @@ export default function RemoveBackground() {
     ctx.clearRect(0, 0, W, H);
     if (hasClosedOutline(s.outlines)) {
       drawOutlineMask(ctx, s.outlines, refine, scale);
-      // Refine hair: inside a thin band along the line, use the AI's soft edge instead.
       if (refine.hair && s.base) {
         const band = document.createElement('canvas');
         band.width = W;
@@ -308,7 +294,6 @@ export default function RemoveBackground() {
       } else ctx.stroke();
     }
     ctx.restore();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refine, work]);
 
   const renderMask = useCallback(() => {
@@ -343,7 +328,6 @@ export default function RemoveBackground() {
       return;
     }
     if (editingOutline) {
-      // While outlining: the whole picture, dimmed outside the outline.
       ctx.drawImage(wc, 0, 0);
       if (hasClosedOutline(snapRef.current.outlines)) {
         const dim = document.createElement('canvas');
@@ -369,7 +353,6 @@ export default function RemoveBackground() {
   const hasCutout = Boolean(snap.base) || snap.strokes.length > 0 || hasClosedOutline(snap.outlines);
   const openOutline = snap.outlines.find((o) => !o.closed) ?? null;
 
-  // Points keep the same on-screen size at any zoom.
   useEffect(() => {
     const c = viewRef.current;
     if (!c || !work) return;
@@ -383,7 +366,6 @@ export default function RemoveBackground() {
     return { x: ((e.clientX - rect.left) / rect.width) * work!.w, y: ((e.clientY - rect.top) / rect.height) * work!.h, scale: work!.w / rect.width };
   };
 
-  // ---- Manual outline: drawing and reshaping
   const track = (onMove: (p: Vec, ev: PointerEvent) => void, onUp?: () => void) => {
     const move = (ev: PointerEvent) => onMove(toWork(ev), ev);
     const up = () => {
@@ -412,7 +394,6 @@ export default function RemoveBackground() {
     });
   };
 
-  // Pen: dragging while placing a point pulls out curve handles.
   const dragNewHandles = (id: string, i: number, start: Vec) => {
     track((p) => {
       if (dist(p, start) < 3 * viewScale) return;
@@ -442,7 +423,6 @@ export default function RemoveBackground() {
       dragNewHandles(o.id, o.points.length - 1, p);
       return;
     }
-    // Click on a line: add a point there and drag it.
     for (const o of s.outlines) {
       const near = nearestOnOutline(o, p, refine.smooth);
       if (near.dist < tol * 0.8) {
@@ -476,7 +456,6 @@ export default function RemoveBackground() {
       );
       return;
     }
-    // Pen: start a new outline.
     const o: Outline = { id: newId(), points: [{ x: p.x, y: p.y }], closed: false, hole: nextHole };
     liveSet(withOutline(s, o));
     setSelPt({ id: o.id, i: 0 });
@@ -512,7 +491,6 @@ export default function RemoveBackground() {
       if (!o) return;
       const pt = o.points[i];
       const other = which === 'hin' ? 'hout' : 'hin';
-      // Handles stay mirrored (smooth) unless Alt is held (sharp bend).
       const mirrored = ev.altKey ? pt[other] : { x: 2 * pt.x - p.x, y: 2 * pt.y - p.y };
       const pts = o.points.map((q, k) => (k === i ? { ...q, [which]: p, [other]: mirrored } : q));
       liveSet(withOutline(snapRef.current, { ...o, points: pts }));
@@ -522,7 +500,6 @@ export default function RemoveBackground() {
   const outlineFromSelection = () => {
     const mc = maskRef.current;
     if (!mc || !work) return;
-    // Trace what is selected now (AI selection plus brush), ignoring any old outline.
     const tmp = document.createElement('canvas');
     tmp.width = work.w;
     tmp.height = work.h;
@@ -560,7 +537,7 @@ export default function RemoveBackground() {
     }
     const { x, y, scale } = toWork(e);
     if (tool === 'select') {
-      if (e.button === 2) return; // handled by onContextMenu
+      if (e.button === 2) return;
       addPoint({ x, y, positive: selectAdd && !e.altKey });
       return;
     }
@@ -587,7 +564,6 @@ export default function RemoveBackground() {
     commit({ ...snap, strokes: [...snap.strokes, s] });
   };
 
-  // ---- Keyboard: undo/redo, before/after
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).closest('input, textarea, select')) return;
@@ -623,7 +599,6 @@ export default function RemoveBackground() {
     return () => window.removeEventListener('keydown', onKey);
   });
 
-  // ---- Export at full resolution
   const exportPng = async () => {
     if (!img || !work || !maskRef.current || !workImgRef.current) return;
     setBusy(tr("Making the PNG…"));
@@ -633,7 +608,6 @@ export default function RemoveBackground() {
       const full = document.createElement('canvas');
       full.width = W;
       full.height = H;
-      // The keep-mask is rendered at full size, so outline edges stay sharp.
       const fullMask = document.createElement('canvas');
       fullMask.width = W;
       fullMask.height = H;
@@ -692,7 +666,6 @@ export default function RemoveBackground() {
       </div>
 
       <div className="grid gap-3 lg:grid-cols-[52px_230px_minmax(0,1fr)_230px] lg:gap-4">
-        {/* Tool icons (a row on phones, a column on wide screens) */}
         <div className="flex gap-1.5 lg:flex-col" role="tablist" aria-label={tr("Cut-out tools")}>
           {RAIL.map((r) => (
             <button
@@ -714,7 +687,6 @@ export default function RemoveBackground() {
           ))}
         </div>
 
-        {/* Options of the chosen tool; Edges pinned at the bottom */}
         <div className="flex min-h-0 flex-col rounded-xl border border-line bg-elevated lg:h-[max(420px,calc(100vh-12rem))]" data-testid="tool-panel">
           <div key={panel} className="tool-panel-in grid min-h-0 flex-1 content-start gap-2.5 overflow-y-auto p-3">
             {panel === 'auto' && (
@@ -814,13 +786,11 @@ export default function RemoveBackground() {
             )}
           </div>
 
-          {/* Always visible */}
           <div className="border-t border-line p-3">
             <Range label={tr("Edge softness")} value={softness} min={0} max={10} step={0.5} onChange={setSoftness} format={(v) => (v === 0 ? tr('Sharp') : `${v}`)} />
           </div>
         </div>
 
-        {/* Canvas */}
         <div className="order-first min-w-0 lg:order-none">
           <div
             className="relative grid max-h-[max(420px,calc(100vh-12rem))] min-h-[320px] place-items-center overflow-auto rounded-xl border border-line"
@@ -891,7 +861,6 @@ export default function RemoveBackground() {
             )}
           </div>
 
-          {/* Bottom bar */}
           <div className="mt-2 flex flex-wrap items-center gap-2">
             <IconBtn label={tr("Undo")} onClick={undo} disabled={!hist.undo || pending} icon="M9 14L4 9l5-5M4 9h11a5 5 0 010 10h-3" />
             <IconBtn label={tr("Redo")} onClick={redo} disabled={!hist.redo || pending} icon="M15 14l5-5-5-5M20 9H9a5 5 0 000 10h3" />
@@ -922,7 +891,6 @@ export default function RemoveBackground() {
           </p>
         </div>
 
-        {/* Output */}
         <div className="grid content-start gap-3 sm:grid-cols-2 lg:grid-cols-1">
           <Section title={tr("Background")}>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -976,7 +944,6 @@ export default function RemoveBackground() {
   );
 }
 
-/** Draws the picture keeping only what the mask covers, with optional soft edges and a solid background. */
 function composite(ctx: CanvasRenderingContext2D, W: number, H: number, image: CanvasImageSource, mask: HTMLCanvasElement, softness: number, background: string | null) {
   ctx.save();
   ctx.clearRect(0, 0, W, H);
@@ -994,7 +961,6 @@ function composite(ctx: CanvasRenderingContext2D, W: number, H: number, image: C
   ctx.restore();
 }
 
-/** Bounding box of the clearly visible (at least half opaque) part of the mask. */
 function maskBounds(mask: HTMLCanvasElement) {
   const { width: w, height: h } = mask;
   const data = mask.getContext('2d')!.getImageData(0, 0, w, h).data;
@@ -1019,7 +985,6 @@ function PanelTitle({ children }: { children: ReactNode }) {
   return <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-3">{children}</p>;
 }
 
-/** Every action in the tool panel is a real, bordered button with an icon. */
 function ActionButton({ children, onClick, icon, active, disabled, variant = 'default', title, testId }: {
   children: ReactNode; onClick: () => void; icon: string; active?: boolean; disabled?: boolean; variant?: 'default' | 'primary' | 'danger'; title?: string; testId?: string;
 }) {

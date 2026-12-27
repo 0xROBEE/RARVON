@@ -20,7 +20,6 @@ function encodeText(s: string): string {
 function decodeText(s: string): Decoded {
   let bytes: Uint8Array;
   try {
-    // Accept URL-safe Base64 (-, _) and missing padding as well.
     const clean = s.replace(/\s+/g, '').replace(/-/g, '+').replace(/_/g, '/');
     const padded = clean + '='.repeat((4 - (clean.length % 4)) % 4);
     bytes = Uint8Array.from(atob(padded), (c) => c.charCodeAt(0));
@@ -30,7 +29,6 @@ function decodeText(s: string): Decoded {
   try {
     return { text: new TextDecoder('utf-8', { fatal: true }).decode(bytes) };
   } catch {
-    // Valid Base64, but the data isn't text (an image, a PDF…): offer it as a file.
     return { binary: bytes };
   }
 }

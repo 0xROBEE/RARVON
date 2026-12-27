@@ -1,10 +1,6 @@
 import type { Aspect, TextClip, Timeline } from './types';
 import { ASPECTS, fadeAlpha, visualDuration, visualAt } from './types';
 
-/**
- * Draws one frame of the project. The preview and the export both call this,
- * so what you see while editing is what the exported MP4 contains.
- */
 
 export interface VisualLayer {
   source: CanvasImageSource;
@@ -102,14 +98,12 @@ export function drawText(ctx: CanvasRenderingContext2D, W: number, H: number, cl
   ctx.restore();
 }
 
-/** Text clips showing at time t, with their fade opacity. */
 export function textsAt(tl: Timeline, t: number) {
   return tl.text
     .filter((c) => t >= c.start && t < c.start + c.duration)
     .map((clip) => ({ clip, alpha: fadeAlpha(t - clip.start, clip.duration, clip.fadeIn, clip.fadeOut) }));
 }
 
-/** The video-track clip at t plus its fade opacity. */
 export function visualStateAt(tl: Timeline, t: number) {
   const hit = visualAt(tl.video, t);
   if (!hit) return null;

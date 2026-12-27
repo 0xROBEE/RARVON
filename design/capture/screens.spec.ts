@@ -3,25 +3,17 @@ import { join } from 'node:path';
 import type { Page } from '@playwright/test';
 import { test as base, expect, upload, makePdf, makeImage, makeWebm, makeWav } from '../../e2e/helpers';
 
-/**
- * Photographs Rarvon's real screens for the design map (design/README.md).
- * Each picture is saved with a small JSON note: which flow it belongs to, its
- * title, its variant, and the arrows that leave it (labelled with the button
- * that leads to the next screen). `node design/build-map.mjs` turns them into
- * the canvas and the Figma pack.
- */
 
 const OUT = join(process.cwd(), 'design', 'screens');
 mkdirSync(OUT, { recursive: true });
 
 const SITE = 'http://localhost:4321';
-const DEMO = 'http://localhost:5180'; // the website with a (pretend) app download link
-const APP = 'http://127.0.0.1:47821'; // Rarvon for desktop (the Rarvon Engine with FFmpeg)
+const DEMO = 'http://localhost:5180';
+const APP = 'http://127.0.0.1:47821';
 
 type Variant = 'desktop' | 'phone' | 'arabic' | 'app' | 'download-on';
 type Theme = 'light' | 'dark';
 
-/** Every screen is taken twice: the "light" and "dark" projects in playwright.design.config.ts. */
 const test = base.extend<{ theme: Theme }>({ theme: ['light', { option: true }] });
 let THEME: Theme = 'light';
 interface Arrow { to: string; label: string }
@@ -38,7 +30,6 @@ async function shot(page: Page, id: string, s: Shot) {
   const full = s.full !== false;
   const docH = full ? await page.evaluate(() => document.documentElement.scrollHeight) : vp.height;
   const height = Math.min(docH, MAX_HEIGHT);
-  // Dark screens get their own id, and so do the screens their arrows point to.
   const dark = THEME === 'dark';
   const fid = dark ? `${id}-dark` : id;
   await page.screenshot({

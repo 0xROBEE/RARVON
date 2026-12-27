@@ -19,7 +19,6 @@ function downloadText(text: string, filename: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Pages with fewer meaningful characters than this are treated as scanned images. */
 const MIN_TEXT_CHARS = 15;
 
 export default function PdfToText() {
@@ -28,7 +27,6 @@ export default function PdfToText() {
   const [pages, setPages] = useState<PdfPageText[]>([]);
   const [ocrDone, setOcrDone] = useState<Set<number>>(new Set());
   const [separators, setSeparators] = useState(true);
-  /** The user's edits; null while the text simply mirrors the extracted pages. */
   const [editedText, setEditedText] = useState<string | null>(null);
   const [lang, setLang] = useState('ara');
   const [withEnglish, setWithEnglish] = useState(true);
@@ -43,7 +41,6 @@ export default function PdfToText() {
     [pages, ocrDone],
   );
 
-  // The combined text mirrors the pages until the user edits it.
   const generated = useMemo(
     () =>
       pages

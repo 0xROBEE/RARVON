@@ -4,7 +4,6 @@ import type { ReactNode } from 'react';
 export interface PendingResult {
   url: string;
   filename: string;
-  /** Route of the tool that produced it — never offered back to that same tool. */
   source?: string;
 }
 
@@ -12,9 +11,7 @@ interface WorkspaceContextValue {
   pending: PendingResult | null;
   setPending: (result: PendingResult) => void;
   clearPending: () => void;
-  /** Marks a result URL as in use (e.g. by a mounted DownloadButton). */
   retainUrl: (url: string) => void;
-  /** Releases a result URL; blob: URLs are revoked once nothing uses them. */
   releaseUrl: (url: string) => void;
 }
 
@@ -22,10 +19,6 @@ const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
 
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [pending, setPendingState] = useState<PendingResult | null>(null);
-  // Reference counts for result blob: URLs. A URL stays alive while a
-  // DownloadButton shows it or while it's the chaining "pending" result,
-  // and is revoked once neither holds it — otherwise every processed file
-  // stays in memory until the tab closes.
   const refCounts = useRef(new Map<string, number>());
 
   const retainUrl = useCallback((url: string) => {
@@ -42,8 +35,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     if (url.startsWith('blob:')) URL.revokeObjectURL(url);
   }, []);
 
-  // Side effects (retain/release) live outside the state updater so React's
-  // StrictMode double-invocation of updaters can't double-count.
   const pendingRef = useRef<PendingResult | null>(null);
 
   const setPending = useCallback(
@@ -80,18 +71,12 @@ export function useWorkspace() {
   return ctx;
 }
 
-/** Fetches a previously-created blob: URL back into a real File, so it can
- * be handed to another tool's onFiles callback exactly like a fresh upload. */
 export async function pendingResultToFile(result: PendingResult): Promise<File> {
   const res = await fetch(result.url);
   const blob = await res.blob();
   return new File([blob], result.filename, { type: blob.type });
 }
 
-/** Light compatibility check so a tool only offers to continue with a
- * result that's actually plausible for it — e.g. don't offer a PDF on an
- * image-only tool. Category-based on file extension, not exact MIME
- * matching, since we deliberately don't fetch the blob just to check this. */
 const EXTENSION_CATEGORY: Record<string, string[]> = {
   jpg: ['image'], jpeg: ['image'], png: ['image'], webp: ['image'], avif: ['image'],
   gif: ['image'], bmp: ['image'], ico: ['image'], tif: ['image'], tiff: ['image'],
@@ -108,13 +93,13 @@ export function isLikelyCompatible(filename: string, accept?: string): boolean {
   if (!accept) return true;
   const ext = filename.split('.').pop()?.toLowerCase() ?? '';
   const kinds = EXTENSION_CATEGORY[ext];
-  if (!kinds) return true; // unrecognized extension — don't block on it, let the user judge
+  if (!kinds) return true;
 
   const patterns = accept.split(',').map((p) => p.trim().toLowerCase()).filter(Boolean);
   return patterns.some((p) => {
-    if (p.startsWith('.')) return p.slice(1) === ext; // '.svg' style
-    if (kinds.includes(p)) return true; // exact match, e.g. 'application/pdf'
-    const family = p.split('/')[0]; // 'image/*' or 'video/mp4' -> 'image' / 'video'
+    if (p.startsWith('.')) return p.slice(1) === ext;
+    if (kinds.includes(p)) return true;
+    const family = p.split('/')[0];
     return kinds.includes(family);
   });
 }

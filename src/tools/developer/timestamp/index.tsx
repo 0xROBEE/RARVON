@@ -5,7 +5,6 @@ import { getLang, tr } from '../../../lib/i18n';
 
 type Unit = 'seconds' | 'milliseconds';
 
-/** "in 2 days", "3 hours ago" in the interface language. */
 function relative(ms: number, now: number): string {
   const rtf = new Intl.RelativeTimeFormat(getLang(), { numeric: 'auto' });
   const diff = (ms - now) / 1000;
@@ -36,7 +35,6 @@ export default function TimestampTool() {
   const validInput = !Number.isNaN(fromInput.getTime());
 
   function changeUnit(u: Unit) {
-    // Keep the same moment when switching units.
     if (ms !== null) setUnixInput(String(u === 'seconds' ? Math.floor(ms / 1000) : ms));
     setUnit(u);
   }

@@ -1,6 +1,3 @@
-// Lists English strings passed to tr() that have no Arabic translation yet.
-//   node scripts/i18n-missing.mjs          print count and the missing keys
-//   node scripts/i18n-missing.mjs --json   print them as a JSON array
 import ts from 'typescript';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -13,7 +10,6 @@ function files(p) {
   return readdirSync(p).flatMap((f) => files(join(p, f)));
 }
 
-/** Keys of a `Record<string, string>` object literal exported from a dictionary file. */
 function dictKeys(file) {
   const sf = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
   const keys = new Set();
@@ -26,7 +22,7 @@ function dictKeys(file) {
 }
 
 const known = new Set([...dictKeys(join(ROOT, 'src/lib/i18n/ar-registry.ts')), ...dictKeys(join(ROOT, 'src/lib/i18n/ar-ui.ts'))]);
-const used = new Map(); // key -> first file
+const used = new Map();
 for (const file of files(join(ROOT, 'src'))) {
   if (/[\\/]i18n[\\/]/.test(file)) continue;
   const src = readFileSync(file, 'utf8');

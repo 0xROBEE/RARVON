@@ -3,12 +3,6 @@ import { PDFDocument, PDFName, PDFDict, PDFArray, PDFHexString, StandardFonts, d
 import { test, expect, upload, download, openTool, makePdf, makeImage, pdfInfo, pdfText } from './helpers';
 import type { UploadFile } from './helpers';
 
-/**
- * PDF Editor, driven through its real UI. Placement is verified by opening
- * the exported PDF in the editor again and measuring colored pixels in the
- * rendered page image; Arabic text is verified by reading the rendered page
- * back with the app's own OCR tool.
- */
 
 async function geometryPdf(): Promise<UploadFile> {
   const doc = await PDFDocument.create();
@@ -16,8 +10,8 @@ async function geometryPdf(): Promise<UploadFile> {
   for (let i = 0; i < 3; i++) {
     const p = doc.addPage([595, 842]);
     p.drawText(`Page ${i + 1}`, { x: 40, y: 780, size: 24, font });
-    if (i === 1) p.setRotation(degrees(90)); // page with its own /Rotate
-    if (i === 2) p.setCropBox(50, 100, 400, 600); // page with a crop box
+    if (i === 1) p.setRotation(degrees(90));
+    if (i === 2) p.setCropBox(50, 100, 400, 600);
   }
   return { name: 'geometry.pdf', mimeType: 'application/pdf', buffer: Buffer.from(await doc.save()) };
 }
@@ -34,7 +28,6 @@ async function tool(page: Page, name: string) {
   await page.getByRole('toolbar', { name: 'Editing tools' }).getByRole('button', { name, exact: true }).click();
 }
 
-/** Drags between two points given as fractions of the page element's on-screen box. */
 async function dragOnPage(page: Page, from: [number, number], to: [number, number]) {
   const b = (await pageEl(page).boundingBox())!;
   await page.mouse.move(b.x + b.width * from[0], b.y + b.height * from[1]);
@@ -58,7 +51,6 @@ async function exportPdf(page: Page) {
   return (await download(page)).buffer;
 }
 
-/** Re-opens a PDF in the editor and returns page n's rendered image as a data URL. */
 async function renderedPage(page: Page, pdf: Buffer, n: number) {
   await openEditor(page, { name: 'check.pdf', mimeType: 'application/pdf', buffer: pdf });
   if (n > 1) await goToPage(page, n);
@@ -67,7 +59,6 @@ async function renderedPage(page: Page, pdf: Buffer, n: number) {
   return (await page.getByAltText('Page', { exact: true }).getAttribute('src'))!;
 }
 
-/** Bounding box (fractions of the page) of pixels matching a color class. */
 async function colorBox(page: Page, dataUrl: string, kind: 'green' | 'blue' | 'red' | 'dark', maxY = 1) {
   return page.evaluate(
     async ({ dataUrl, kind, maxY }) => {
@@ -131,7 +122,6 @@ test.describe('PDF Editor', () => {
     await page.keyboard.type('تم إصدار Rarvon في شهر March');
     await page.keyboard.press('Enter');
     const pdf = await exportPdf(page);
-    // Read the exported page back with the app's own OCR.
     const src = await renderedPage(page, pdf, 1);
     await openTool(page, '/tools/image/to-text');
     await page.getByLabel('Language of the text').selectOption('ara');
@@ -162,14 +152,12 @@ test.describe('PDF Editor', () => {
     for (const n of [1, 2, 3]) {
       const img = await renderedPage(page, pdf, n);
       const box = await colorBox(page, img, 'blue');
-      // The rectangle sits in the displayed top-left corner on every page.
       expect(box, `page ${n}`).not.toBeNull();
       expect(box!.x0).toBeLessThan(0.06);
       expect(box!.y0).toBeLessThan(0.06);
       expect(box!.x1).toBeGreaterThan(0.2);
       expect(box!.x1).toBeLessThan(0.3);
     }
-    // Rotated page keeps landscape proportions after export.
     const p2 = await colorBox(page, await renderedPage(page, pdf, 2), 'blue');
     expect(p2!.aspect).toBeGreaterThan(1.3);
   });
@@ -181,14 +169,13 @@ test.describe('PDF Editor', () => {
     await tool(page, 'Shapes');
     await page.getByRole('button', { name: 'Rectangle' }).click();
     await chooseColor(page, '#1c7ed6');
-    // Visual top-left of the rotated page.
     await dragOnPage(page, [0.05, 0.05], [0.3, 0.2]);
     const pdf = await exportPdf(page);
     const box = await colorBox(page, await renderedPage(page, pdf, 1), 'blue');
     expect(box).not.toBeNull();
     expect(box!.x0).toBeLessThan(0.1);
     expect(box!.y0).toBeLessThan(0.1);
-    expect(box!.aspect).toBeGreaterThan(1.3); // page is landscape after the rotation
+    expect(box!.aspect).toBeGreaterThan(1.3);
   });
 
   test('underline, shapes (rect, ellipse, arrow) and an image are exported', async ({ page }) => {
@@ -213,15 +200,15 @@ test.describe('PDF Editor', () => {
     const pdf = await exportPdf(page);
     const doc = await PDFDocument.load(pdf);
     const xobjects = doc.getPage(0).node.Resources()?.lookup(PDFName.of('XObject'), PDFDict);
-    expect(xobjects?.keys().length ?? 0).toBeGreaterThanOrEqual(1); // the inserted image
+    expect(xobjects?.keys().length ?? 0).toBeGreaterThanOrEqual(1);
 
     const render = await renderedPage(page, pdf, 1);
     const blue = await colorBox(page, render, 'blue');
     expect(blue).not.toBeNull();
-    expect(blue!.x1).toBeGreaterThan(0.85); // ellipse reaches the right
-    expect(blue!.y1).toBeGreaterThan(0.58); // arrow lower down
-    const green = await colorBox(page, render, 'green', 0.3); // top band only (the inserted photo has green in it)
-    expect(green).not.toBeNull(); // underline along the bottom of the dragged band
+    expect(blue!.x1).toBeGreaterThan(0.85);
+    expect(blue!.y1).toBeGreaterThan(0.58);
+    const green = await colorBox(page, render, 'green', 0.3);
+    expect(green).not.toBeNull();
     expect(green!.y0).toBeGreaterThan(0.06);
     expect(green!.y1).toBeLessThan(0.1);
     expect(green!.x1 - green!.x0).toBeGreaterThan(0.4);
@@ -260,7 +247,7 @@ test.describe('PDF Editor', () => {
 
   test('redaction removes the underlying text and keeps page proportions', async ({ page }) => {
     await openEditor(page, await geometryPdf());
-    await goToPage(page, 2); // page with its own rotation
+    await goToPage(page, 2);
     await expect(page.getByText('Page 2 / 3')).toBeVisible();
     await tool(page, 'Redact');
     await dragOnPage(page, [0.02, 0.02], [0.6, 0.2]);
@@ -268,10 +255,10 @@ test.describe('PDF Editor', () => {
     const info = await pdfInfo(pdf);
     const p = info.pages[1];
     const [w, h] = p.rotation % 180 ? [p.h, p.w] : [p.w, p.h];
-    expect(w).toBeGreaterThan(h); // still landscape as displayed
+    expect(w).toBeGreaterThan(h);
     const text = await pdfText(pdf);
     expect(text[1]).not.toContain('Page 2');
-    expect(text[0]).toContain('Page 1'); // other pages untouched
+    expect(text[0]).toContain('Page 1');
   });
 
   test('undo and redo an annotation', async ({ page }) => {
@@ -286,5 +273,4 @@ test.describe('PDF Editor', () => {
   });
 });
 
-// Keep imports referenced for type-only helpers used above.
 void rgb;

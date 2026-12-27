@@ -13,13 +13,11 @@ import { tr } from '../../../lib/i18n';
 
 type Choice = AudioTarget | 'original';
 
-/** File extension the original audio track is saved with. */
 const ORIGINAL_EXT: Record<string, string> = { aac: 'm4a', opus: 'ogg', vorbis: 'ogg', mp3: 'mp3', flac: 'flac' };
 
 export default function ExtractAudioTool() {
   const [file, setFile] = useState<File | null>(null);
   const [info, setInfo] = useState<AudioInfo | null>(null);
-  /** True when the container can't be read directly and the real-time capture fallback is used. */
   const [useCapture, setUseCapture] = useState(false);
   const [targets, setTargets] = useState<Set<AudioTarget>>(new Set(['wav']));
   const [choice, setChoice] = useState<Choice>('original');

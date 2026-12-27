@@ -17,7 +17,6 @@ const DEBOUNCE_MS = 300;
 
 type Fit = 'cover' | 'contain' | 'stretch';
 
-/** Draws `img` into a w×h canvas: crop to fill, fit inside (letterbox), or stretch. */
 function drawFitted(ctx: CanvasRenderingContext2D, img: HTMLImageElement, w: number, h: number, fit: Fit) {
   const iw = img.naturalWidth;
   const ih = img.naturalHeight;
@@ -106,9 +105,6 @@ export default function ImageResize() {
     setDimensions(w, h);
   }
 
-  // Debounced "live" re-encode: this is a real encode of the current target
-  // canvas, not a formula-based guess, so the size shown is accurate for
-  // these exact settings — just possibly a beat behind the very latest drag.
   useEffect(() => {
     if (!img || !format) return;
     setEstimating(true);
@@ -144,7 +140,6 @@ export default function ImageResize() {
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
     } catch {
-      // Ignore — fall back to uncaptured pointer tracking.
     }
     e.preventDefault();
     dragRef.current = { startX: e.clientX, startY: e.clientY, startW: width, startH: height };

@@ -16,18 +16,11 @@ const NOTES: Record<string, string> = {
   jszip: 'Dual-licensed (MIT or GPL-3.0-or-later); Rarvon uses it under the MIT license.',
 }
 
-/** The language packages are MIT, but the recognition models inside them come from Google's Tesseract project. */
 const TESSDATA_NOTE = 'The trained language model inside comes from tesseract-ocr/tessdata_best (https://github.com/tesseract-ocr/tessdata_best), licensed under Apache-2.0.';
 const noteFor = (name: string) => NOTES[name] ?? (name.startsWith('@tesseract.js-data/') ? TESSDATA_NOTE : '');
 
-/**
- * Packages found in worker bundles. Vite builds each worker as its own bundle
- * (before the main bundle finishes), so the worker plugin records what it saw
- * here and the main plugin adds it to the report.
- */
 const workerPackages = new Set<string>()
 
-/** Returns the package name for a path inside node_modules, or null. */
 function packageOf(file: string): string | null {
   const norm = file.split(sep).join('/')
   const i = norm.lastIndexOf('/node_modules/')
@@ -52,12 +45,6 @@ function readPkg(root: string, name: string): PkgInfo | null {
   }
 }
 
-/**
- * Lists every npm package whose code or files end up in the production build
- * (JS modules, fonts, OCR engine/language data), then emits
- * /licenses/third-party.txt with each package's license text and refreshes the
- * summary table in THIRD_PARTY_LICENSES.md.
- */
 export interface ModelLicense {
   id: string
   license: string
@@ -80,7 +67,6 @@ function collect(bundle: Rollup.OutputBundle, root: string, into: Set<string>) {
   }
 }
 
-/** Add to `worker.plugins` so packages used only inside Web Workers are credited too. */
 export function workerLicenses(): Plugin {
   const root = resolve(import.meta.dirname, '..')
   return {
@@ -92,10 +78,8 @@ export function workerLicenses(): Plugin {
   }
 }
 
-/** Where the last build's credits are kept, so the Credits page also works in development. */
 const SNAPSHOT = 'scripts/credits-snapshot.json'
 
-/** Serves /licenses/credits.json from the last build's snapshot while developing. */
 export function creditsDevServer(): Plugin {
   const root = resolve(import.meta.dirname, '..')
   return {
@@ -146,7 +130,6 @@ export function licenseReport(extraPackages: () => string[], models: () => Model
       ].join('\n')
       this.emitFile({ type: 'asset', fileName: 'licenses/third-party.txt', source: txt })
 
-      // The same list as data for the /credits page.
       const credits = JSON.stringify({
         packages: pkgs.map((p) => ({ name: p.name, version: p.version, license: p.license, repository: p.repository.replace(/^git:\/\//, 'https://'), note: noteFor(p.name), text: p.text })),
         models: models().map((m) => ({ id: m.id, revision: m.revision.slice(0, 10), license: m.license, url: `https://huggingface.co/${m.id}` })),

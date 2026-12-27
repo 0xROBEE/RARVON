@@ -3,7 +3,6 @@ import clsx from 'clsx';
 import { toggleFavorite, useAppPrefs } from '../lib/appPrefs';
 import { tr } from '../lib/i18n';
 
-/** The ★ that adds a tool to "Favourite tools" on the home page (Rarvon app only). */
 export default function FavoriteStar({ toolKey, name }: { toolKey: string; name: string }) {
   const { favorites } = useAppPrefs();
   const on = favorites.includes(toolKey);

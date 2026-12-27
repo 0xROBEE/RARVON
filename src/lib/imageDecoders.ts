@@ -1,8 +1,3 @@
-/**
- * Readers for image formats browsers can't open themselves: TIFF, TGA,
- * PPM/PGM/PBM and ICNS. Each returns plain RGBA pixels. No libraries; the
- * only compression they need (Deflate) comes from the browser.
- */
 
 export interface Pixels {
   width: number;
@@ -14,7 +9,6 @@ export class UnsupportedImageError extends Error {}
 
 const ext = (name: string) => name.split('.').pop()?.toLowerCase() ?? '';
 
-/** Which of these readers handles a file, by name and by its first bytes. */
 export function customImageKind(name: string, head: Uint8Array): 'tiff' | 'tga' | 'pnm' | 'icns' | null {
   const e = ext(name);
   if ((head[0] === 0x49 && head[1] === 0x49 && head[2] === 42) || (head[0] === 0x4d && head[1] === 0x4d && head[3] === 42)) return 'tiff';
@@ -35,14 +29,13 @@ export async function decodeCustomImage(file: File): Promise<Pixels | Blob> {
   }
 }
 
-// ---------- PPM / PGM / PBM ----------
 
 function decodePnm(b: Uint8Array): Pixels {
   let p = 0;
   const token = () => {
     for (;;) {
       while (p < b.length && /\s/.test(String.fromCharCode(b[p]))) p++;
-      if (b[p] === 0x23) { while (p < b.length && b[p] !== 0x0a) p++; continue; } // comment
+      if (b[p] === 0x23) { while (p < b.length && b[p] !== 0x0a) p++; continue; }
       break;
     }
     const s = p;
@@ -59,12 +52,11 @@ function decodePnm(b: Uint8Array): Pixels {
   const ascii = kind <= 3;
   const channels = kind === 3 || kind === 6 ? 3 : 1;
   const wide = max > 255;
-  if (!ascii) p++; // single whitespace after the header
+  if (!ascii) p++;
   let bit = 0;
   const read = (): number => {
     if (ascii) return Number(token());
     if (kind === 4) {
-      // 1 bit per pixel, rows padded to whole bytes; 1 = black.
       const v = (b[p] >> (7 - bit)) & 1;
       if (++bit === 8) { bit = 0; p++; }
       return v;
@@ -93,7 +85,6 @@ function decodePnm(b: Uint8Array): Pixels {
   return { width, height, data: out };
 }
 
-// ---------- TGA ----------
 
 function decodeTga(b: Uint8Array): Pixels {
   const idLen = b[0];
@@ -149,12 +140,10 @@ function decodeTga(b: Uint8Array): Pixels {
       out[o + 3] = alphaBits || bpp === 32 ? v[3] : 255;
     }
   }
-  // Some writers mark alpha but leave it all zero: treat that as opaque.
   if (out.every((v, i) => i % 4 !== 3 || v === 0)) for (let i = 3; i < out.length; i += 4) out[i] = 255;
   return { width, height, data: out };
 }
 
-/** One TGA pixel (stored as BGR(A) or 15/16-bit) as [r, g, b, a]. */
 function px(b: Uint8Array, p: number, bits: number): number[] {
   if (bits === 15 || bits === 16) {
     const v = b[p] | (b[p + 1] << 8);
@@ -163,9 +152,7 @@ function px(b: Uint8Array, p: number, bits: number): number[] {
   return [b[p + 2], b[p + 1], b[p], bits === 32 ? b[p + 3] : 255];
 }
 
-// ---------- ICNS (Mac icons) ----------
 
-/** Takes the largest picture inside the icon (modern ICNS files keep them as PNG). */
 function decodeIcns(b: Uint8Array): Blob {
   const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
   let best: Uint8Array | null = null;
@@ -183,7 +170,6 @@ function decodeIcns(b: Uint8Array): Blob {
   return new Blob([best as BlobPart], { type: 'image/png' });
 }
 
-// ---------- TIFF ----------
 
 async function inflate(data: Uint8Array): Promise<Uint8Array> {
   const stream = new Blob([data as BlobPart]).stream().pipeThrough(new DecompressionStream('deflate'));
@@ -202,7 +188,6 @@ function unpackBits(src: Uint8Array, size: number): Uint8Array {
   return out;
 }
 
-/** TIFF's LZW (most-significant bit first, with the "early change" quirk). */
 function unLzw(src: Uint8Array, size: number): Uint8Array {
   const out = new Uint8Array(size);
   let o = 0;

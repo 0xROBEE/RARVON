@@ -1,16 +1,12 @@
 import { tr } from './i18n';
 
-/**
- * Where JSON stops being valid, as a character index: a small strict scanner,
- * because browsers don't always say where (Chrome's messages often don't).
- */
 export function jsonErrorIndex(s: string): number {
   let i = 0;
   const ws = () => { while (i < s.length && ' \t\n\r'.includes(s[i])) i++; };
   const fail = (): never => { throw i; };
   const literal = (word: string) => { if (s.startsWith(word, i)) i += word.length; else fail(); };
   function string() {
-    i++; // opening quote
+    i++;
     while (i < s.length && s[i] !== '"') {
       if (s.charCodeAt(i) < 0x20) fail();
       if (s[i] === '\\') {
@@ -74,7 +70,6 @@ export function jsonErrorIndex(s: string): number {
   }
 }
 
-/** A JSON parse error as "Invalid JSON: line 2, column 7". */
 export function jsonError(_e: unknown, input: string): string {
   const at = jsonErrorIndex(input);
   if (at < 0) return tr('Invalid JSON');

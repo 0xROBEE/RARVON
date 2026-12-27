@@ -7,28 +7,9 @@ import greekUrl from '@fontsource/noto-sans/files/noto-sans-greek-400-normal.wof
 import vietnameseUrl from '@fontsource/noto-sans/files/noto-sans-vietnamese-400-normal.woff?url';
 import arabicUrl from '@fontsource/noto-sans-arabic/files/noto-sans-arabic-arabic-400-normal.woff?url';
 
-/**
- * Draws Unicode text into a PDF as real, selectable text:
- *  - fonts: Noto Sans (Latin, Latin Extended, Cyrillic, Greek, Vietnamese)
- *    and Noto Sans Arabic (Arabic, Persian, Urdu, Kurdish Sorani letters),
- *    embedded as subsets so only used glyphs are stored;
- *  - Arabic-script runs are shaped by fontkit (letter joining, lam-alef
- *    ligatures, marks) and drawn as vector glyph outlines. pdf-lib's own
- *    font encoding garbles shaped Arabic glyphs (missing/wrong forms were
- *    measured in testing), so outlines are the reliable path: exact shapes,
- *    sharp at any zoom, but not selectable as text. Latin, Cyrillic and
- *    Greek runs are embedded as real, selectable text;
- *  - mixed-direction text (Arabic with English words or numbers) is split
- *    into visual runs with the Unicode Bidirectional Algorithm (bidi-js),
- *    so "تم إصدار Rarvon 2.1" lays out exactly as a browser would show it.
- * Text using a script none of these fonts covers (CJK, Devanagari, emoji…)
- * reports `false` from canDraw(), and the caller falls back to an image.
- */
 
 const FONT_URLS = { arabic: arabicUrl, latin: latinUrl, latinExt: latinExtUrl, cyrillic: cyrillicUrl, greek: greekUrl, vietnamese: vietnameseUrl };
 type FontKey = keyof typeof FONT_URLS;
-// Arabic-script code points prefer the Arabic font; everything else tries
-// the Latin-family fonts first.
 const ORDER: FontKey[] = ['latin', 'latinExt', 'cyrillic', 'greek', 'vietnamese', 'arabic'];
 const isArabicScript = (cp: number) =>
   (cp >= 0x0600 && cp <= 0x06ff) || (cp >= 0x0750 && cp <= 0x077f) || (cp >= 0x08a0 && cp <= 0x08ff) || (cp >= 0xfb50 && cp <= 0xfdff) || (cp >= 0xfe70 && cp <= 0xfeff);
@@ -43,10 +24,7 @@ interface FontkitFont {
   layout(text: string, features?: string[], script?: string, language?: string, direction?: 'ltr' | 'rtl'): { glyphs: { path: { commands: PathCommand[] } }[]; positions: { xAdvance: number; xOffset: number; yOffset: number }[] };
 }
 
-/** Shapes `text` and returns one SVG path (y-down, origin at the baseline start) plus its advance width. */
 function shapedOutline(font: FontkitFont, text: string, size: number, rtl: boolean): { d: string; width: number } {
-  // Direction comes from the bidi algorithm, not the script: Arabic-Indic
-  // digits are Arabic script but run left-to-right.
   const run = font.layout(text, undefined, undefined, undefined, rtl ? 'rtl' : 'ltr');
   const k = size / font.unitsPerEm;
   let pen = 0;
@@ -71,12 +49,10 @@ function shapedOutline(font: FontkitFont, text: string, size: number, rtl: boole
 }
 
 export interface DrawTextOptions {
-  /** Baseline start point in PDF user space (left end of the line as displayed). */
   x: number;
   y: number;
   size: number;
   color: Color;
-  /** Counter-clockwise rotation in degrees (matches the page's /Rotate so text appears upright). */
   rotate: number;
 }
 
@@ -123,17 +99,14 @@ export async function createTextDrawer(doc: PDFDocument): Promise<TextDrawer> {
   }
 
   interface Run {
-    /** Logical (reading-order) text, for shaping. */
     text: string;
-    /** Same characters in left-to-right visual order, for plain text drawing. */
     visual: string;
     font: FontKey;
     rtl: boolean;
   }
 
-  /** Splits a single line into runs in left-to-right visual order. */
   function layoutRuns(text: string): Run[] | null {
-    if (/[\uD800-\uDFFF]/.test(text)) return null; // astral chars (emoji etc.) → image fallback
+    if (/[\uD800-\uDFFF]/.test(text)) return null;
     const { levels } = bidi.getEmbeddingLevels(text);
     const visual = Array.from({ length: text.length }, (_, i) => i);
     for (const [start, end] of bidi.getReorderSegments(text, { levels, paragraphs: [{ start: 0, end: text.length - 1, level: levels[0] & 1 }] })) {
@@ -141,8 +114,6 @@ export async function createTextDrawer(doc: PDFDocument): Promise<TextDrawer> {
       visual.splice(start, slice.length, ...slice);
     }
 
-    // Assign fonts in logical order so neutral characters (spaces,
-    // punctuation) stick with the script around them.
     const fonts: (FontKey | null)[] = [];
     let prev: FontKey | null = null;
     for (let i = 0; i < text.length; i++) {
@@ -162,14 +133,12 @@ export async function createTextDrawer(doc: PDFDocument): Promise<TextDrawer> {
       else runs.push({ idx: [i], rtl, font: fonts[i]! });
     }
     return runs.map((r) => {
-      // Fontkit shapes in logical order and itself reverses RTL glyph runs.
       const logical = [...r.idx].sort((a, b) => a - b);
       const ch = (i: number) => (r.rtl ? bidi.getMirroredCharacter(text[i]) ?? text[i] : text[i]);
       return { text: logical.map(ch).join(''), visual: r.idx.map(ch).join(''), font: r.font, rtl: r.rtl };
     });
   }
 
-  // Runs in the Arabic font are drawn as outlines; others as real text.
   const outlined = (k: FontKey) => k === 'arabic';
 
   return {
@@ -197,8 +166,6 @@ export async function createTextDrawer(doc: PDFDocument): Promise<TextDrawer> {
           advance += width;
         } else {
           const font = await pdfFont(r.font);
-          // Non-shaped runs are drawn in visual order (a right-to-left run
-          // here is only neutrals like ": " or ") " between Arabic words).
           page.drawText(r.visual, { x, y, size: opts.size, font, color: opts.color, rotate: degrees(opts.rotate) });
           advance += font.widthOfTextAtSize(r.visual, opts.size);
         }

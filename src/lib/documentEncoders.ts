@@ -1,10 +1,4 @@
-/**
- * Savers for icon, PostScript, Photoshop and OpenDocument files: ICO, ICNS,
- * EPS, PS, PSD and ODG. All written here, no libraries (ODG uses JSZip, which
- * Rarvon already has).
- */
 
-/** The picture scaled into a square of `size` pixels (kept in proportion, centred, transparent around). */
 function squareCanvas(src: HTMLCanvasElement, size: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = c.height = size;
@@ -22,18 +16,17 @@ function bytesOf(c: HTMLCanvasElement, type: string, quality?: number): Promise<
     c.toBlob((b) => (b ? b.arrayBuffer().then((a) => resolve(new Uint8Array(a))) : reject(new Error('Encoding failed'))), type, quality));
 }
 
-/** ICO: Windows icon with 16, 32, 48, 64, 128 and 256 px versions (each stored as PNG). */
 export async function encodeIco(src: HTMLCanvasElement): Promise<Blob> {
   const sizes = [16, 32, 48, 64, 128, 256];
   const pngs = await Promise.all(sizes.map((s) => bytesOf(squareCanvas(src, s), 'image/png')));
   const head = new Uint8Array(6 + sizes.length * 16);
   const v = new DataView(head.buffer);
-  v.setUint16(2, 1, true); // type: icon
+  v.setUint16(2, 1, true);
   v.setUint16(4, sizes.length, true);
   let offset = head.length;
   sizes.forEach((s, k) => {
     const e = 6 + k * 16;
-    head[e] = s === 256 ? 0 : s; // 0 means 256
+    head[e] = s === 256 ? 0 : s;
     head[e + 1] = s === 256 ? 0 : s;
     v.setUint16(e + 4, 1, true);
     v.setUint16(e + 6, 32, true);
@@ -44,7 +37,6 @@ export async function encodeIco(src: HTMLCanvasElement): Promise<Blob> {
   return new Blob([head, ...pngs] as BlobPart[], { type: 'image/x-icon' });
 }
 
-/** ICNS: Mac icon with 16 to 1024 px versions (each stored as PNG). */
 export async function encodeIcns(src: HTMLCanvasElement): Promise<Blob> {
   const types: [string, number][] = [['icp4', 16], ['icp5', 32], ['icp6', 64], ['ic07', 128], ['ic08', 256], ['ic09', 512], ['ic10', 1024]];
   const parts: Uint8Array[] = [];
@@ -58,12 +50,11 @@ export async function encodeIcns(src: HTMLCanvasElement): Promise<Blob> {
     total += png.length + 8;
   }
   const head = new Uint8Array(8);
-  head.set([0x69, 0x63, 0x6e, 0x73]); // "icns"
+  head.set([0x69, 0x63, 0x6e, 0x73]);
   new DataView(head.buffer).setUint32(4, total);
   return new Blob([head, ...parts] as BlobPart[], { type: 'image/icns' });
 }
 
-/** ASCII85: the text encoding PostScript uses for binary data. */
 function ascii85(data: Uint8Array): string {
   const out: string[] = [];
   let line = 0;
@@ -93,11 +84,6 @@ function ascii85(data: Uint8Array): string {
   return out.join('') + '~>';
 }
 
-/**
- * EPS or PS: the picture as PostScript, with the JPEG embedded as-is. EPS has
- * a tight bounding box for placing into documents; PS is a printable page the
- * size of the picture.
- */
 export async function encodePostScript(src: HTMLCanvasElement, eps: boolean): Promise<Blob> {
   const flat = document.createElement('canvas');
   flat.width = src.width;
@@ -128,21 +114,19 @@ export async function encodePostScript(src: HTMLCanvasElement, eps: boolean): Pr
   return new Blob([body], { type: 'application/postscript' });
 }
 
-/** PSD: a Photoshop file holding the picture as one flattened image (RGB with transparency). */
 export function encodePsd(img: ImageData): Blob {
   const { width: w, height: h, data } = img;
   const n = w * h;
-  // Header (26) + empty colour-mode data, image resources and layer info (3 × 4) + compression (2).
   const head = new Uint8Array(26 + 12 + 2);
   const v = new DataView(head.buffer);
-  head.set([0x38, 0x42, 0x50, 0x53]); // "8BPS"
-  v.setUint16(4, 1); // version 1
-  v.setUint16(12, 4); // channels: R, G, B, A
+  head.set([0x38, 0x42, 0x50, 0x53]);
+  v.setUint16(4, 1);
+  v.setUint16(12, 4);
   v.setUint32(14, h);
   v.setUint32(18, w);
-  v.setUint16(22, 8); // bits per channel
-  v.setUint16(24, 3); // RGB
-  v.setUint16(38, 0); // raw image data
+  v.setUint16(22, 8);
+  v.setUint16(24, 3);
+  v.setUint16(38, 0);
   const planes = new Uint8Array(n * 4);
   for (let i = 0; i < n; i++) {
     planes[i] = data[i * 4];
@@ -153,11 +137,9 @@ export function encodePsd(img: ImageData): Blob {
   return new Blob([head, planes] as BlobPart[], { type: 'image/vnd.adobe.photoshop' });
 }
 
-/** ODG: a LibreOffice Draw document with the picture on a page of its own size. */
 export async function encodeOdg(src: HTMLCanvasElement): Promise<Blob> {
   const { default: JSZip } = await import('jszip');
   const png = await bytesOf(src, 'image/png');
-  // Page size in centimetres at 96 dpi.
   const cm = (px: number) => `${((px / 96) * 2.54).toFixed(3)}cm`;
   const W = cm(src.width);
   const H = cm(src.height);
@@ -170,7 +152,6 @@ export async function encodeOdg(src: HTMLCanvasElement): Promise<Blob> {
     'xmlns:xlink="http://www.w3.org/1999/xlink"',
   ].join(' ');
   const zip = new JSZip();
-  // The first entry must be the uncompressed mimetype.
   zip.file('mimetype', 'application/vnd.oasis.opendocument.graphics', { compression: 'STORE' });
   zip.file('META-INF/manifest.xml', [
     '<?xml version="1.0" encoding="UTF-8"?>',

@@ -1,10 +1,3 @@
-//! Video and audio jobs on this computer's own hardware, with FFmpeg.
-//!
-//! Safety rule: the page never sends FFmpeg commands or file paths. It sends a
-//! small job description (which format, how long, how big), every field is
-//! checked, and the engine builds the FFmpeg command itself. Files are known
-//! only by random ids the engine handed out, and everything lives in one
-//! private temporary folder that is deleted when Rarvon closes.
 
 use std::collections::HashMap;
 use std::fs;
@@ -45,12 +38,11 @@ struct Job {
     copied: bool,
 }
 
-/// What the page may ask for. Unknown fields are refused.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct JobSpec {
     file: String,
-    kind: String, // "video" | "gif" | "audio"
+    kind: String,
     container: Option<String>,
     codec: Option<String>,
     trim_start: Option<f64>,
@@ -66,7 +58,6 @@ pub struct JobSpec {
     fps: Option<f64>,
 }
 
-/// What FFmpeg says about a file.
 #[derive(Default)]
 pub struct Probe {
     format: String,
@@ -77,7 +68,6 @@ pub struct Probe {
 }
 
 impl Native {
-    /// FFmpeg next to the program (`ffmpeg/ffmpeg.exe`), or while developing, in this crate.
     pub fn find() -> Option<Native> {
         let exe = if cfg!(windows) { "ffmpeg.exe" } else { "ffmpeg" };
         let mut places = Vec::new();
@@ -101,7 +91,6 @@ impl Native {
         })
     }
 
-    /// Stops running jobs and deletes every file Rarvon made.
     pub fn shut_down(&self) {
         for job in self.jobs.lock().unwrap().values() {
             if let Some(child) = job.lock().unwrap().child.as_mut() {
@@ -117,13 +106,12 @@ impl Native {
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
-            cmd.creation_flags(0x0800_0000); // no console window
+            cmd.creation_flags(0x0800_0000);
         }
         cmd.arg("-hide_banner").stdin(Stdio::null());
         cmd
     }
 
-    /// Saves a file the person chose into Rarvon's private folder.
     pub fn upload(&self, body: &mut dyn Read, ext: &str) -> Result<Value, String> {
         let ext: String = ext.chars().filter(|c| c.is_ascii_alphanumeric()).take(8).collect::<String>().to_ascii_lowercase();
         let id = crate::secret_key()[..24].to_string();
@@ -160,7 +148,6 @@ impl Native {
         Ok(p)
     }
 
-    /// A still picture from early in the video (JPEG, 480 px wide), for the tool's preview.
     pub fn thumbnail(&self, id: &str) -> Result<Vec<u8>, String> {
         let input = self.file(id)?;
         let probe = self.probe(&input)?;
@@ -181,8 +168,6 @@ impl Native {
         Ok(out.stdout)
     }
 
-    /// The FFmpeg encoder that works on this computer for a codec, trying the
-    /// graphics card first, then the processor. Tested once, never assumed.
     fn encoder(&self, codec: &str) -> Option<&'static str> {
         if let Some(found) = self.encoders.lock().unwrap().get(codec) {
             return *found;
@@ -213,7 +198,6 @@ impl Native {
         json!({ "ok": encoder.is_some(), "encoder": encoder })
     }
 
-    /// Starts a job and returns its id at once; the page asks for progress.
     pub fn start(self: &Arc<Self>, spec: JobSpec) -> Result<Value, String> {
         let input = self.file(&spec.file)?;
         let probe = self.probe(&input)?;
@@ -245,7 +229,6 @@ impl Native {
         }));
         self.jobs.lock().unwrap().insert(id.clone(), Arc::clone(&job));
 
-        // Progress: FFmpeg reports how far into the file it is.
         let length = plan.length.max(0.001);
         let progress_job = Arc::clone(&job);
         thread::spawn(move || {
@@ -255,7 +238,6 @@ impl Native {
                 }
             }
         });
-        // The end: success, failure (with FFmpeg's last words), or cancelled.
         let end_job = Arc::clone(&job);
         thread::spawn(move || {
             let mut err = String::new();
@@ -322,7 +304,6 @@ impl Native {
         Ok(json!({}))
     }
 
-    /// The finished file, handed over once; the job is forgotten afterwards.
     pub fn take_result(&self, id: &str) -> Result<(PathBuf, &'static str), String> {
         let job = self.job(id)?;
         let j = job.lock().unwrap();
@@ -372,7 +353,6 @@ impl Native {
                 Some("high") => pixels * 30.0 * 0.10,
                 Some("low") => pixels * 30.0 * 0.035,
                 Some(_) => pixels * 30.0 * 0.06,
-                // Same look as the original: keep its bitrate (scaled to the new size).
                 None => p.bitrate * pixels / ((src_w.max(1) * src_h.max(1)) as f64),
             });
             let bitrate = bitrate.clamp(150_000.0, 80_000_000.0) as u64;
@@ -386,7 +366,6 @@ impl Native {
             after.extend(["-c:v".into(), "copy".into()]);
         }
 
-        // Sound: copied when it fits the container and nothing asks to change it.
         let audio_fits = |codec: &str| match container {
             "webm" => matches!(codec, "opus" | "vorbis"),
             "mp4" | "mov" => matches!(codec, "aac" | "mp3" | "alac" | "ac3" | "eac3" | "opus" | "flac"),
@@ -423,7 +402,6 @@ impl Native {
 struct Plan {
     before_input: Vec<String>,
     after_input: Vec<String>,
-    /// Seconds of output, for progress.
     length: f64,
     mime: &'static str,
     extension: &'static str,
@@ -521,7 +499,6 @@ fn plan_audio(s: &JobSpec, p: &Probe) -> Result<Plan, String> {
     Ok(Plan { before_input: before, after_input: after, length, mime, extension, copied: false })
 }
 
-/// FFmpeg's codec names → the names Rarvon's tools use.
 fn video_codec_name(ffmpeg: &str) -> String {
     match ffmpeg {
         "h264" => "avc".into(),
@@ -529,7 +506,6 @@ fn video_codec_name(ffmpeg: &str) -> String {
     }
 }
 
-/// Reads `ffmpeg -i file` output: container, length, bitrate, first video and audio stream.
 fn parse_probe(text: &str) -> Probe {
     let mut p = Probe::default();
     let mut rotated = false;
@@ -594,14 +570,12 @@ fn channel_count(layout: &str) -> u32 {
     }
 }
 
-/// Removes leftovers from a Rarvon that didn't close normally (older than a day).
 fn clean_old_folders(temp: &Path) {
     let Ok(entries) = fs::read_dir(temp) else { return };
     let day = Duration::from_secs(24 * 3600);
     for entry in entries.flatten() {
         let name = entry.file_name();
         let old = entry.metadata().and_then(|m| m.modified()).ok().and_then(|t| SystemTime::now().duration_since(t).ok()).is_some_and(|age| age > day);
-        // "bench-engine-" folders are from versions before the rename.
         let ours = ["rarvon-engine-", "bench-engine-"].iter().any(|p| name.to_string_lossy().starts_with(p));
         if ours && old {
             let _ = fs::remove_dir_all(entry.path());

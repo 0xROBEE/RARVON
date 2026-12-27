@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { supportLinks, projectRepo } from '../lib/supportConfig';
 import FeedbackButton from '../components/FeedbackButton';
-import ProductHuntBadge from '../components/ProductHuntBadge'; // TEMPORARY PRODUCT HUNT BADGE
+import ProductHuntBadge from '../components/ProductHuntBadge';
 import { usePageMeta } from '../lib/usePageMeta';
 import { tr } from '../lib/i18n';
 
@@ -36,13 +36,11 @@ export default function Support() {
       setShared('copied');
       window.setTimeout(() => setShared('idle'), 2000);
     } catch {
-      // Share sheet closed, or clipboard blocked: nothing to do.
     }
   }
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
-      {/* Hero */}
       <section className="float-in relative overflow-hidden rounded-2xl border border-heart/30 bg-elevated px-5 py-10 text-center sm:px-10 sm:py-12">
         <div aria-hidden="true" className="pointer-events-none absolute -top-24 left-1/2 h-48 w-[28rem] -translate-x-1/2 rounded-full bg-heart/10 blur-3xl" />
         <div className="heart-beat relative mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-heart-dim text-heart">
@@ -73,7 +71,6 @@ export default function Support() {
         </div>
       </section>
 
-      {/* What it pays for */}
       <h2 className="float-in mt-12 text-center font-display text-lg font-semibold" style={{ animationDelay: '120ms' }}>{tr('What your support pays for')}</h2>
       <div className="mt-5 grid gap-3 sm:grid-cols-3">
         {PAYS_FOR.map((c, i) => (
@@ -85,7 +82,6 @@ export default function Support() {
         ))}
       </div>
 
-      {/* Other ways to help */}
       <section className="float-in mt-8 rounded-xl border border-line bg-elevated p-5" style={{ animationDelay: '480ms' }}>
         <h2 className="font-display text-base font-semibold">{tr('No money? You can still help')}</h2>
         <div className={projectRepo ? 'mt-3 grid gap-2 sm:grid-cols-3' : 'mt-3 grid gap-2 sm:grid-cols-2'}>
@@ -103,7 +99,6 @@ export default function Support() {
             <HelpButton href={projectRepo} icon="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z">{tr('Star it on GitHub')}</HelpButton>
           )}
         </div>
-        {/* TEMPORARY PRODUCT HUNT BADGE — remove this block when voting ends */}
         <div className="mt-4 flex justify-center border-t border-line/60 pt-4">
           <ProductHuntBadge />
         </div>

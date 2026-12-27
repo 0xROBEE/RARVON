@@ -2,7 +2,7 @@ import { engine } from '../../../engine';
 import { useEffect, useRef, useState } from 'react';
 import { tr } from '../../../lib/i18n';
 
-const thumbCache = new Map<string, string>(); // key: `${srcId}:${originalIndex}` -> data URL
+const thumbCache = new Map<string, string>();
 
 export default function LazyThumb({
   srcBytes,

@@ -94,7 +94,6 @@ function PdfEditorInner() {
       const bytes = await f.arrayBuffer();
       const doc = await PDFDocument.load(bytes);
       const count = doc.getPageCount();
-      // Displayed size: crop box, with the page's own rotation applied.
       const sizes = doc.getPages().map((p) => {
         const box = p.getCropBox();
         const r = ((p.getRotation().angle % 360) + 360) % 360;
@@ -120,13 +119,11 @@ function PdfEditorInner() {
   const addAnnotation = useCallback((a: Annotation) => {
     pushHistory();
     setAnnotations((prev) => [...prev, a]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pages, annotations]);
 
   const moveAnnotation = useCallback((id: string, x: number, y: number) => {
     pushHistory();
     setAnnotations((prev) => prev.map((a) => (a.id === id ? { ...a, x, y } : a)));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pages, annotations]);
 
   const updateText = useCallback((id: string, text: string, style?: TextStylePatch) => {
@@ -135,21 +132,18 @@ function PdfEditorInner() {
       if (a.id !== id || (a.type !== 'text' && a.type !== 'note' && a.type !== 'text-edit')) return a;
       return a.type === 'note' ? { ...a, text } : { ...a, text, ...style };
     }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pages, annotations]);
 
   const updateTextStyle = useCallback((id: string, style: TextStylePatch) => {
     pushHistory();
     setAnnotations((prev) => prev.map((a) =>
       a.id === id && (a.type === 'text' || a.type === 'text-edit') ? { ...a, ...style } : a));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pages, annotations]);
 
   const deleteAnnotation = useCallback((id: string) => {
     pushHistory();
     setAnnotations((prev) => prev.filter((a) => a.id !== id));
     setSelectedId((cur) => (cur === id ? null : cur));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pages, annotations]);
 
   function reorderPages(from: number, to: number) {
@@ -187,7 +181,6 @@ function PdfEditorInner() {
     if (idx === -1) return;
     pushHistory();
     const ref = pages[idx];
-    // Same size and orientation as the page it follows (A4 if unknown).
     const size = ref.blank ?? pageSizes[ref.originalIndex] ?? { width: 595.28, height: 841.89 };
     const blank: PageInstance = { id: newId(), originalIndex: -1, extraRotation: 0, blank: { width: size.width, height: size.height } };
     setPages((prev) => {
@@ -356,7 +349,6 @@ function PdfEditorInner() {
         </div>
       </div>
 
-      {/* Mobile drawers */}
       {showThumbsMobile && currentPage && (
         <div className="fixed inset-0 z-40 flex md:hidden">
           <div className="w-64 bg-paper" onClick={(e) => e.stopPropagation()}>

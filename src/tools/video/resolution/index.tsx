@@ -54,7 +54,7 @@ export default function VideoResolutionTool() {
     if (!info) return;
     const ratio = info.width / info.height;
     setHeight(targetHeight);
-    setWidth(Math.round(targetHeight * ratio / 2) * 2); // even width, most encoders require it
+    setWidth(Math.round(targetHeight * ratio / 2) * 2);
   }
 
   async function apply() {

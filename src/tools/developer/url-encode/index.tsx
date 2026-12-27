@@ -8,7 +8,6 @@ type Mode = 'encode' | 'decode';
 export default function UrlEncodeTool() {
   const [mode, setMode] = useState<Mode>('encode');
   const [input, setInput] = useState('');
-  // Whole URL: keep : / ? & = # as they are, so the link still works.
   const [wholeUrl, setWholeUrl] = useState(false);
 
   const result = useMemo(() => {

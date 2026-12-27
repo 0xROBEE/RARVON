@@ -8,14 +8,14 @@ describe('key combos', () => {
   it('builds combos from key presses', () => {
     expect(key('s', 'KeyS')).toBe('S');
     expect(key('z', 'KeyZ', { ctrl: true, shift: true })).toBe('Ctrl+Shift+Z');
-    expect(key('b', 'KeyB', { meta: true })).toBe('Ctrl+B'); // ⌘ on a Mac counts as Ctrl
+    expect(key('b', 'KeyB', { meta: true })).toBe('Ctrl+B');
     expect(key(' ', 'Space')).toBe('Space');
     expect(key('ArrowLeft', 'ArrowLeft', { shift: true })).toBe('Shift+Left');
     expect(key('Shift', 'ShiftLeft', { shift: true })).toBeNull();
   });
 
   it('uses the physical key, so other keyboard layouts and Shift still match', () => {
-    expect(key('س', 'KeyS')).toBe('S'); // Arabic layout
+    expect(key('س', 'KeyS')).toBe('S');
     expect(key('$', 'Digit4', { shift: true })).toBe('Shift+4');
     expect(key('+', 'Equal', { ctrl: true, shift: false })).toBe('Ctrl+=');
   });

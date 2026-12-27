@@ -5,7 +5,6 @@ import { tr } from '../../../lib/i18n';
 
 type Version = 'v4' | 'v7';
 
-/** UUID v7: the time in milliseconds first, then random bits, so new IDs sort after older ones. */
 function uuidV7(): string {
   const b = crypto.getRandomValues(new Uint8Array(16));
   let ms = Date.now();

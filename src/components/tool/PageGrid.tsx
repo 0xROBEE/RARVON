@@ -4,17 +4,10 @@ import { tr } from '../../lib/i18n';
 
 export interface PageItem {
   id: string;
-  /** Thumbnail URL; null while it is still being made. */
   src: string | null;
-  /** Shown under the page, e.g. the file name. */
   caption?: string;
 }
 
-/**
- * A grid of numbered page thumbnails. With `onMove`, pages can be dragged
- * (or moved with their arrow buttons) and slide smoothly to their new place.
- * With `selected`/`onToggle`, a click picks or unpicks a page.
- */
 export function PageGrid({
   items,
   onMove,
@@ -37,7 +30,6 @@ export function PageGrid({
   const [dragging, setDragging] = useState<number | null>(null);
   const [over, setOver] = useState<number | null>(null);
 
-  // FLIP: remember where every page was, then after the reorder slide each one from there.
   const move = (from: number, to: number) => {
     if (!onMove || from === to || to < 0 || to >= items.length) return;
     before.current = new Map([...refs.current].map(([id, el]) => [id, el.getBoundingClientRect()]));

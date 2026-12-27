@@ -20,7 +20,6 @@ describe('update check version comparison', () => {
 describe('update check timing and picking the newest release', () => {
   const now = Date.UTC(2026, 10, 25, 23, 18);
   it('checks again after a few hours, not only once a day', () => {
-    // The owner's case: an old answer (0.3.0) from 19:55, three hours and more ago.
     expect(shouldCheckForUpdate({ updateCheck: true, lastUpdateCheck: Date.UTC(2026, 10, 25, 19, 55) }, now)).toBe(true);
     expect(shouldCheckForUpdate({ updateCheck: true, lastUpdateCheck: now - UPDATE_CHECK_EVERY + 60_000 }, now)).toBe(false);
     expect(shouldCheckForUpdate({ updateCheck: true }, now)).toBe(true);
@@ -28,11 +27,9 @@ describe('update check timing and picking the newest release', () => {
   });
 
   it('asks again soon when the saved answer says "up to date"', () => {
-    // The owner's case: at 20:48 GitHub's newest was 2.0.2 (this app); 2.1.0 came out at 21:54.
     const saved = { updateCheck: true, lastUpdateCheck: Date.UTC(2026, 10, 25, 20, 48), latestVersion: '2.0.2' };
     expect(shouldCheckForUpdate(saved, Date.UTC(2026, 10, 25, 23, 10), '2.0.2')).toBe(true);
     expect(shouldCheckForUpdate(saved, saved.lastUpdateCheck + RECHECK_WHEN_UP_TO_DATE - 1000, '2.0.2')).toBe(false);
-    // An update already known keeps showing from the saved answer; no need to ask often.
     expect(shouldCheckForUpdate({ ...saved, latestVersion: '2.1.0' }, Date.UTC(2026, 10, 25, 23, 10), '2.0.2')).toBe(false);
   });
 

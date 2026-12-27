@@ -1,6 +1,6 @@
 [package]
 name = "rarvon-engine"
-version = "2.3.0"
+version = "2.4.0"
 description = "Rarvon for desktop (beta): serves Rarvon on this computer and opens it in a browser app window"
 authors = ["ROBEE"]
 license = "MIT"
@@ -24,7 +24,6 @@ lto = true
 codegen-units = 1
 strip = true
 
-# The Fedora/openSUSE package (.rpm). scripts/build-linux.mjs adds the file list.
 [package.metadata.generate-rpm]
 name = "rarvon"
 assets = []

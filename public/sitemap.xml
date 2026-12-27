@@ -8,7 +8,6 @@
     <loc>https://rarvon.com/tools</loc>
   </url>
 
-    <!-- PDF Tools -->
     <url>
     <loc>https://rarvon.com/tools/pdf/editor</loc>
   </url>
@@ -69,7 +68,6 @@
     <loc>https://rarvon.com/tools/pdf/watermark</loc>
   </url>
 
-      <!-- Image Tools -->
         
       <url>
     <loc>https://rarvon.com/tools/image/remove-background</loc>
@@ -115,7 +113,6 @@
     <loc>https://rarvon.com/tools/image/remove-metadata</loc>
   </url>
   
-      <!-- Video Tools -->
       <url>
     <loc>https://rarvon.com/tools/video/editor</loc>
   </url>
@@ -136,7 +133,6 @@
     <loc>https://rarvon.com/tools/video/resolution</loc>
   </url>
   
-        <!-- Audio Tools -->
       <url>
     <loc>https://rarvon.com/tools/audio/trim</loc>
   </url>
@@ -152,7 +148,6 @@
         <url>
     <loc>https://rarvon.com/tools/audio/extract</loc>
   </url>
-          <!-- Developer Tools -->
         <url>
     <loc>https://rarvon.com/tools/developer/json-formatter</loc>
         </url>
@@ -193,7 +188,6 @@
     <loc>https://rarvon.com/tools/developer/color</loc>
         </url>
 
-          <!-- Text Tools -->
         <url>
     <loc>https://rarvon.com/tools/text/word-counter</loc>
         </url>
@@ -217,7 +211,6 @@
     <loc>https://rarvon.com/tools/text/sort-lines</loc>
         </url>
 
-          <!-- Utilities Tools -->
       
           <url>
     <loc>https://rarvon.com/tools/utilities/qr</loc>

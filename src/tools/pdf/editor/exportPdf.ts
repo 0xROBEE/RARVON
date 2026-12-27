@@ -8,24 +8,15 @@ import { NOTE_ICON_PT, TEXT_BASELINE, UNDERLINE_THICKNESS } from './types';
 import type { Annotation, PageInstance, ShapeAnnotation, TextAlign, TextAnnotation, TextEditAnnotation } from './types';
 import { tr } from '../../../lib/i18n';
 
-/** Font stack used for text in the editor overlay and in rasterized output. */
 export const EDITOR_FONT_STACK = '"Noto Sans", "Noto Sans Arabic", "Segoe UI", Tahoma, sans-serif';
 
-// ---------------------------------------------------------------------------
-// Geometry: annotations are stored as fractions of the page *as displayed*
-// (pdf.js applies the page's crop box and its own /Rotate). PDF drawing
-// happens in unrotated user space, so every point goes through toPdf().
-// ---------------------------------------------------------------------------
 
 interface Geom {
-  /** The page's own rotation, clockwise degrees. */
   r: 0 | 90 | 180 | 270;
-  /** Crop box in user space. */
   cx: number;
   cy: number;
   cw: number;
   ch: number;
-  /** Displayed size in points. */
   W: number;
   H: number;
 }
@@ -41,7 +32,6 @@ function geomOf(page: PDFPage): Geom {
   return { r, cx: box.x, cy: box.y, cw: box.width, ch: box.height, W: swap ? box.height : box.width, H: swap ? box.width : box.height };
 }
 
-/** Displayed fraction (u right, v down) → PDF user space. */
 function toPdf(g: Geom, u: number, v: number) {
   let px: number;
   let py: number;
@@ -52,7 +42,6 @@ function toPdf(g: Geom, u: number, v: number) {
   return { x: g.cx + px, y: g.cy + py };
 }
 
-/** Displayed fraction → fraction after the editor's extra clockwise rotation. */
 function rotateFrac(u: number, v: number, extra: number) {
   const e = normRot(extra);
   if (e === 90) return { u: 1 - v, v: u };
@@ -85,7 +74,6 @@ function isRtlStart(text: string) {
   return !!m && /[֐-ࣿיִ-﷿ﹰ-﻿]/.test(m[0]);
 }
 
-/** Contain-fit an image of natural size (iw, ih) into a box, centered. */
 function containFit(boxW: number, boxH: number, iw: number, ih: number) {
   const s = Math.min(boxW / iw, boxH / ih);
   const w = iw * s;
@@ -106,10 +94,6 @@ function arrowHead(sx: number, sy: number, ex: number, ey: number, width: number
   return [wing(1), wing(-1)];
 }
 
-// ---------------------------------------------------------------------------
-// Canvas rendering (redacted pages, unsupported-script text fallback, and
-// anything else that is flattened to pixels).
-// ---------------------------------------------------------------------------
 
 async function ensureFonts(list: Annotation[], px: number) {
   if (!('fonts' in document)) return;
@@ -143,7 +127,6 @@ function fillCanvasText(
   ctx.restore();
 }
 
-/** Draws every annotation onto a canvas covering the displayed page (w×h px). Redactions are drawn last, on top. */
 export async function drawAnnotationsToCanvas(ctx: CanvasRenderingContext2D, list: Annotation[], w: number, h: number) {
   await ensureFonts(list, h);
   const ordered = [...list.filter((a) => a.type !== 'redact'), ...list.filter((a) => a.type === 'redact')];
@@ -231,8 +214,6 @@ export async function drawAnnotationsToCanvas(ctx: CanvasRenderingContext2D, lis
         break;
       }
       case 'note': {
-        // Flattened pages keep the note as a real comment too (added by the
-        // caller); this just leaves a small visible marker on the image.
         const s = (NOTE_ICON_PT / 72) * (w / 8.5) * 0.9;
         ctx.fillStyle = a.color;
         ctx.globalAlpha = 0.9;
@@ -248,7 +229,6 @@ export async function drawAnnotationsToCanvas(ctx: CanvasRenderingContext2D, lis
   }
 }
 
-/** Rotates a canvas clockwise by 0/90/180/270 degrees. */
 function rotateCanvas(source: HTMLCanvasElement, degreesCw: number): HTMLCanvasElement {
   const normalized = normRot(degreesCw);
   if (normalized === 0) return source;
@@ -270,9 +250,6 @@ async function canvasToBytes(canvas: HTMLCanvasElement, type: 'image/png' | 'ima
   return new Uint8Array(await blob.arrayBuffer());
 }
 
-// ---------------------------------------------------------------------------
-// Vector export
-// ---------------------------------------------------------------------------
 
 interface ExportContext {
   doc: PDFDocument;
@@ -290,9 +267,8 @@ async function embedDataUrl(ctx: ExportContext, dataUrl: string): Promise<PDFIma
   return img;
 }
 
-/** Draws a displayed-space rectangle (fractions) on a PDF page, upright as displayed. */
 function rectArgs(g: Geom, x: number, y: number, w: number, h: number) {
-  const p = toPdf(g, x, y + h); // displayed bottom-left corner
+  const p = toPdf(g, x, y + h);
   return { x: p.x, y: p.y, width: w * g.W, height: h * g.H, rotate: degrees(g.r) };
 }
 
@@ -319,8 +295,6 @@ async function drawTextVector(page: PDFPage, g: Geom, a: TextAnnotation, ctx: Ex
     await ctx.text.draw(page, a.text, { x: p.x, y: p.y, size, color: hexToRgb(a.color), rotate: g.r - rotDeg });
     return;
   }
-  // Script without a bundled font (CJK, Devanagari, emoji…): render with the
-  // browser's own fonts at 4× and place the image exactly where the text was.
   const k = 4;
   const measure = document.createElement('canvas').getContext('2d')!;
   measure.font = `${size * k}px ${EDITOR_FONT_STACK}`;
@@ -383,7 +357,7 @@ async function drawVector(page: PDFPage, g: Geom, list: Annotation[], ctx: Expor
       }
       case 'note':
       case 'redact':
-        break; // notes are added as PDF comments; redaction never reaches this path
+        break;
     }
   }
 }
@@ -401,7 +375,6 @@ function drawShapeVector(page: PDFPage, g: Geom, a: ShapeAnnotation) {
     const end = toPdf(g, a.x + a.w, a.y + a.h);
     page.drawLine({ start, end, thickness, color, lineCap: 1 as never });
     if (a.kind === 'arrow') {
-      // Arrowhead computed in displayed points, then mapped.
       const [sx, sy, ex, ey] = [a.x * g.W, a.y * g.H, (a.x + a.w) * g.W, (a.y + a.h) * g.H];
       for (const p of arrowHead(sx, sy, ex, ey, thickness)) {
         page.drawLine({ start: end, end: toPdf(g, p.x / g.W, p.y / g.H), thickness, color, lineCap: 1 as never });
@@ -410,7 +383,6 @@ function drawShapeVector(page: PDFPage, g: Geom, a: ShapeAnnotation) {
   }
 }
 
-/** Adds sticky notes as standard PDF Text annotations (comments). `map` converts displayed fractions to user space. */
 function addNotes(doc: PDFDocument, page: PDFPage, list: Annotation[], map: (u: number, v: number) => { x: number; y: number }, W: number, H: number) {
   for (const a of list) {
     if (a.type !== 'note' || !a.text.trim()) continue;
@@ -425,14 +397,13 @@ function addNotes(doc: PDFDocument, page: PDFPage, list: Annotation[], map: (u: 
       Name: 'Comment',
       C: [c.red, c.green, c.blue],
       Open: false,
-      F: 4 | 8 | 16, // print, no-zoom, no-rotate
+      F: 4 | 8 | 16,
       M: PDFString.fromDate(new Date()),
     });
     page.node.addAnnot(doc.context.register(annot));
   }
 }
 
-// ---------------------------------------------------------------------------
 
 export async function exportEditedPdf(
   srcBytes: ArrayBuffer,
@@ -451,8 +422,6 @@ export async function exportEditedPdf(
     const hasRedaction = list.some((a) => a.type === 'redact');
 
     if (!hasRedaction) {
-      // Vector path: copy the original page and draw on top. Original text
-      // stays selectable/searchable.
       let page: PDFPage;
       if (inst.blank) {
         page = outDoc.addPage([inst.blank.width, inst.blank.height]);
@@ -467,8 +436,6 @@ export async function exportEditedPdf(
       addNotes(outDoc, page, list, (u, v) => toPdf(g, u, v), g.W, g.H);
       page.setRotation(degrees(g.r + inst.extraRotation));
     } else {
-      // Redaction path: rasterize the whole page so covered content is truly
-      // gone, not hidden under a removable layer.
       const scale = 2;
       let canvas: HTMLCanvasElement;
       let W: number;
@@ -483,8 +450,6 @@ export async function exportEditedPdf(
         c.fillRect(0, 0, canvas.width, canvas.height);
       } else {
         canvas = await engine.pdf.renderPage(srcBytes.slice(0), inst.originalIndex + 1, scale);
-        // Displayed size in points = rendered pixels / scale (crop box and
-        // the page's own rotation are already applied by pdf.js).
         [W, H] = [canvas.width / scale, canvas.height / scale];
       }
       await drawAnnotationsToCanvas(canvas.getContext('2d')!, list, canvas.width, canvas.height);

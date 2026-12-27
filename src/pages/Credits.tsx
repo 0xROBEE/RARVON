@@ -16,7 +16,6 @@ interface Model {
   license: string;
   url: string;
 }
-/** One row on the page: a package, a family of packages, or an AI model. */
 interface Row {
   key: string;
   name: string;
@@ -40,7 +39,6 @@ const GROUPS: { id: GroupId; title: string; icon: string; color: string }[] = [
   { id: 'base', title: 'Building blocks', icon: 'M4 7l8-4 8 4-8 4zM4 12l8 4 8-4M4 17l8 4 8-4', color: 'var(--color-ink-3)' },
 ];
 
-/** What each package does in Rarvon, and which group it belongs to. Anything not listed is a building block. */
 const KNOWN: Record<string, [GroupId, string]> = {
   'pdf-lib': ['pdf', 'Creates and edits PDF files'],
   'pdfjs-dist': ['pdf', 'Shows PDF pages and reads their text'],
@@ -68,7 +66,6 @@ const KNOWN: Record<string, [GroupId, string]> = {
 
 function toRows(pkgs: Pkg[], models: Model[]): Map<GroupId, Row[]> {
   const groups = new Map<GroupId, Row[]>(GROUPS.map((g) => [g.id, []]));
-  // The OCR language packs are one family: show them as one row.
   const langs = pkgs.filter((p) => p.name.startsWith('@tesseract.js-data/'));
   for (const p of pkgs) {
     if (p.name.startsWith('@tesseract.js-data/')) continue;
@@ -89,7 +86,6 @@ function toRows(pkgs: Pkg[], models: Model[]): Map<GroupId, Row[]> {
   for (const m of models) {
     groups.get('ai')!.push({ key: m.id, name: m.id, version: m.revision, license: m.license.toUpperCase().replace('APACHE', 'Apache'), what: m.id.toLowerCase().includes('slimsam') ? 'AI model for click-to-select and automatic cut-outs' : 'AI model for high-quality cut-outs (hair, fine edges)', url: m.url });
   }
-  // Most important first: the order of KNOWN, then the rest A to Z.
   const order = Object.keys(KNOWN);
   const rank = (r: Row) => { const i = order.indexOf(r.key); return i < 0 ? order.length : i; };
   for (const rows of groups.values()) rows.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
@@ -189,10 +185,8 @@ export default function Credits() {
   );
 }
 
-/** Badge tone by license category (permissive, weak copyleft, or font license). */
 function LicenseBadge({ license }: { license: string }) {
   const l = license.toUpperCase();
-  // "MIT OR GPL" lets you pick MIT, so it counts as permissive.
   const permissiveChoice = /MIT/.test(l) && / OR /.test(l);
   const tone = !permissiveChoice && /LGPL|MPL|GPL/.test(l) ? 'bg-warn-dim text-warn' : /OFL/.test(l) ? 'bg-workshop-dim text-workshop' : 'bg-signal-dim text-signal';
   return <span className={`rounded-md px-2 py-0.5 font-mono text-[11px] font-semibold ${tone}`}>{license}</span>;

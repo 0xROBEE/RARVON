@@ -19,7 +19,6 @@ interface Entry {
   obj: JSZip.JSZipObject;
 }
 
-/** Fallback encodings for archives whose file names aren't UTF-8 (typical of ZIPs made on Windows). */
 const ENCODINGS = [
   { value: 'windows-1256', label: 'Arabic (Windows-1256)' },
   { value: 'windows-1252', label: 'Western (Windows-1252)' },
@@ -98,7 +97,7 @@ export default function UnzipTool() {
       const list: Entry[] = [];
       zip.forEach((path, obj) => {
         if (obj.dir) return;
-        if (/(^|\/)__MACOSX\//.test(path) || /(^|\/)\.DS_Store$/.test(path)) return; // macOS metadata
+        if (/(^|\/)__MACOSX\//.test(path) || /(^|\/)\.DS_Store$/.test(path)) return;
         const i = path.lastIndexOf('/');
         const size = (obj as unknown as { _data?: { uncompressedSize?: number } })._data?.uncompressedSize;
         list.push({ path, name: path.slice(i + 1), folder: i >= 0 ? path.slice(0, i) : '', size: typeof size === 'number' ? size : null, date: obj.date, obj });
@@ -156,7 +155,7 @@ export default function UnzipTool() {
         try {
           root = await (window as unknown as { showDirectoryPicker(o: object): Promise<DirHandle> }).showDirectoryPicker({ mode: 'readwrite' });
         } catch {
-          return; // picker dismissed
+          return;
         }
         let done = 0;
         for (const e of entries) {
@@ -174,7 +173,7 @@ export default function UnzipTool() {
         for (const e of entries) {
           saveBlob(await blobOf(e), e.path.replace(/\//g, '_'));
           setProgress(++done / entries.length);
-          await new Promise((r) => setTimeout(r, 150)); // browsers drop rapid-fire downloads
+          await new Promise((r) => setTimeout(r, 150));
         }
         setNotice(tr("Your browser saves each file to your Downloads folder (folder structure is kept in the file names)."));
       }

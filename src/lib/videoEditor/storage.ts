@@ -1,25 +1,9 @@
 import type { Project } from './types';
 import { tr } from '../i18n';
 
-/**
- * Where Video Editor projects live.
- *
- * 1. The browser copy, in the Origin Private File System (a private folder the
- *    browser keeps for this site on the device's disk; nothing is uploaded):
- *      video-projects/<id>/project.json
- *      video-projects/<id>/media/<mediaId>
- *    Every project always has one. With auto-save on it *is* the saved
- *    project; with auto-save off it is only a recovery copy, kept until the
- *    person decides what to do with the project.
- * 2. Optionally, a folder on the computer (File System Access API, Chrome and
- *    Edge) with the same layout, written on every change.
- * 3. A downloadable project file (.rarvonvideo, a ZIP with the same layout) that
- *    can be opened again in any browser.
- */
 
 const ROOT = 'video-projects';
 export const PROJECT_EXT = '.rarvonvideo';
-/** Project files saved before the rename (Bench) still open. */
 export const OLD_PROJECT_EXT = '.benchvideo';
 
 type DirHandle = FileSystemDirectoryHandle;
@@ -52,16 +36,13 @@ async function readText(dir: DirHandle, name: string) {
   return (await (await dir.getFileHandle(name)).getFile()).text();
 }
 
-/** Asks the browser not to clear Rarvon's storage when the disk gets full. Best effort. */
 export async function requestPersistence() {
   try {
     if (navigator.storage?.persisted && !(await navigator.storage.persisted())) await navigator.storage.persist?.();
   } catch {
-    /* not supported */
   }
 }
 
-// ---------- Browser copy ----------
 
 export async function listProjects(): Promise<Project[]> {
   if (!browserStorageSupported()) return [];
@@ -73,7 +54,6 @@ export async function listProjects(): Promise<Project[]> {
       try {
         out.push(JSON.parse(await readText(handle as DirHandle, 'project.json')) as Project);
       } catch {
-        // A half-created project without project.json: remove it.
         await r.removeEntry(name, { recursive: true }).catch(() => undefined);
       }
     }
@@ -97,7 +77,6 @@ export async function loadProject(id: string): Promise<Project> {
   return JSON.parse(await readText(await projectDir(id), 'project.json')) as Project;
 }
 
-/** The stored media files of a project (OPFS files are read from disk on demand, not loaded into memory). */
 export async function loadMediaFiles(p: Project): Promise<Map<string, File>> {
   const files = new Map<string, File>();
   const dir = await (await projectDir(p.id)).getDirectoryHandle('media', { create: true });
@@ -105,7 +84,6 @@ export async function loadMediaFiles(p: Project): Promise<Map<string, File>> {
     try {
       files.set(m.id, await (await dir.getFileHandle(m.id)).getFile());
     } catch {
-      /* missing media: the editor shows it as offline */
     }
   }
   return files;
@@ -129,10 +107,7 @@ export async function storageEstimate() {
   }
 }
 
-// ---------- Folder on the computer ----------
 
-// Folder handles are kept in IndexedDB so the link survives a reload; the
-// browser asks for permission again before Rarvon can write to it.
 const DB = 'bench-video-editor';
 function idb(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -166,7 +141,6 @@ async function forgetFolder(projectId: string) {
   try {
     await idbDo('readwrite', (s) => s.delete(projectId));
   } catch {
-    /* ignore */
   }
 }
 
@@ -188,7 +162,7 @@ export async function pickFolder(): Promise<DirHandle | null> {
     const picker = (window as unknown as { showDirectoryPicker: (o: object) => Promise<DirHandle> }).showDirectoryPicker;
     return await picker({ mode: 'readwrite', id: 'bench-video-project' });
   } catch {
-    return null; // cancelled
+    return null;
   }
 }
 
@@ -203,7 +177,6 @@ export async function writeProjectToFolder(dir: DirHandle, p: Project, files: Ma
       const existing = await (await media.getFileHandle(m.id)).getFile();
       if (existing.size === f.size) continue;
     } catch {
-      /* not there yet */
     }
     await writeFile(media, m.id, f);
   }
@@ -223,13 +196,11 @@ export async function readProjectFolder(dir: DirHandle): Promise<{ project: Proj
     try {
       files.set(m.id, await (await media.getFileHandle(m.id)).getFile());
     } catch {
-      /* missing */
     }
   }
   return { project, files };
 }
 
-// ---------- Project file (.rarvonvideo) ----------
 
 export async function projectFileBlob(p: Project, files: Map<string, File>, onProgress?: (f: number) => void): Promise<Blob> {
   const { default: JSZip } = await import('jszip');
@@ -239,7 +210,6 @@ export async function projectFileBlob(p: Project, files: Map<string, File>, onPr
     const f = files.get(m.id);
     if (f) zip.file(`media/${m.id}`, f);
   }
-  // Video and audio are already compressed, so store them as they are (fast).
   return zip.generateAsync({ type: 'blob', compression: 'STORE', mimeType: 'application/zip' }, (meta) => onProgress?.(meta.percent / 100));
 }
 
@@ -269,7 +239,6 @@ function validate(p: Project) {
   }
 }
 
-/** Copies an opened project (from a file or folder) into the browser under a new id so it can be edited. */
 export async function importProject(src: Project, files: Map<string, File>, opts: { browserSave: boolean; folderSave: boolean }) {
   const p: Project = { ...src, id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4), browserSave: opts.browserSave, folderSave: opts.folderSave, pendingChoice: false, updatedAt: Date.now() };
   for (const m of p.media) {

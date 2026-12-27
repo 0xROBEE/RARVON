@@ -2,12 +2,9 @@ import type { Page } from '@playwright/test';
 import { test, expect, download, imageSize } from './helpers';
 import type { UploadFile } from './helpers';
 
-// The first run downloads the AI engine and model (~39 MB) from the preview server and runs on the CPU.
 test.describe.configure({ timeout: 240_000 });
-// Tall enough that the whole picture is on screen for real mouse clicks.
 test.use({ viewport: { width: 1280, height: 1400 } });
 
-/** A 1200×900 picture: an orange bottle with a white label on a blue gradient and a green floor. */
 async function bottlePicture(page: Page): Promise<UploadFile> {
   const b64 = await page.evaluate(async () => {
     const c = document.createElement('canvas');
@@ -37,7 +34,6 @@ async function bottlePicture(page: Page): Promise<UploadFile> {
   return { name: 'bottle.png', mimeType: 'image/png', buffer: Buffer.from(b64, 'base64') };
 }
 
-/** Alpha of the preview canvas at picture coordinates (the preview is the picture's own size here). */
 function alphaAt(page: Page, x: number, y: number) {
   return page.getByTestId('bg-canvas').evaluate((c: HTMLCanvasElement, [px, py]) => c.getContext('2d')!.getImageData(px, py, 1, 1).data[3], [x, y]);
 }
@@ -58,20 +54,17 @@ test('remove the background automatically, compare before/after, crop and downlo
   expect(await alphaAt(page, 20, 20), 'background removed').toBe(0);
   expect(await alphaAt(page, 600, 620), 'bottle kept').toBe(255);
 
-  // Before / after.
   await page.getByRole('button', { name: 'Show before' }).click();
   await expect(page.getByRole('button', { name: 'Show after' })).toBeVisible();
   expect(await alphaAt(page, 20, 20)).toBe(255);
   await page.getByRole('button', { name: 'Show after' }).click();
   expect(await alphaAt(page, 20, 20)).toBe(0);
 
-  // Crop to the object and download.
   await page.getByLabel('Crop to the object').check();
   await page.getByRole('button', { name: 'Make PNG' }).click();
   const out = await download(page, /Download/);
   expect(out.name).toBe('bottle-no-background.png');
   const size = await imageSize(page, out.buffer, 'image/png');
-  // Bottle is 200×600 px; with 20 px of space around it.
   expect(size.width).toBeGreaterThan(200);
   expect(size.width).toBeLessThan(320);
   expect(size.height).toBeGreaterThan(600);
@@ -85,17 +78,14 @@ test('one click on an object selects the whole object, and the brush and undo fi
   const box = (await canvas.boundingBox())!;
   const at = (x: number, y: number) => ({ x: (x / 1200) * box.width, y: (y / 900) * box.height });
 
-  // Click the label: the whole bottle should be kept, not just the label.
   await canvas.click({ position: at(600, 495) });
   await waitIdle(page);
   expect(await alphaAt(page, 600, 650), 'bottle body kept').toBe(255);
   expect(await alphaAt(page, 600, 200), 'bottle neck kept').toBe(255);
   expect(await alphaAt(page, 100, 100), 'sky removed').toBe(0);
 
-  // Erase a stripe with the brush, then undo it.
   await page.getByTestId('rail-brush').click();
   await page.getByRole('button', { name: 'Brush: erase' }).click();
-  // Measure again: the page scrolls the tool into view after the picture loads.
   const now = (await canvas.boundingBox())!;
   const a = at(480, 620);
   const b = at(720, 620);
@@ -116,17 +106,14 @@ test('manual outline: draw with the Pen, reshape a point, and cut out exactly al
   const box = (await canvas.boundingBox())!;
   const at = (x: number, y: number) => ({ x: box.x + (x / 1200) * box.width, y: box.y + (y / 900) * box.height });
 
-  // A rectangle around the bottle's body only (not the neck), point by point.
   for (const [x, y] of [[480, 260], [720, 260], [720, 760], [480, 760]] as const) {
     const p = at(x, y);
     await page.mouse.click(p.x, p.y);
   }
-  // Clicking the first point closes the shape.
   const first = at(480, 260);
   await page.mouse.click(first.x, first.y);
   await expect(page.getByTestId('outline-cut')).toBeVisible();
 
-  // Reshape: drag the top-left point up to include the neck area.
   const tl = at(480, 260);
   const to = at(560, 120);
   await page.mouse.move(tl.x, tl.y);
@@ -141,7 +128,6 @@ test('manual outline: draw with the Pen, reshape a point, and cut out exactly al
   expect(await alphaAt(page, 575, 175), 'the dragged point took in the neck').toBe(255);
   expect(await alphaAt(page, 700, 175), 'the other top corner stayed').toBe(0);
 
-  // Undo brings back the editing state step by step; the export follows the outline.
   await page.getByLabel('Crop to the object').check();
   await page.getByRole('button', { name: 'Make PNG' }).click();
   const out = await download(page, /Download/);

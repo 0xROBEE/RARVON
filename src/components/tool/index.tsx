@@ -4,13 +4,7 @@ import clsx from 'clsx';
 import DownloadButton from '../DownloadButton';
 import { tr } from '../../lib/i18n';
 
-/**
- * Shared building blocks for tool pages, so every tool looks and behaves the
- * same: one result card, one way to pick options, copy with feedback, and a
- * primary action that stays reachable on phones.
- */
 
-/** The result of a tool: file name (and any detail), with Download as the primary action. */
 export function ResultCard({
   children,
   url,
@@ -48,7 +42,6 @@ export function ResultCard({
   );
 }
 
-/** Size change shown in results, e.g. "(−42%)". */
 export function SizeDelta({ before, after }: { before: number; after: number }) {
   if (!before) return null;
   const pct = Math.round((1 - after / before) * 100);
@@ -59,7 +52,6 @@ export function SizeDelta({ before, after }: { before: number; after: number }) 
   );
 }
 
-/** Copy to clipboard with a visible "Copied" confirmation. */
 export function CopyButton({
   text,
   label = 'Copy',
@@ -128,10 +120,6 @@ export interface OptionCard<T extends string | number> {
   hint?: string;
 }
 
-/**
- * One way to choose between options on every tool: radio buttons shown as
- * cards. Each card's accessible name is "Label — hint".
- */
 export function OptionCards<T extends string | number>({
   legend,
   name,
@@ -169,7 +157,6 @@ export function OptionCards<T extends string | number>({
                 disabled && 'cursor-not-allowed opacity-60',
               )}
             >
-              {/* Covers the whole card (transparent), so the full card is the click target and stays focusable. */}
               <input type="radio" name={name} checked={checked} onChange={() => onChange(o.value)} className="absolute inset-0 m-0 h-full w-full cursor-pointer opacity-0" />
               <span className="text-sm font-medium">{tr(o.label)}</span>
               {o.hint && (
@@ -186,10 +173,6 @@ export function OptionCards<T extends string | number>({
   );
 }
 
-/**
- * Holds a tool's main action. On phones it sticks to the bottom of the screen
- * while the tool is in view, so the button is never scrolled away.
- */
 export function ActionBar({ children }: { children: ReactNode }) {
   return (
     <div className="sticky bottom-0 z-10 -mx-4 flex flex-wrap items-center gap-2 border-t border-line bg-paper/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">

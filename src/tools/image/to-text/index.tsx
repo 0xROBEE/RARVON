@@ -28,7 +28,6 @@ function loadSettings(): Settings {
       if (engine.ocr.languages.some((l) => l.code === s.primary)) return s;
     }
   } catch {
-    // storage unavailable — fall through to defaults
   }
   return DEFAULT_SETTINGS;
 }
@@ -37,7 +36,6 @@ function saveSettings(s: Settings) {
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
   } catch {
-    // ignore
   }
 }
 
@@ -121,7 +119,6 @@ export default function ImageToText() {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
   }, [previewUrl]);
   useEffect(() => () => bitmap?.close(), [bitmap]);
-  // Free the OCR worker (and its loaded language models) when leaving the tool.
   useEffect(() => () => void engine.ocr.stop(), []);
 
   const flash = useCallback((msg: string) => {
@@ -136,7 +133,6 @@ export default function ImageToText() {
       setError(null);
       setProgress({ stage: 'loading', fraction: 0 });
       try {
-        // Let the progress UI paint before the synchronous canvas work.
         await new Promise((r) => requestAnimationFrame(() => r(null)));
         const prepared = preprocessForOcr(bmp, { rotation: rot, deskew: s.straighten });
         const codes = languagesFor(s);
@@ -189,7 +185,6 @@ export default function ImageToText() {
     [runOcr, settings],
   );
 
-  // Paste an image anywhere on the page (Ctrl/Cmd+V), unless typing in a field.
   useEffect(() => {
     function onPaste(e: ClipboardEvent) {
       const img = imageFromClipboardEvent(e);
@@ -253,7 +248,6 @@ export default function ImageToText() {
     const start = matches[next];
     ta.focus();
     ta.setSelectionRange(start, start + query.length);
-    // Scroll the selection into view: measure with a temporary blur/focus.
     const lineHeight = parseFloat(getComputedStyle(ta).lineHeight) || 24;
     const line = text.slice(0, start).split('\n').length - 1;
     ta.scrollTop = Math.max(0, line * lineHeight - ta.clientHeight / 3);
@@ -342,7 +336,6 @@ export default function ImageToText() {
       </div>
 
       <div className="grid gap-3 lg:grid-cols-2">
-        {/* Original image */}
         <section aria-label={tr("Original image")} className="flex min-w-0 flex-col rounded-lg border border-line">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2 text-xs text-ink-2">
             <span className="truncate">{file.name} · {bitmap.width}×{bitmap.height} · {formatBytes(file.size)}</span>
@@ -396,7 +389,6 @@ export default function ImageToText() {
           </details>
         </section>
 
-        {/* Extracted text */}
         <section aria-label={tr("Extracted text")} className="flex min-w-0 flex-col rounded-lg border border-line">
           <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
             <div className="relative min-w-[10rem] flex-1">
@@ -433,8 +425,6 @@ export default function ImageToText() {
               aria-label={tr("Extracted text (editable)")}
               placeholder={busy ? '' : tr("Extracted text will appear here. You can edit it before copying or downloading.")}
               className="min-h-[320px] w-full flex-1 resize-y bg-paper p-3 text-[15px] leading-7 outline-none"
-              // plaintext: each line/paragraph picks its own direction, so
-              // Arabic paragraphs read right-to-left and English ones left-to-right.
               style={{ unicodeBidi: 'plaintext', fontFamily: '"Segoe UI", Tahoma, "Noto Naskh Arabic", "Noto Sans", Inter, system-ui, sans-serif' }}
             />
             {busy && progress && (

@@ -16,20 +16,11 @@ function aiModelLicenses(): ModelLicense[] {
   return Object.entries(data).map(([id, m]) => ({ id, license: m.license, revision: m.revision }))
 }
 
-/**
- * Self-hosts everything the Image → Text (OCR) tool needs under /ocr/, so OCR
- * never touches a CDN: the tesseract.js worker, the LSTM WebAssembly cores,
- * and one gzipped traineddata file per installed @tesseract.js-data/<lang>
- * package. Nothing here is part of the app bundle — files are only fetched
- * when someone runs OCR, then cached by the browser (and by tesseract.js in
- * IndexedDB).
- */
-/** Packages whose files ocrAssets() copies into the build (for the license report). */
 const ocrPackages: string[] = ['tesseract.js', 'tesseract.js-core']
 
 function ocrAssets(): Plugin {
   const nm = resolve(import.meta.dirname, 'node_modules')
-  const files = new Map<string, string>() // public path (no leading slash) -> absolute source path
+  const files = new Map<string, string>()
   files.set('ocr/worker.min.js', join(nm, 'tesseract.js/dist/worker.min.js'))
   for (const f of readdirSync(join(nm, 'tesseract.js-core'))) {
     if (/^tesseract-core.*lstm\.wasm\.js$/.test(f)) files.set(`ocr/core/${f}`, join(nm, 'tesseract.js-core', f))
@@ -62,24 +53,12 @@ function ocrAssets(): Plugin {
   }
 }
 
-/**
- * Offline support: emits /sw.js (from src/sw-template.js) with the list of
- * every hashed JS/CSS/font/WASM asset of this build to precache, so any tool
- * works offline after the first visit. The large /ocr/ files are excluded
- * (cached on first use instead). Only the production build gets a worker.
- */
 function benchPwa(): Plugin {
   return {
     name: 'bench-pwa',
     apply: 'build',
     generateBundle(_options, bundle) {
-      // ONNX Runtime (inside transformers.js) keeps a fallback reference to its
-      // 25.6 MB engine as a hashed asset. Rarvon always hands it the engine itself
-      // (from /ai/ort, see backgroundRemoval.worker.ts), so that copy is never
-      // fetched: drop it, or offline mode would download it on every first visit
-      // and some hosts (Cloudflare Pages) refuse files over 25 MB.
       for (const f of Object.keys(bundle)) if (/^assets\/ort-wasm-simd-threaded\..*\.wasm$/.test(f)) delete bundle[f]
-      // .woff duplicates of .woff2 fonts are skipped (cached on first use if ever needed).
       const files = Object.keys(bundle).filter((f) => f.startsWith('assets/') && !f.endsWith('.map') && !f.endsWith('.woff')).sort()
       const ocr = Object.keys(bundle).filter((f) => f.startsWith('ocr/')).sort()
       const hash = (list: string[]) => createHash('sha256').update(list.join('|')).digest('hex').slice(0, 12)
@@ -93,11 +72,6 @@ function benchPwa(): Plugin {
   }
 }
 
-/**
- * robots.txt always; sitemap.xml when VITE_SITE_URL (the public origin) is
- * set at build time, listing the home, category, action and every available
- * tool page from the registry.
- */
 function seoFiles(siteUrl: string): Plugin {
   return {
     name: 'bench-seo',
