@@ -2,7 +2,6 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { supportLinks, projectRepo } from '../lib/supportConfig';
 import FeedbackButton from '../components/FeedbackButton';
-import ProductHuntBadge from '../components/ProductHuntBadge';
 import { usePageMeta } from '../lib/usePageMeta';
 import { tr } from '../lib/i18n';
 
@@ -98,9 +97,6 @@ export default function Support() {
           {projectRepo && (
             <HelpButton href={projectRepo} icon="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z">{tr('Star it on GitHub')}</HelpButton>
           )}
-        </div>
-        <div className="mt-4 flex justify-center border-t border-line/60 pt-4">
-          <ProductHuntBadge />
         </div>
       </section>
 

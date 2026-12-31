@@ -6,7 +6,6 @@ import LanguageToggle from './LanguageToggle';
 import AllToolsMenu from './AllToolsMenu';
 import InfoLinks from './InfoLinks';
 import { LogoMark } from './Logo';
-import ProductHuntBadge from './ProductHuntBadge';
 import { appAvailable } from '../lib/appRelease';
 import { tr } from '../lib/i18n';
 
@@ -17,7 +16,7 @@ export default function Header() {
 
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur">
-      <div className="relative mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 max-[399px]:gap-1.5 max-[399px]:px-3 sm:gap-3 sm:px-6">
+      <div className="relative mx-auto flex max-w-6xl items-center gap-2 px-4 py-3 max-[399px]:gap-1.5 max-[399px]:px-3 sm:gap-3 sm:px-6">
         <Link to="/" className="flex shrink-0 items-center gap-2" aria-label={tr('Rarvon home')}>
           <LogoMark />
           <span className="font-brand text-[17px] font-extrabold uppercase tracking-[0.08em] max-[419px]:hidden">Rarvon</span>
@@ -51,7 +50,7 @@ export default function Header() {
           </Link>
         )}
         <InfoLinks />
-        <ProductHuntBadge compact className="hidden md:inline-flex" />
+        
         <Link
           to="/support"
           className="heart-beat inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-heart/50 bg-heart-dim px-2.5 text-sm font-semibold text-heart transition-colors hover:border-heart sm:px-3.5"
